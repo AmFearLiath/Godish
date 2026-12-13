@@ -1,0 +1,15 @@
+/_engine/
+/.git-sandbox-backup/
+/Start.md
+/.run/
+/build/
+.godot/
+*.blend[0-9]
+*.tmp
+*.log
+*.local
+*.env
+*.pem
+*.pfx
+__pycache__/
+export_credentials.cfg
