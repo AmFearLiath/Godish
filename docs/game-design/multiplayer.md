@@ -1,13 +1,23 @@
-# Solo, Koop und spätere Spielmodi
+# Persönliche Welten und vernetzter Multiplayer
 
-## Produktziel
-Solo ist vollwertig. Koop bietet eine **gemeinsame lebendige Welt**, nicht zwei verschiedene Spiele. Später: private, persistente Community-Welten und optionales Pantheon/Rivalitätssystem.
+## Verbindliches Produktziel
+Jeder Spieler entwickelt primär seine eigene persistente, durch Erkundung wachsende Welt. Solo ist vollwertig. Besuche durch Freunde, Clanmitglieder und ausdrücklich eingeladene Personen; öffentliche Welten sind standardmäßig ausschließlich besichtigbar. Gemeinsames Bauen ist freiwillig und explizit freizugeben. Clans, gemeinsame Events, Dungeons und große Bosse mit eigenen Bewohnern sind langfristige Zielsysteme, keine MVP-Pflicht.
 
-## Erste Meilensteine
-- Früher Architekturtest mit zwei verbundenen Clients.
-- MVP-Ziel: Host + 1–3 weitere Spieler, kleine Insel und begrenzte Bevölkerungszahl.
-- Die gleiche Weltlogik kann lokal im Solo oder auf dem Host/Dedicated Server autoritativ laufen.
-- Kein MMO, globales Matchmaking oder automatischer Cloudbetrieb im MVP.
+## Weltzugang und Rechte
+Sichtbarkeit (privat, Freunde, Clan, öffentlich) und Bearbeitungsrechte getrennt verwalten. Explizite Einladungen und Sperren ergänzen Sichtbarkeit. Sperren haben Vorrang. Besucher dürfen Kamera, Bewegung und Inspektion nutzen, aber keine Bewohner beeinflussen, Ressourcen entnehmen, Wunder mit Weltwirkung auslösen oder Terrain ändern. Freundschaft/Clanmitgliedschaft gewährt niemals automatisch Baurechte.
+Rechte separat für Bauen, Terraforming, Objektbewegung, Bewohnerinteraktion, Wunder, Ressourcenentnahme und Löschen vergeben; optional regional begrenzen. Besitzer kann Rechte jederzeit entziehen, Gäste entfernen und Änderungen protokollieren. Gemeinsame Welt optional mit benannten Mitbauern; Eigentumsübertragung und gemeinsame Clanwelt später prüfen. Host prüft jede Aktion, auch bei indirekten Folgen; Rechteentzug beendet laufende Aktionen. Snapshots und gezielter Rollback als spätere Schutzwerkzeuge.
+
+## Sozialfunktionen
+Freundesliste, Einladungen, Blockieren, Weltverzeichnis mit opt-in Veröffentlichung, Vorschau und Besuchsstatus. Clan mit stabiler ID, Name, Emblem, Rollen (Leitung, Offizier, Mitglied), Einladungen, gemeinsamen Zielen und später optionalem Clanheiligtum. Clanwechsel verändert keine Eigentumsrechte; Moderation, Melden und Datenschutz vor öffentlichem Betrieb vorsehen.
+
+## Gemeinsame Abenteuer
+Vorschlag: getrennte Event-/Dungeoninstanzen, in die Spieler ihre Gottheit und eine kleine freiwillige Gruppe eigener Mythlets mitbringen. Spieler bleiben Gottheiten: Gelände formen, Schutz schaffen, Gegner umlenken, Wunder kombinieren und Bewohner unterstützen; Bewohner handeln selbstständig mit wenigen Gruppenbefehlen. Keine komplexe Armee-Mikrosteuerung. Bossbeispiel: wandernder Inselkoloss, dessen Angriffe durch Schutzwälle, sichere Wege und kombinierte Wunder beantwortet werden. Respekt- und Angstfähigkeiten sind gleichwertig nützlich; keine verpflichtende Gesinnung. Solo-Varianten oder alternative Belohnungswege für normalen Fortschritt. Skalierung nach Teilnehmerzahl; Belohnungen pro berechtigtem Teilnehmer, serverseitig einmalig vergeben. Bewohner kehren zurück; vorläufig keine permanenten Verluste in gemeinsamen Instanzen. Verbindungsabbruch, Wiederbeitritt, Abbruch und Rückkehr absichern. Keine fremde Heimatwelt durch Eventfolgen verändern.
+
+## Hosting und Fortschritt
+Lokaler autoritativer Host für Solo und frühe Einladungen; ohne laufenden Host keine Besuche. Später optional dedizierte/persistente Hosts für veröffentlichte Welten, soziale Dienste und autoritative Eventinstanzen. Kein automatischer Cloudbetrieb im MVP. Weltzustand, Spielerprofil, weltbezogene Beziehungen und Eventfortschritt getrennt speichern. Lokale Admin-/Sandboxstände dürfen nicht ungeprüft gemeinsame wettbewerbsrelevante Belohnungen erzeugen. Authentifizierung, Hostingkosten, Plattform und Online-Integritätsmodell vor öffentlichem Betrieb entscheiden. Keine globale Simulation aller Welten.
+
+## Umsetzung und Tests
+P0–P3: Solo-Kern mit stabilen Welt-/Spieler-/Regions-IDs und autoritativen Aktionen. P4: zwei Clients, Einladung, standardmäßig lesender Besuch, explizite Mitbaurechte, Entzug, Rejoin, Save/Load. Danach Erkundungsregionen, Freundesliste und Weltverzeichnis, anschließend Clans, erste kleine Eventinstanz, Dungeons und Bosskämpfe. Öffentliche Veröffentlichung erst nach Rechte-, Moderations- und Lasttests. Tests: unerlaubte direkte/indirekte Änderung, Rechteentzug während Aktion, Clanwechsel, Sperre, unterschiedliche Sprachen, zwei getrennte Welten, doppelte Eventbelohnung, Rückkehr der Bewohner und Wiederbeitritt. Adminwerkzeuge für Rollen, Testkonten, Regionen, Eventstart, Belohnungsprüfung und Audit.
 
 ## Autoritative Welt
 Host entscheidet über Weltzeit, Seed, Entitäten, Aktionen, Glaubenswerte, Freischaltungen, Terraforming, Kollisionen und Speicherung. Clients senden **validierte Absichten** und stellen bestätigte Ergebnisse dar.
@@ -30,17 +40,6 @@ Host entscheidet über Weltzeit, Seed, Entitäten, Aktionen, Glaubenswerte, Frei
 - Terrain-Brush-Aufträge werden geordnet, begrenzt und in betroffenen Chunks repliziert.
 - Join/Rejoin braucht vollständigen Snapshot und danach geordnete Änderungsereignisse.
 
-## Berechtigungen
-Spieler, Weltbesitzer, Moderator/Admin, Entwickler (Testmodus). Adminaktionen ausschließlich serverseitig autorisieren, auditieren und in öffentlichen Spielständen gegebenenfalls deaktivieren.
 
-## Sprachen
-Jeder Client wählt Sprache lokal. Synchronisiert werden IDs und strukturierte Daten, **keine vorübersetzten Anzeigezeichenketten**.
-
-## Zukunftsoptionen
-Pantheon mit individuellen Gottheiten, verschiedene Glaubensgemeinschaften, private Weltregeln, freiwillige Konkurrenz, veröffentlichte Community-Welten.
-
-## Tests
-Host + zwei Clients: Objektaufnahme, gleichzeitiger Zugriff, Terraforming, Glaubens-Event, Speichern/Laden, Rejoin, Verbindungsabbruch und abweichende Clientsprachen. Server muss bei manipulierten oder unzulässigen Aktionen ablehnen.
-
-## Unterschiedliche göttliche Identitäten
-Gemäß [Divine Identity](divine-identity.md) Beziehungen je Mythlet und Gottheit speichern. Persönliche Auren bleiben individuell; lokale Resonanz entsteht aus den Beziehungen der betroffenen Siedlung. Gemeinsame Taten nicht doppelt belohnen; Schutz gemeinsamer Gebäude und konfigurierbare Weltregeln für irreversible Eingriffe. Kein globaler Gesinnungsfilter eines einzelnen Spielers.
+## Sprachen und Identität
+Jeder Client wählt Sprache lokal; IDs und strukturierte Daten statt übersetzter Strings synchronisieren. Beziehungen je Mythlet und Gottheit; Besucher verändern sie nur mit ausdrücklicher Berechtigung. Persönliche Auren bleiben individuell; lokale Resonanz bleibt weltbezogen.
