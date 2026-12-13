@@ -7,6 +7,7 @@ var chunks := {}
 var bushes := {}
 var dolls := {}
 var sun := DirectionalLight3D.new()
+var bounce := DirectionalLight3D.new()
 var env := Environment.new()
 var camera := Camera3D.new()
 var eye: MeshInstance3D
@@ -23,21 +24,33 @@ var kick := 0.
 var last_count := -1
 
 func _ready():
+	var noise := FastNoiseLite.new()
+	noise.frequency = .038
+	noise.fractal_octaves = 6
+	noise.seed = 72613
+	var tile := noise.get_seamless_image(512,512)
+	tile.generate_mipmaps()
+	var grain := ImageTexture.create_from_image(tile)
 	var library = preload("res://assets/kiln.glb").instantiate()
 	for obj in library.get_children():
 		var mat := ShaderMaterial.new()
 		mat.shader = preload("res://glaze.gdshader")
+		mat.set_shader_parameter("grain",grain)
+		mat.set_shader_parameter("mineral",obj.name in ["stone","sun","moon"])
+		mat.set_shader_parameter("thatch",obj.name in ["hut","mill","wood"])
 		if obj.name.begins_with("tree"):
 			mat.set_shader_parameter("canopy",true)
 			canopies.append(mat)
-		mat.set_shader_parameter("wind",obj.name.begins_with("tree") or obj.name.begins_with("bloom"))
-		if obj.name in ["eye","orbit","sun","moon"]:
-			mat.set_shader_parameter("glow",.38)
+		mat.set_shader_parameter("wind",obj.name.begins_with("tree") or obj.name.begins_with("bloom") or obj.name=="tuft")
+		if obj.name in ["eye","orbit"]:
+			mat.set_shader_parameter("glow",1.24)
 		obj.mesh.surface_set_material(0,mat)
 		meshes[str(obj.name)] = obj.mesh
 	library.free()
 	soil.shader = preload("res://earth.gdshader")
 	sea.shader = preload("res://sea.gdshader")
+	soil.set_shader_parameter("grain",grain)
+	sea.set_shader_parameter("grain",grain)
 	var ocean := MeshInstance3D.new()
 	var plane := PlaneMesh.new()
 	plane.size = Vector2(700,700)
@@ -55,18 +68,24 @@ func _ready():
 	env.ambient_light_color = Color("ffe9f4")
 	env.ambient_light_energy = .59
 	env.tonemap_mode = Environment.TONE_MAPPER_FILMIC
-	env.tonemap_exposure = .79
-	env.tonemap_white = 3.8
+	env.tonemap_exposure = 1.02
+	camera.attributes = CameraAttributesPractical.new()
+	env.tonemap_white = 4.8
 	env.ssao_enabled = true
 	env.ssao_radius = .72
 	env.ssao_intensity = 2.
 	env.glow_enabled = true
 	env.glow_intensity = .46
 	env.fog_enabled = true
-	env.fog_density = .00165
-	env.fog_light_color = Color("89cee0")
+	env.fog_density = .0042
+	env.fog_sky_affect = .68
+	env.fog_sun_scatter = .1
+	env.fog_light_color = Color("93a7aa")
 	add_child(sun)
-	sun.rotation_degrees = Vector3(-48,-34,0)
+	sun.rotation_degrees = Vector3(-39,-34,0)
+	add_child(bounce)
+	bounce.rotation_degrees = Vector3(-26,38,0)
+	bounce.light_color = Color("ffe6c5")
 	sun.shadow_enabled = true
 	sun.directional_shadow_max_distance = 88
 	sun.shadow_blur = 1.65
@@ -148,6 +167,11 @@ func orbit(delta:float):
 			pos.y += clip/fraction
 	camera.position = camera.position.lerp(pos,1-exp(-delta*11))
 	camera.look_at(target)
+	var lens := camera.attributes as CameraAttributesPractical
+	lens.dof_blur_far_enabled = distance<11 and env.ssao_enabled
+	lens.dof_blur_far_distance = distance+1.35
+	lens.dof_blur_far_transition = 6.
+	lens.dof_blur_amount = .18
 	for material in canopies:
 		material.set_shader_parameter("observer",camera.position)
 		material.set_shader_parameter("focus",target)
@@ -156,46 +180,61 @@ func orbit(delta:float):
 
 func lighting(hour:float):
 	var day := smoothstep(-.8,.46,cos(hour*TAU))
-	sun.light_energy = lerpf(.48,1.36,day)
-	sun.light_color = Color("8291ef").lerp(Color("fff1cb"),day)
-	env.ambient_light_color = Color("6c79c1").lerp(Color("ffecfa"),day)
-	env.ambient_light_energy = lerpf(.45,.52,day)
-	sun.rotation.y = -.65+sin(hour*TAU)*.6
+	sun.light_energy = lerpf(.56,2.06,day)
+	bounce.light_energy = lerpf(.18,.77,day)
+	env.fog_density = .006*clampf(15./distance,.32,1.)
+	sun.light_color = Color("8ca1d1").lerp(Color("ffddae"),day)
+	env.ambient_light_color = Color("7188b9").lerp(Color("b4ccdf"),day)
+	env.ambient_light_energy = lerpf(.42,.71,day)
+	env.fog_light_energy = lerpf(.14,.83,day)
+	sun.rotation.y = -1.42+sin(hour*TAU)*.68
 
 func puppet(n:int)->Node3D:
 	var root := Node3D.new()
 	add_child(root)
 	var body := model("pip"+str(n%6),root)
 	for s in [-1,1]:
-		model("mitt",body).position = Vector3(s*.53,.66,.09)
-		model("boot",body).position = Vector3(s*.2,.04,.05)
+		var shoulder := model("mitt",body)
+		shoulder.position = Vector3(s*.258,1.392,0)
+		model("glove",shoulder).position.y = -.278
+		var hip := model("thigh",body)
+		hip.position = Vector3(s*.099,.863,0)
+		hip.scale.x = .79
+		model("boot",hip).position.y = -.402
 	model("wood",body).visible = false
 	return root
 
 func animate(node:Node3D,m:Dictionary,dt:float):
 	var body = node.get_child(0)
-	var t:float = time*2.7 + m.id
+	var running:bool = m.state=="flee"
 	var walk:bool = m.state in ["walk","fetch","flee","seek"]
-	var a := sin(t*(5 if m.state=="flee" else 3))
-	var leap := maxf(0,sin(t*4)) if m.state in ["joy","flee"] else 0.
+	var t:float = time*(12. if running else 6.7)+m.id
+	var swing := sin(t) if walk else 0.
 	var sleep:bool = m.state=="sleep"
-	var swing := a if walk else 0.
-	var bob := .09*absf(swing)+.025*sin(t)+leap*.34
-	var h := .58 if sleep else 1.+bob*.41
-	body.scale = Vector3(1./sqrt(h),h,1./sqrt(h))
-	body.position.y = .054+bob
-	body.rotation.z = .065*sin(t)+swing*.12+(.44 if sleep else 0.)
-	body.rotation.x = -.3 if m.state in ["wave","joy","flee"] else (.35+.24*sin(t*3) if m.state in ["pray","build","eat"] else 0.)
+	var bob := -.009+.022*absf(swing)+.003*sin(t*.4)
+	var smooth_factor := 1.-exp(-dt*12)
+	body.position.y = lerpf(body.position.y,-.32 if sleep else bob,smooth_factor)
+	body.rotation.z = .016*sin(t*.5)+swing*.031
+	var bow := .39 if sleep else (.16 if running else 0.)
+	if m.state in ["pray","build","eat"]:
+		bow = .095+.051*sin(t)
+	body.rotation.x = lerpf(body.rotation.x,bow,smooth_factor)
 	for i in 2:
 		var s := i*2-1
-		var hand = body.get_child(i*2)
-		var foot = body.get_child(i*2+1)
-		hand.rotation.z = s*(2.45+.53*sin(t*4) if m.state in ["wave","joy","flee","pray"] else .47)
-		hand.rotation.x = -1.6 if m.carry or m.state=="eat" else swing*s
-		foot.position.z = .06+.17*swing*s
-		foot.position.y = .04+.12*maxf(0,swing*s)
+		var arm = body.get_child(i*2)
+		var leg = body.get_child(i*2+1)
+		var raised:bool = (m.state=="wave" and s==1) or m.state in ["joy","pray"]
+		var angle := 1.43+.28*sin(t+s*.71) if raised else .21+.031*sin(t*.54)
+		arm.rotation.z = lerpf(arm.rotation.z,s*angle,smooth_factor)
+		arm.rotation.x = lerpf(arm.rotation.x,-.89 if m.carry or m.state=="eat" else (-.47 if raised else swing*s*.43),smooth_factor)
+		arm.get_child(0).rotation.z = lerpf(arm.get_child(0).rotation.z,s*1.03 if raised else 0.,smooth_factor)
+		arm.get_child(0).rotation.x = lerpf(arm.get_child(0).rotation.x,-.86 if raised or m.state=="eat" else (-.94 if m.carry or running else -.21),smooth_factor)
+		leg.rotation.x = lerpf(leg.rotation.x,-1.28 if sleep else -swing*s*.48,smooth_factor)
+		leg.get_child(0).rotation.x = lerpf(leg.get_child(0).rotation.x,1.55 if sleep else maxf(0,cos(t)*s)*.57*float(walk),smooth_factor)
 	body.get_child(4).visible = m.carry
-	body.get_child(4).position = Vector3(0,.37,.77)
+	body.get_child(4).position = Vector3(0,1.04,.42)
+	body.get_child(4).scale = Vector3.ONE*.65
+	body.get_child(4).rotation.y = PI*.5
 	node.rotation.y = lerp_angle(node.rotation.y,m.angle,dt*9)
 
 var visitor:MeshInstance3D
@@ -242,7 +281,7 @@ func update_hover(sim,mouse:Vector2):
 			closest = d
 			hover = x.id
 	for m in sim.s.folk:
-		var d := near_screen(land.world(m.p)+Vector3.UP*.77,mouse,.86)
+		var d := near_screen(land.world(m.p)+Vector3.UP*1.04,mouse,1.04)
 		if d<closest:
 			closest = d
 			resident = m.id
@@ -340,7 +379,7 @@ func show_world(sim,dt:float,actor:String,tool:String,held:int,playing:bool,net)
 		home.scale.y = lerpf(home.scale.y,.17+.83*b.progress,minf(1,dt*6))
 		if shrine:
 			var light = home.get_child(0)
-			light.light_energy = 5.+sin(time*3)
+			light.light_energy = 2.4+.34*sin(time*3)
 			light.light_color = Color("e777ff") if asset=="moon" else Color("ffaf32")
 	for key in dolls.keys():
 		if not keep.has(key):
@@ -352,8 +391,8 @@ func show_courier(post:Dictionary,dt:float):
 		courier = model("post")
 		rider = puppet(3)
 		rider.reparent(courier)
-		rider.position = Vector3(0,1.53,-.16)
-		rider.scale = Vector3.ONE*.65
+		rider.position = Vector3(0,1.24,-.16)
+		rider.scale = Vector3.ONE*.82
 		lantern = OmniLight3D.new()
 		courier.add_child(lantern)
 		lantern.position = Vector3(0,2,.4)
@@ -368,7 +407,7 @@ func show_courier(post:Dictionary,dt:float):
 	courier.rotation.y = lerp_angle(courier.rotation.y,post.angle,dt*7)
 	courier.scale.z = 1.+(.085 if moving else .024)*sin(time*6.)
 	courier.scale.y = 1./sqrt(courier.scale.z)
-	animate(rider,{id=3,state="joy" if moving else "wave",angle=0.,carry=false},dt)
+	animate(rider,{id=3,state="sleep" if moving else "wave",angle=0.,carry=false},dt)
 
 func burst(where:Vector2,color:Color,radius:float):
 	if Time.get_ticks_msec()-last_brush<110:
@@ -387,8 +426,8 @@ func burst(where:Vector2,color:Color,radius:float):
 	fx.initial_velocity_max = 4+radius*.59
 	fx.gravity = Vector3.DOWN*7
 	var gem := SphereMesh.new()
-	gem.radius = .053
-	gem.height = .24
+	gem.radius = .024
+	gem.height = .091
 	gem.radial_segments = 6
 	gem.rings = 3
 	var mat := StandardMaterial3D.new()

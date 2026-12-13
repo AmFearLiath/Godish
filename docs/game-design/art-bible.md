@@ -1,11 +1,20 @@
-# GODISH · Art Bible 01
-## Der Kult der geknickten Krone
-Alles wächst zum Licht, doch die Spitze knickt unter dem eigenen Gewicht um. Die Form wiederholt sich in einer Keimfrisur, dem schiefen Dach und dem Auge mit schwebendem Heiligenschein. Große weiche Volumen zuerst, darunter eine Reihe kleiner überlappender Schuppen, ganz zuletzt helle Punkte als Maßstab. Nie eine Kugel auf einem Zylinder als Baum.
+# GODISH · Art Bible 02 · Die Küste
+Stand 13.12.2026. Die Rückmeldung zur ersten Serie ändert die visuelle Zielsetzung. Die Welt soll rau, glaubwürdig und erwachsen wirken. Diese Fassung ersetzt die früheren Vorgaben zu Körperproportionen, Keramik und Bonbonfarben. Die vier kreativen Säulen gelten weiter. Situationskomik entsteht durch die Reaktion ernsthafter Figuren auf absurde Ereignisse.
 
-Mythlets behalten ihren Namen. Zwei Drittel Gesicht, kurze Paddelarme, winzige Füße, ein gemeinsamer dunkler Gesichtsausschnitt und spiegelnde Lichtpunkte. Farbe und Kopfputz als Erkennungsmerkmale. Hüpfender Gang mit Gegenbewegung der Arme, im Schreck erst groß, dann ganz klein. Beim Gebet wackelt die Krone weiter. Andere Lebewesen übernehmen das Augenpaar, aber eine andere Hauptsilhouette.
+## Figuren und Gesten
+Eine Gestalt misst etwa 1,85 m bis zur Kapuze. Ein Schultergelenk trägt den Oberarm, der Ellbogen den Unterarm. Hüfte, Knie und Stiefel folgen dem Gang. Im Stand Gewicht ruhig verlagern. Im Lauf Gegenbewegung von Bein und Arm, bei Furcht kürzere schnelle Schritte. Die erste Zeugin hebt eine Hand. Beide Arme oben sind eine Antwort auf den Spieler. Keine Hüpfbälle, Riesenköpfe oder permanenten Grimassen.
 
-Die Insel hat eine sonnige Bühne in der Mitte, dunklere Haine außen, elfenbeinfarbenen Sand und eine flache türkisfarbene Lagune. Werkstoffe wirken wie satinierte, von Hand eingefärbte Keramik. Warmes Seitenlicht und kühle Schatten, keine eingebrannten Bodenschatten. Bei Dunkelheit bleiben Gesichter und Küste lesbar. Perspektivischer Blick über die Schulter bis hin zur Vogelperspektive. Am Boden bleiben Handlungsradius und Ziel sichtbar.
+Stoff in Oxidrot #853528, Moos #254d47, gedämpftem Nachtblau #34516a. Unterbrochene Saumstickerei, feines Metall #c39047, Lederriemen #55301c, helle Knochenmaske #d7c6a0. Die Form einer getragenen Maske mit schmalem Sehschlitz wiederholt sich in Siegel, Altar und Cursor. Geweih, Federkranz und gekrümmte Hörner bilden die drei Silhouettenfamilien. Bei neuer Kleidung zuerst aus Spielhöhe die Erkennbarkeit testen, dann Nahansicht mit Streiflicht. [Eydis im Spiel](../screens/pip.png)
 
-Creme #fff2cd, Tinte #172840, Eigelb #ffca60, Koralle #ff725e, Minze #65eed2. Respekt öffnet goldene Blätter am Schrein, Angst richtet violette Spitzen auf. Beide können gemeinsam wachsen. Ein Lichtimpuls pro Tat, kurze Funken, dann Ruhe. Dunkle, runde Tafeln, helle kräftige Schrift, goldene Auswahl mit Formsymbol. Eine Aktion muss auch ohne Farbe lesbar sein. Klang aus Holz, gezupften Saiten und gläsernen Obertönen.
+## Küstenlandschaft
+Gräser in gestaffelten Höhen, Gruppen von Farnen und Kiefern verschiedener Jahrgänge folgen dem Übergang von Sand zu Erdreich und Fels. Um den Ritualplatz bleibt Trittboden sichtbar. Stamm, tote Äste, junge Spitzen und Kronen unterscheiden sich. Wind nimmt zur Spitze hin zu. Geröll bricht die Hangkante auf. Horizontale Schichtung und Flechten lockern Stein auf. Keine gleichförmige Wand aus Baumkegeln, kein durchgehender Wiesenfarbton. [Küstenansicht](../screens/coast.png)
 
-Vor Freigabe am lebenden Modell in Nähe, Übersicht und Nacht prüfen. Silhouette gegen Wasser, Blickkontakt, Bodenhaftung, Überdeckung durch die Oberfläche und Framezeit kontrollieren.
+Der Kurier trägt einen Ledersattel und ein schweres Schneckenhaus mit Windungsrillen. Das Größenverhältnis zum Reiter ist die Pointe. Große Tierformen im Profil prüfen. [Postinsel](../screens/post.png)
+
+## Siedlung und Licht
+Dunkle Rundhölzer, steile Schindeldächer, gebrochene Steinsockel, warme Fenster und gefasste Altarsteine bilden einen Materialkanon. Die Augenform bleibt zwischen den Steinen offen. Respekt zeigt Messing und Bernstein, Furcht kaltes Metall und Amethyst. Beides bleibt lokal am Altar. [Tag](../screens/village.png) und [Nacht](../screens/moon.png)
+
+Tiefes warmes Seitenlicht und kühlere Umgebungsfarbe trennen Ebenen. Die Nahkamera nutzt zurückhaltende Tiefenunschärfe im hohen Profil. Bei weiter Kamera sinkt die Nebeldichte. Der Cursor ist ein schwebendes Metallsiegel. Energieblitze kurz halten, Bodenkreis dünn. Beim Terraforming muss der Umriss auch bei Gegenlicht lesbar sein. Schwebende Äste, durchdringende Stofflagen und harte Kanten von Bodenkreisen sind Prüfpunkte für die nächste Revision.
+
+## Oberfläche und Prüfung
+Anthrazit #101718, Elfenbein #e2d9c6 und gedämpfte Bronze #c69b5d. Schmale Kanten und kleine Radien. Aktives Werkzeug hell hinterlegen, gesperrte Werkzeuge mit Raute markieren. Die Godot-Standardschrift bleibt lesbar bei 1280 × 720, Zielprüfung bei 1920 × 1080. Vor neuer Serie Erstkontakt, Küste, Dorf, beide Altäre und den Kurier auf mindestens zwei Seeds im echten Renderer anschauen. Zeitmessung und Screenshots jeweils gemeinsam versionieren.

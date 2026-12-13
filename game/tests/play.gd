@@ -45,9 +45,17 @@ func run(app):
 	click(stage.camera.unproject_position(sim.land.world(Vector2(.42,.24))),false)
 	await get_tree().create_timer(.68).timeout
 	check(app.held==-1 and sim.s.players.host.r>0,"mouse drop and eat")
-	stage.distance = 5.1
-	stage.pitch = .38
+	stage.distance = 5.2
+	stage.yaw = -.345
+	stage.aim = sim.s.folk[0].p
+	stage.pitch = .34
+	ui.overlay.hide()
+	ui.toast.hide()
+	await get_tree().create_timer(.34).timeout
 	await snap("pip")
+	ui.overlay.show()
+	ui.toast.show()
+	stage.yaw = 0
 	stage.distance = 23
 	stage.pitch = .74
 	app.choose("core:up")
@@ -91,6 +99,20 @@ func run(app):
 	await get_tree().create_timer(.6).timeout
 	app.action(Vector2(-2,1))
 	await snap("sun")
+	ui.overlay.hide()
+	ui.toast.hide()
+	stage.distance = 13.
+	stage.yaw = -.61
+	stage.pitch = .398
+	stage.aim = Vector2(0,-1.)
+	await get_tree().create_timer(.68).timeout
+	await snap("village")
+	ui.overlay.show()
+	ui.toast.show()
+	stage.aim = Vector2.ZERO
+	stage.distance = 17
+	stage.yaw = .25
+	stage.pitch = .51
 	app.adjust(0,"r")
 	app.adjust(90,"f")
 	app.adjust(50,"hour")
@@ -103,6 +125,15 @@ func run(app):
 	stage.pitch = 1.03
 	await get_tree().create_timer(.6).timeout
 	await snap("island")
+	ui.toast.hide()
+	ui.overlay.hide()
+	stage.yaw = -.59
+	stage.pitch = .72
+	stage.distance = 56
+	await get_tree().create_timer(.54).timeout
+	await snap("coast")
+	ui.toast.show()
+	ui.overlay.show()
 	for x in sim.s.items.duplicate():
 		if x.kind=="relic":
 			sim.act("host","core:hand",x.p,x.id)
@@ -110,7 +141,7 @@ func run(app):
 	await get_tree().create_timer(.25).timeout
 	ui.overlay.hide()
 	ui.toast.hide()
-	stage.distance = 7.6
+	stage.distance = 8.6
 	stage.aim = sim.s.post.p
 	stage.pitch = .45
 	stage.yaw = -1.14

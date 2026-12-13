@@ -1,26 +1,25 @@
 shader_type spatial;
-render_mode cull_disabled;
 uniform sampler2D field : filter_linear,repeat_disable;
+uniform sampler2D grain : repeat_enable,filter_linear_mipmap;
 varying vec2 p;
 void vertex(){p=VERTEX.xz;}
-float noise(vec2 c){
-	vec2 i=floor(c),f=smoothstep(vec2(0.),vec2(1.),fract(c));
-	vec4 k=vec4(0.,1.,57.,58.)+dot(i,vec2(1.,57.));
-	vec4 v=fract(sin(k)*43758.54);
-	return mix(mix(v.x,v.y,f.x),mix(v.z,v.w,f.x),f.y);
-}
 void fragment(){
 	float t=TIME;
 	float d=-texture(field,(p*2.+48.5)/97.).r;
-	float roll=noise(p*.18+t*.045);
-	vec2 q=p+vec2(.21*sin(t+p.y*2.),.32*sin(p.x*1.45+t))+roll*2.;
-	float ripple=sin(q.x*3.+q.y*5.+t)+sin(q.x*2.-q.y*6.+t*1.4);
-	float crest=smoothstep(1.72,1.97,ripple)*smoothstep(.45,.78,noise(q*.8-t*.32));
-	vec3 sea=mix(vec3(.065,.81,.65),vec3(.011,.13,.31),smoothstep(.0,4.2,d+.065*ripple+.7*roll));
-	sea*=.81+.38*roll;
-	float foam=1.-smoothstep(.05,.17,d+.04*ripple+.055*sin(t*2.));
-	foam+=.52*(1.-smoothstep(.0,.034,abs(d-.29+.06*ripple+.09*sin(t*1.5))));
-	ALBEDO=mix(sea,vec3(.78,1.,.98),clamp(foam+crest*.48,0.,1.));
-	NORMAL=normalize(NORMAL+vec3(.04*sin(q.x*4.+t),.045*ripple,0));
-	ROUGHNESS=.34;
+	d=mix(d,3.8,smoothstep(22.7,25.5,max(abs(p.x),abs(p.y))));
+	vec2 flow=vec2(.026,.013)*t;
+	float low=texture(grain,p*.043+flow*.28).r;
+	float a=texture(grain,p*vec2(.14,.28)+flow+low*.05).r;
+	float b=texture(grain,p*vec2(.31,.59)-flow*.53).r;
+	float c=texture(grain,p*vec2(.72,1.46)+flow*1.6).r;
+	vec3 sea=mix(vec3(.062,.175,.146),vec3(.009,.039,.055),smoothstep(.0,2.2,d+low*.21));
+	float edge=d+.18*(a+b-1.)+.061*sin(t*1.1+p.y*.42+low*5.);
+	float foam=1.-smoothstep(.0,.14,edge+.18*(c-.57));
+	foam+=smoothstep(.63,.74,c+.36*(b-.5))*(1.-smoothstep(.03,.41,edge));
+	vec3 perturb=vec3((a-.5)*.39+(c-.5)*.22,0.,(b-.5)*.5+(a-.5)*.18);
+	NORMAL=normalize(NORMAL+(VIEW_MATRIX*vec4(perturb,0.)).xyz);
+	float fresnel=pow(1.-clamp(dot(VIEW,NORMAL),0.,1.),3.);
+	ALBEDO=mix(sea*(.74+.59*low),vec3(.45,.5,.46),clamp(foam*(c+.24),0.,1.));
+	EMISSION=vec3(.23,.27,.29)*fresnel;
+	ROUGHNESS=.2+.32*foam;
 }

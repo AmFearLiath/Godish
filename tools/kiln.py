@@ -74,133 +74,350 @@ def hoop(x,y,z,r,thick,c,vertical=False,n=32):
     for i in range(n):
         stem(at(tau*i/n),at(tau*(i+1)/n),thick,c,n=6)
 
-for j,c in enumerate(["ff714d","57d6bb","f7b338","ac82ee","54a9eb","fb87a4"]):
-    egg(0,.68,0,.57,.65,.49,c,pear=.19,n=28)
-    egg(0,.79,.23,.55,.49,.36,cream,n=36)
-    egg(0,.83,.33,.495,.392,.31,ink,n=36)
-    for s in [-1,1]:
-        egg(s*.48,1.14,0,.133,.28,.126,c,-s*.55)
-        egg(s*.34,.735,.556,.071,.036,.03,"ef8068")
-        egg(s*.155,.9,.625,.086,.14,.045,"fffaf0",n=18)
-        egg(s*.155,.94,.658,.046,.078,.024,"382747")
-        egg(s*.155-.012,.979,.68,.018,.021,.009,"ffffff",n=8)
-        egg(s*.164,.42,.49,.15,.062,.047,gold,s*.41)
-    egg(0,.74,.64,.082,.054,.072,gold)
-    egg(0,.4,.54,.066,.081,.05,clay)
-    for i in range(j%3+1):
-        a=(i-(j%3)/2)*.75+.22
-        egg(.18*sin(a),1.375,0,.092,.259,.07,mint if j%2==0 else gold,-a,.39)
-    finish("pip"+str(j))
-egg(0,-.13,0,.115,.22,.115,cream,pear=.1)
-finish("mitt")
-egg(0,0,.04,.143,.098,.19,clay)
-finish("boot")
-for c,name in [("ff493a","fruit"),("9250ed","plum")]:
-    egg(0,.34,0,.39,.362,.38,c,pear=-.15,n=22,wave=.05)
-    stem((0,.63,0),(.07,.88,0),.044,clay)
-    egg(-.12,.8,0,.2,.08,.107,"8cdb46",-.48)
-    egg(.135,.52,.309,.052,.086,.029,cream,-.5)
-    finish(name)
-for i in [-1,0,1]:
-    a=(i*.213,.17+(.27 if i==0 else 0),-.43)
-    stem(a,(a[0],a[1],.43),.164,"924438")
-    stem((a[0],a[1],.41),(a[0],a[1],.44),.13,"ffd083")
-    stem((a[0],a[1],.44),(a[0],a[1],.45),.072,"d98747")
-finish("wood")
-for k,cols in enumerate([["087772","12ae80","64d755","b4e754"],["aa365b","ee5148","ff8640","ffce53"],["184c69","126b7c","119d98","53d8ac"]]):
-    lathe([(0,-.45,0,.45,.42),(.04,.25,0,.34,.36),(-.13,1.2,0,.23,.21),(.25,2.4,0,.13,.13)],"7f4334",14,.18)
-    for i in range(5):
-        a=i*tau/5
-        stem((0,.4,0),(.73*cos(a),-.08,.73*sin(a)),.18,clay,.05)
-        stem((0,.92,0),(.96*cos(a),1.95,.96*sin(a)),.15,clay,.061)
-    for j,(r,h,w) in enumerate([(.82,2,.81),(.61,2.6,.79),(.34,3.13,.62),(.12,3.53,.39)]):
-        for i in range(6-j):
-            a=i*tau/(6-j)+j*2
-            egg(r*cos(a)+j*.086,h+rng.uniform(-.13,.13),r*sin(a),w,w*(1.55 if k==2 else .91),w,cols[j],-.21,.19,12,.06)
-    for i in range(18):
+# Northern coast. Geometry is authored in metres, with Y up.
+R = rng.uniform
+V = Vector
+up = V((0,1,0))
+ink, leather, bronze, bone = "211e1a","55301c","c39047","d7c6a0"
+
+def radial(a):
+    return V((cos(a),0,sin(a)))
+
+def panel(points,c,values=None):
+    k=len(verts)
+    for i,(x,y,z) in enumerate(points):
+        verts.append((x,-z,y))
+        colors.append(paint(c,values[i] if values else 1))
+    faces.append(tuple(range(k,k+len(points))))
+
+def bough(p,end,r,c):
+    # Tapered cross-section rather than cylindrical twigs
+    p,end=V(p),V(end)
+    d=end-p
+    side=d.cross(up if abs(d.normalized().y)<.98 else V((0,0,1))).normalized()*r
+    norm=d.cross(side).normalized()*r
+    for a,b in [(side,norm),(norm,-side),(-side,-norm),(-norm,side)]:
+        panel([p+a,p+b,end+b*.24,end+a*.24],c,[.56,.64,1,1])
+
+def blade(p,d,side,c,shade):
+    mid=p+d*.48
+    panel([p-side*.46,p+side*.46,mid+side,p+d,mid-side],c,[shade*.35,shade*.36,shade*.88,shade*1.38,shade])
+
+def rock(p,w,h,d,c,lean=0):
+    x,y,z=p
+    n=rng.randrange(7,12)
+    ring=[(a*tau/n,R(.79,1.15),R(-.15,.12)) for a in range(n)]
+    prev=[]
+    for level,size in [(-.38,.79),(.12,1),(.64,.89),(.86,.64),(1,.41)]:
+        row=[]
+        for a,k,offset in ring:
+            row.append((x+w*(cos(a)*size*k+level*lean),y+h*(level+offset+R(-.045,.045)),z+d*sin(a)*size*k))
+        if prev:
+            for i in range(n):
+                b=R(.71,1.11)
+                panel([prev[i-1],row[i-1],row[i],prev[i]],c,[b*.71,b,b,b*.75])
+        prev=row
+    panel(prev,c)
+
+def pine(j):
+    height=[6.7,8.,5.8][j]
+    bark="534236"
+    cols=[["234438","32523a","566539","868050"],["1c3631","284a40","3b6151","657658"],["353821","47502d","787333","b59745"]][j]
+    lathe([(sin(y)*.051,y,0,r,r) for y,r in [(-.75,.39),(.08,.27),(.51,.21),(1.2,.164),(3,.13),(5,.072),(height,.012)]],bark,12,.12)
+    for i in range(7):
+        a=i*2.39
+        stem((0,.45,0),radial(a)*R(.52,1.03)-up*.18,R(.09,.18),bark,.02,6)
+    for k in range(100):
+        t=(k+.1)/100
+        level=1.02+t*(height-1.11)
+        a=k*2.399+R(-.21,.21)
+        direction=radial(a)
+        side=radial(a+pi/2)
+        p=up*level+V((sin(level)*.047,0,0))
+        length=(1.74*(1.-t)**.67+.1)*R(.58,1.2)
+        dead=t<(.14 if j==1 else .043) or rng.random()<.05
+        slope=R(-.39,-.06)+t*.42
+        base=direction+up*slope
+        bough(p,p+base*length,.055*(1.-t)+.012,bark)
+        if dead: continue
+        colour=cols[min(2,int(t*2.1+rng.random()*.92))]
+        for i in range(11):
+            f=.14+i*.079
+            origin=p+base*(length*f)+up*(length*.12*f*f)
+            s=(-1)**i
+            reach=(.46+.47*(1-f))*min(length,.89)
+            tip=(side*s*R(.25,.68)+direction*R(.45,.84)+up*R(-.49,.18))*reach
+            leafside=(side*.72-direction*s*.37)
+            shade=R(.62,1.33)*(.78+.36*f)
+            blade(origin,tip,leafside*reach*.17,colour,shade)
+            for q in range(5):
+                needle=origin+tip*(q*.158)
+                vec=tip*.62+leafside*((-1)**q*R(.13,.41)*reach)+up*R(-.17,.155)*reach
+                blade(needle,vec,leafside*(reach*.06),colour if q<4 else cols[min(3,int(t*2+1.25))],shade)
+    finish("tree"+str(j))
+
+for j in range(3):
+    pine(j)
+for j in range(3):
+    for i in range(29):
         a=i*2.4
-        egg(1.38*cos(a),2.29+.17*sin(a*7),1.38*sin(a),.106,.16,.108,gold if k!=1 else cream,.24,n=8)
-    finish("tree"+str(k))
-for i in range(7):
-    a=tau*i/7
-    egg(.21*cos(a),.22,.21*sin(a),.087,.34,.106,"70bf36" if i%2 else "369659",-cos(a)*.89,.44,7)
-finish("tuft")
-for k,c in enumerate([cream,"ff8077",gold]):
-    for i in range(5):
-        a=i*tau/5
-        egg(.105*cos(a),.37,.105*sin(a),.092,.056,.091,c,n=7)
-    stem((0,-.1,0),(0,.39,0),.026,"549333",n=5)
-    egg(0,.41,0,.078,.071,.078,gold,n=7)
-    finish("bloom"+str(k))
-for i in range(4):
-    egg(.31*cos(i*2),.04,.3*sin(i*2),.47,.31+i*.132,.44,["68678d","a599a1","797995","888ba0"][i],.2,.17,9,.085)
+        direction=radial(a)
+        v=radial(a+R(1,2))
+        p=direction*R(.012,.29)-up*.05
+        height=R(.14,.41)*[.88,.75,1.46][j]
+        end=up*height+direction*R(.045,.26)
+        c=rng.choice([["5c662e","83813c","97994d","71733d"],["394c27","667032","707940"],["877538","b39a56","948846"]][j])
+        blade(p,end,v*R(.009,.029),c,R(.83,1.28))
+        if j==2 and i%7==0:
+            bough(p+end,p+end*1.37,.018,"d8b374")
+    finish(["tuft","bloom0","bloom1"][j])
+for i in range(9):
+    a=i*2.399
+    e=radial(a)
+    w=radial(a+pi/2)
+    point=V((0,-.055,0))
+    scale=R(.62,1.18)
+    for k in range(11):
+        t=k*.09
+        nxt=scale*(e*.61*t+up*.58*sin(t*2.3))
+        bough(point,nxt,.012,"827e41")
+        for s in [-1,1]:
+            blade(nxt,(w*s*.155+e*.09+up*(.05-.065*t))*(1.12-t),e*.033*(1.2-t),"536833",R(.68,1.21))
+        point=nxt
+finish("bloom2")
+for i in range(6):
+    rock(radial(2.4*i)*R(.09,.6),R(.28,.65),R(.25,1.13),R(.32,.68),rng.choice(["64645b","6d6c66","474c49","4b504a"]),.24)
 finish("stone")
 
-for kind,color in [("hut","df4941"),("mill","058d94")]:
-    egg(0,.65,0,1.28,1.27,1.14,"ffe6a3",pear=.14,n=30)
-    for i in range(14):
-        a=tau*i/14
-        egg(1.19*cos(a),.11,1.07*sin(a),.32,.236,.3,clay,n=9)
-    for j in range(3):
-        w=1.6-.323*j
-        y=1.31+.416*j
-        lathe([(j*.09,y-.12,0,w*.7,w*.69),(j*.09,y,0,w,w),(.12*j,y+.17,0,w*.98,w*.98),(.17*j,y+.66,0,w*.53,w*.53),(.47,y+.98,0,.14,.14)],color,42,.055)
-        for i in range(15):
-            a=tau*i/15
-            egg(j*.09+.922*w*cos(a),y+.061,.922*w*sin(a),w*.213,.16,w*.213,color,n=10)
-    egg(.49,3.11,0,.22,.31,.23,gold,-.43)
-    for s in [-1,1]:
-        egg(.86*s,.811,.789,.313,.32,.231,"90423b")
-        egg(.86*s,.811,.85,.251,.26,.23,gold)
-        stem((.86*s,.57,1.08),(.86*s,1.06,1.08),.035,clay)
-        stem((.63*s,.8,1.08),(1.09*s,.8,1.08),.038,clay)
-    for w,z,c in [(.5,1.075,"89394a"),(.392,1.135,"403046")]:
-        egg(0,.35,z,w,.73,.19,c,n=20)
-    egg(.21,.43,1.297,.071,.064,.08,gold)
-    if kind=="mill":
-        for i in range(4):
-            a=tau*i/4+.48
-            egg(.58*cos(a),1.98+.58*sin(a),1.63,.65,.15,.082,cream,a,.32)
-        egg(0,1.98,1.68,.22,.22,.18,gold)
-    finish(kind)
-for kind,c,t in [("sun","ffad3d","fff1b1"),("moon","6334ae","e992fa")]:
-    for j,r in enumerate([1.37,1.2,.91,.72]):
-        lathe([(0,.21*j-.22,0,r,r),(0,.21*j+.13,0,r,r),(0,.21*j+.22,0,r*.93,r*.93)],c if j%2 else ink,14)
-    for i in range(9):
-        a=tau*i/9
-        egg(.82*cos(a),1.19,.82*sin(a),.237,.81 if kind=="moon" else .48,.22,c,-cos(a)*(.17 if kind=="moon" else .89),.56)
-    hoop(0,2.1,0,.81,.083,t,True)
-    egg(0,2.1,0,.464,.42,.43,t)
-    egg(0,2.1,.38,.177,.276,.1,ink)
-    egg(.055,2.2,.482,.065,.076,.044,cream)
-    finish(kind)
-hoop(0,0,0,1,.021,cream,n=48)
+def robes(rows,c,n=48,fold=.043):
+    prev=[]
+    for y,rx,rz,z in rows:
+        row=[]
+        for i in range(n):
+            a=tau*i/n
+            pleat=1+fold*(cos(12*a+y*1.8)+sin(7*a-2*y))
+            row.append((rx*cos(a)*pleat,y+.009*cos(a*8),z+rz*sin(a)*pleat))
+        if prev:
+            for i in range(n):
+                v=.83+.17*cos(12*tau*i/n+y*1.8)
+                panel([prev[i-1],row[i-1],row[i],prev[i]],c,[v*.83,v,v,v*.83])
+        prev=row
+
+def crown(j,s):
+    if j%3==0:
+        base=V((s*.128,1.83,-.016))
+        for i in range(6):
+            nxt=base+V((s*(.093-i*.015),.039+i*.012,-.041))
+            stem(base,nxt,.039-i*.005,bone,.033-i*.005,7)
+            if i in (1,3,4):
+                t=nxt+V((s*.024,R(.073,.135),.058))
+                stem(nxt,t,.021,bone,.013,6)
+                bough(t,t+V((-s*.02,.09,.04)),.013,bone)
+            base=nxt
+    elif j%3==1:
+        for i in range(6):
+            start=V((s*.13,1.72+i*.029,0))
+            blade(start,V((s*(.23-.023*i),.086+.032*i,-.135)),V((s*.027,-.022,0)),bronze,1)
+    else:
+        stem((s*.112,1.8,0),(s*.182,1.94,-.07),.054,bronze,.032)
+        bough((s*.182,1.94,-.07),(s*.129,2.1,-.093),.033,bronze)
+
+for j,cloth in enumerate(["853528","254d47","635332","433946","34516a","76332c"]):
+    # Wool mantle, split tunic, waxed leather harness and layered fur
+    robes([(.44,.325,.247,-.035),(.5,.31,.248,-.034),(.75,.24,.188,0),(.98,.17,.134,0),(1.21,.211,.157,.005),(1.4,.267,.149,0),(1.49,.125,.11,0)],cloth)
+    robes([(.47,.308,.241,-.035),(.488,.305,.241,-.034)],bronze)
+    robes([(.94,.21,.157,0),(1.026,.19,.158,0)],leather,32,.012)
+    for h in [.946,1.018]:
+        robes([(h,.211,.164,0),(h+.007,.211,.164,0)],bronze,32,.009)
+    stem((-.19,1.36,.137),(.161,.98,.15),.041,leather,.04)
+    for k in range(7):
+        t=k/7
+        egg(-.19+.35*t,1.36-.38*t,.18,.01,.01,.008,bronze,n=7)
+    hoop(0,.989,.17,.046,.01,bronze,True,16)
+    egg(.18,.868,.133,.079,.12,.064,leather,pear=.15)
+    for i in range(29):
+        a=pi*(i/28-.5)
+        b=pi*((i+1)/28-.5)
+        def edge(v,h):
+            f=(1.49-h)/1.34
+            return (.28*sin(v)*(1+f*.42),h+f*.05*cos(7*v),-.15*cos(v)-f*(.31+.041*sin(12*v)))
+        panel([edge(a,1.45),edge(b,1.45),edge(b,.16),edge(a,.16)],cloth,[.59,.77,.71,.55])
+    egg(0,1.408,0,.341,.137,.216,"44352c",n=23)
+    for k in range(189):
+        a=k*2.39
+        start=V((.28*cos(a),R(1.39,1.515),.193*sin(a)))
+        col=rng.choice(["4c4237","635449","9d8868","564336","b3a68d"] if j%2==0 else ["322f2c","393731","57534b","736652"])
+        blade(start,V((.102*cos(a),R(-.221,-.084),.078*sin(a))),radial(a+pi/2)*R(.019,.052),col,R(.65,1.28))
+    hoop(0,1.35,.245,.054,.009,bronze,True,21)
+    egg(0,1.35,.245,.035,.035,.014,"26615c")
+    # Hood and carved funerary mask, inlaid brow, elongated nose guard
+    egg(0,1.663,-.03,.181,.235,.179,cloth,pear=.1,n=25)
+    egg(0,1.654,.072,.145,.2,.109,ink,n=24)
+    mask=[bone,"b0894f","796249","bba788","99958c","b77f44"][j]
+    for k in range(19):
+        # Embroidered edging with a notch at the front
+        a=.37+k*.134
+        p=V((.309*cos(a),.535,-.018+.25*sin(a)))
+        bough(p,p+up*(.024+.04*(k%2)),.009,bronze)
+    for s in (-1,1):
+        crown(j,s)
+        panel([(0,1.728,.242),(s*.14,1.753,.127),(s*.11,1.835,.093),(0,1.866,.137)],mask,[.65,.85,1.,1.])
+        panel([(0,1.662,.214),(s*.136,1.682,.146),(s*.103,1.562,.16),(s*.05,1.49,.173)],mask,[.78,1,.72,.56])
+        egg(s*.063,1.686,.195,.029,.006,.009,"ffcc76",s*.15,n=12)
+        stem((0,1.71,.222),(s*.146,1.773,.104),.014,bronze,.019)
+        for i in range(3):
+            stem((s*(.039+.024*i),1.622,.211-.009*i),(s*(.046+.015*i),1.535+.017*i,.184-.005*i),.006,ink,.004,6)
+        for i in range(5):
+            y=1.54-i*.032
+            egg(s*(.154+i*.006),y,.103,.024,.031,.023,bronze if i==3 else leather,n=8)
+    panel([(-.036,1.74,.215),(0,1.756,.249),(0,1.55,.269)],bronze)
+    panel([(.036,1.74,.215),(0,1.756,.249),(0,1.55,.269)],mask)
+    stem((0,1.72,.219),(0,1.888,.084),.014,bronze,.026)
+    finish("pip"+str(j))
+
+# Pivot at shoulder, elbow, hip, knee
+stem((0,0,0),(0,-.288,0),.089,"392f27",.068,13)
+egg(0,-.051,0,.115,.126,.112,"483c35",pear=-.13)
+for y in [-.11,-.245]:
+    stem((0,y,0),(0,y-.029,0),.092 if y>-.2 else .076,bronze)
+finish("mitt")
+stem((0,.022,0),(0,-.268,0),.074,leather,.052)
+for i in range(4):
+    y=-.06*i
+    stem((0,y,0),(0,y-.023,0),.076-i*.005,bronze if i==0 else "312822")
+egg(0,-.307,.02,.055,.092,.057,"443123")
+for i in range(4):
+    stem(((i-1.5)*.021,-.33,.047),((i-1.5)*.019,-.408,.063),.013,leather,.011)
+finish("glove")
+stem((0,0,0),(0,-.405,0),.116,"342d27",.082)
+finish("thigh")
+stem((0,0,0),(0,-.385,0),.084,"38281d",.069,12)
+egg(0,-.401,.06,.084,.067,.166,"35251d",n=16)
+for y in [-.03,-.104,-.27,-.32]:
+    stem((0,y,0),(0,y-.024,0),.085 if y>-.2 else .077,"856441")
+egg(0,-.447,.066,.085,.027,.169,ink,n=16)
+finish("boot")
+
+for name,c in [("fruit","ad2715"),("plum","5e345a")]:
+    for j in range(5):
+        a=j*tau/5
+        p=radial(a)*.155
+        egg(p.x,.112,p.z,.125,.12,.124,c,pear=-.13,n=16,wave=.04)
+        stem((p.x,.21,p.z),(p.x+.027,.275,p.z),.012,leather)
+        blade(p+up*.245,radial(a)*.134+up*.042,radial(a+1.57)*.036,"657033",1.)
+    egg(0,.27,0,.129,.125,.128,c,n=18)
+    finish(name)
+for i in range(7):
+    x,y=[(-.24,.095),(0,.095),(.24,.095),(-.12,.25),(.12,.25),(0,.41),(.31,.21)][i]
+    stem((x,y,-.55),(x,y,.56),.109,"513825")
+    stem((x,y,.55),(x,y,.563),.087,"c89756")
+    stem((x,y,.56),(x,y,.567),.053,"a37343")
+for z in [-.31,.33]:
+    hoop(0,.196,z,.332,.021,"96794d",True,19)
+finish("wood")
+hoop(0,0,0,1,.008,"dbab60",n=64)
+for i in range(24):
+    stem(radial(tau*i/24),radial(tau*i/24)*1.063,.008,bone)
 finish("orbit")
-egg(0,0,0,.225,.33,.214,cream,pear=-.33)
-egg(0,.06,.162,.135,.153,.083,ink)
-egg(.019,.084,.234,.046,.061,.041,cream)
-hoop(0,.43,0,.25,.034,gold)
 for s in [-1,1]:
-    for j in range(3):
-        egg(s*(.29+j*.055),.02+j*.096,0,.166,.057,.086,cream,s*(.36+j*.29))
+    stem((0,.39,0),(s*.18,0,0),.017,bronze)
+    stem((0,-.39,0),(s*.18,0,0),.017,bronze)
+    for i in range(3):
+        bough((s*.16,.02-i*.036,0),(s*(.42-.058*i),.21-.1*i,0),.026,bronze)
+hoop(0,0,0,.111,.013,bone,True,24)
+egg(0,0,0,.038,.129,.042,"ffcf78")
 finish("eye")
-# Postal snail. A wax seal spiral on either side of the shell.
-egg(0,.29,0,.53,.307,1.21,mint,n=23)
-egg(0,.65,.79,.53,.57,.53,"89e4a4",pear=.14,n=22)
-egg(0,.54,1.279,.13,.064,.043,ink)
-egg(0,.86,-.18,.66,.79,.79,"ed6465",n=28)
+
+for j,name in enumerate(["hut","mill"]):
+    plank=["70513b","75543a","64452f","876044","483122"]
+    for s in (-1,1):
+        for i in range(11):
+            y=.079+i*.159
+            stem((1.13*s,y,-1.34),(1.13*s,y,1.34),.097,rng.choice(plank),n=8)
+        for z in (-1.19,1.19):
+            stem((1.17*s,0,z),(1.17*s,1.83,z),.124,leather)
+            stem((1.55*s,1.39,z*1.3),(0,3.55,z*1.3),.119,leather)
+        for i in range(21):
+            t=i/21
+            for k in range(12):
+                z=(k-6)*.27+.11*(i%2)
+                def roof(u,v):
+                    return (s*(1.59*(1-u)+.043),1.43+u*2.04+R(-.024,.024),v)
+                panel([roof(t,z),roof(t+.078,z),roof(t+.078,z+.29),roof(t,z+.29)],rng.choice(["2e3435","4c4a43","514d44","51433a","373b39"]),[.69,1.,1,.69])
+        for k in range(21):
+            y=.08+k*.153
+            w=min(1.13,(3.51-y)*.7)
+            stem((-w,y,1.17*s),(w,y,1.17*s),.097,rng.choice(plank),n=8)
+        for i in range(9):
+            rock((s*1.19,.01,(i-4)*.33),.23,.31,.26,"5f5c52")
+        for z in [-1.59,1.59]:
+            stem((s*1.55,1.41,z),(-s*.27,3.9,z),.081,"412c1e")
+            stem((s*1.25,1.83,z),(0,1.83,z),.085,"533823")
+        stem((s*.382,-.04,1.331),(s*.382,1.61,1.331),.062,leather)
+        for k in range(4):
+            stem((s*(.67+.067*k),.93,1.295),(s*(.67+.067*k),1.39,1.295),.031,"ffd184")
+        for y in [.87,1.17,1.41]:
+            stem((s*.58,y,1.318),(s*.98,y,1.318),.032,leather)
+    for i in range(7):
+        x=(i-3)*.102
+        stem((x,-.06,1.306),(x,1.592,1.306),.062,plank[i%3])
+    for y in [.16,1.42]:
+        stem((-.33,y,1.36),(.33,y,1.36),.035,ink)
+    hoop(.19,.81,1.364,.067,.017,bronze,True,12)
+    stem((0,3.51,-1.71),(0,3.51,1.71),.102,leather)
+    for i in range(11):
+        rock((-.8,i*.285,-.58),.26,.39,.255,"565352")
+    if j:
+        for i in range(4):
+            d=V((sin(.5+i*pi/2),cos(.5+i*pi/2),0))
+            b=V((d.y,-d.x,0))
+            origin=V((0,2.52,1.725))
+            stem(origin,origin+d*1.97,.044,leather)
+            panel([origin+d*.4,origin+d*1.94,origin+d*1.94+b*.41,origin+d*.4+b*.12],"ab9264")
+            for k in range(8):
+                pt=origin+d*(.4+k*.21)+V((0,0,.019))
+                stem(pt,pt+b*(.13+k*.041),.018,leather)
+        stem((0,2.52,1.153),(0,2.52,1.873),.141,"704622")
+    finish(name)
+for name,c in [("sun","c09c54"),("moon","826c68")]:
+    for i in range(3):
+        w=1.38-i*.193
+        lathe([(0,i*.21-.1,0,w,w),(0,i*.21+.129,0,w,w),(0,i*.21+.147,0,w-.048,w-.048)],"575857",11,.014)
+    for s in (-1,1):
+        for i in range(4):
+            a=s*(.25+i*.61)
+            p=radial(a-pi/2)*.92
+            h=1.18+(3-i)*(.54 if name=="moon" else .28)
+            lathe([(p.x,.36,p.z,.265,.231),(p.x,h,p.z,.182,.153),(p.x*1.33,h+.56,p.z,.017,.021)],"474645" if name=="moon" else "868379",7,.072)
+            for k in range(4):
+                stem((p.x-.115,h-.17*k,p.z+.153),(p.x+.115,h-.17*k+.086,p.z+.17),.014,c)
+    for k in range(2):
+        hoop(0,2.23,.48,.771+k*.08,.034,c,True,34)
+    for i in range(16):
+        a=tau*i/16
+        bough((.8*cos(a),2.23+.8*sin(a),.48),(1.1*cos(a),2.23+1.1*sin(a),.48),.053,c)
+    rock((0,.5,0),.54,.87,.49,"434747")
+    lathe([(0,1.61,.426,.022,.03),(0,2.23,.426,.21,.23),(0,2.96,.426,.012,.02)],"fbc356" if name=="sun" else "947aca",6)
+    finish(name)
+
+# Courier with a layered, ridged shell and old leather saddle.
+egg(0,.265,0,.48,.293,1.28,"534e36",n=24,wave=.035)
+lathe([(0,.17,.69,.38,.48),(0,.42,.81,.39,.43),(0,.85,1.03,.22,.33),(0,1.,1.02,.089,.092)],"625e40",22,.068)
+egg(0,.855,-.18,.66,.796,.793,"694025",n=32,wave=.034)
 for s in [-1,1]:
-    stem((s*.19,.92,.82),(s*.46,1.46,1.),.098,mint,.06)
-    egg(s*.46,1.46,1.,.239,.248,.239,cream,n=19)
-    egg(s*.46,1.49,1.2,.119,.149,.061,ink)
-    egg(s*.49,1.55,1.254,.034,.04,.021,cream)
-    egg(s*.282,.707,1.213,.085,.044,.036,"ff8673")
-    points=[]
-    for i in range(53):
-        r=.06+i*.011
-        a=i*.22
-        points.append((s*.66*(1-(r/.8)**2)**.5,.86+r*sin(a),-.18+r*cos(a)))
-    for a,b in zip(points,points[1:]):
-        stem(a,b,.052,gold,n=6)
+    stem((s*.127,.89,1.07),(s*.341,1.38,1.29),.052,"51492d",.024)
+    egg(s*.341,1.38,1.29,.061,.059,.058,ink)
+    for k in range(2):
+        prev=None
+        for i in range(111):
+            r=.026+i*.00668
+            a=i*.131
+            p=(s*.661*(1-(r/.8)**2)**.5,.855+r*sin(a),-.18+r*cos(a))
+            if prev:
+                stem(prev,p,.043 if k==0 else .031,"402318" if k==0 else "99754d",n=6)
+            prev=p
+    egg(.48*s,1.215,-.16,.183,.263,.29,leather)
+    hoop(.48*s,1.215,.125,.061,.014,bronze,True,13)
+egg(0,1.56,-.174,.444,.12,.31,"49291a")
 finish("post")
 bpy.ops.export_scene.gltf(filepath=str(root/"game/assets/kiln.glb"),export_format='GLB',export_vertex_color='ACTIVE',export_materials='NONE')

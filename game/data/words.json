@@ -20,8 +20,8 @@
 		"en": "Sink"
 	},
 	"core:down.tip": {
-		"de": "Ziehen, um Buchten zu graben. Achtung, nasse Füße!",
-		"en": "Drag to carve bays. Watch those toes!"
+		"de": "Ziehen, um Buchten zu graben. Wasser folgt der Küste.",
+		"en": "Drag to carve bays. The tide follows the shore."
 	},
 	"core:flat": {
 		"de": "Glätten",
@@ -32,16 +32,16 @@
 		"en": "Drag from level ground. Foundations stay safe."
 	},
 	"core:hut": {
-		"de": "Schlafmütze",
-		"en": "Nap cap"
+		"de": "Langhütte",
+		"en": "Longhouse"
 	},
 	"core:hut.tip": {
 		"de": "Eine Hütte für erholsamen Schlaf.",
 		"en": "A cottage for a proper night's rest."
 	},
 	"core:mill": {
-		"de": "Knuspermühle",
-		"en": "Crumb mill"
+		"de": "Windmühle",
+		"en": "Windmill"
 	},
 	"core:mill.tip": {
 		"de": "Erzeugt regelmäßig Äpfel und Holz.",
@@ -72,8 +72,8 @@
 		"en": "Scatter Mythlets and shake loose timber."
 	},
 	"vesper:vespers": {
-		"de": "Panikpflaumen",
-		"en": "Panic plums"
+		"de": "Letzte Ernte",
+		"en": "Last harvest"
 	},
 	"vesper:vespers.tip": {
 		"de": "Ein Festmahl, vor dem man erst einmal wegläuft.",
@@ -120,8 +120,8 @@
 		"en": "A working theory"
 	},
 	"kind": {
-		"de": "Patron der Krümel",
-		"en": "Patron of crumbs"
+		"de": "Hüter der Saat",
+		"en": "Keeper of seeds"
 	},
 	"dread": {
 		"de": "Amt für Unwetter",
@@ -180,8 +180,8 @@
 		"en": "No memory"
 	},
 	"gift": {
-		"de": "Ein Geschenk! Pip lässt den Kern beglaubigen.",
-		"en": "A gift! Pip is having the pips notarised."
+		"de": "Eydis bewahrt den Kern auf. Für die nächste Hungersnot.",
+		"en": "Eydis keeps the seeds. Just in case the next famine is intentional."
 	},
 	"blocked": {
 		"de": "Der Boden hat seine Aussage geändert.",
@@ -256,20 +256,20 @@
 		"en": "Already in someone's hands."
 	},
 	"intro": {
-		"de": "Pip winkt! Zieh einen Apfel zu Pip oder tippe Pip an.",
-		"en": "Pip is waving! Drag an apple to Pip or give Pip a poke."
+		"de": "Eydis winkt! Zieh einen Apfel zu Eydis oder tippe Eydis an.",
+		"en": "Eydis is waving! Drag an apple to Eydis or give Eydis a poke."
 	},
 	"help": {
 		"de": "Füttere hungrige Mythlets oder erschrecke sie. Beides schafft Glauben.",
 		"en": "Feed hungry Mythlets or startle them. Both inspire belief."
 	},
 	"goal1": {
-		"de": "Baue eine Schlafmütze auf flachem Boden.",
-		"en": "Build a nap cap on level ground."
+		"de": "Baue eine Langhütte auf flachem Boden.",
+		"en": "Build a longhouse on level ground."
 	},
 	"goal2": {
-		"de": "Plane die Knuspermühle. Zieh Holz ins Zentrum.",
-		"en": "Plan the crumb mill. Drag timber to the centre."
+		"de": "Plane die Windmühle. Zieh Holz ins Zentrum.",
+		"en": "Plan the windmill. Drag timber to the centre."
 	},
 	"goal3": {
 		"de": "Errichte den Augenaltar. Für Glauben brauchen Taten Zeugen.",

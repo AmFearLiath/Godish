@@ -1,9 +1,9 @@
 extends CanvasLayer
 
-const INK = Color("14233cf2")
-const CREAM = Color("fff3d4")
-const HONEY = Color("ffcb69")
-const MINT = Color("87f5cf")
+const INK = Color("101718e6")
+const CREAM = Color("e2d9c6")
+const HONEY = Color("c69b5d")
+const MINT = Color("c4c6ae")
 var app
 var book
 var bar:HBoxContainer
@@ -58,8 +58,8 @@ func options():
 func box(color:Color,radius:=18,edge:=Color.TRANSPARENT,margin:=12)->StyleBoxFlat:
 	var s := StyleBoxFlat.new()
 	s.bg_color = color
-	s.set_corner_radius_all(radius)
-	s.set_border_width_all(2)
+	s.set_corner_radius_all(mini(4,radius))
+	s.set_border_width_all(1)
 	s.border_color = edge
 	s.set_content_margin_all(margin)
 	return s
@@ -69,10 +69,10 @@ func panel(parent,pos:Vector2,size:Vector2)->PanelContainer:
 	parent.add_child(node)
 	node.position = pos
 	node.custom_minimum_size = size
-	var style := box(INK,22,Color("51717c88"),15)
+	var style := box(INK,22,Color("b4965e77"),15)
 	style.shadow_size = 12
 	style.shadow_offset = Vector2(0,5)
-	style.shadow_color = Color("10193245")
+	style.shadow_color = Color("09070545")
 	node.add_theme_stylebox_override("panel",style)
 	return node
 
@@ -102,8 +102,8 @@ func button(parent,line:String,call:Callable,active:=false,width:=0,px:=19)->But
 	node.custom_minimum_size = Vector2(width,42)
 	node.focus_mode = Control.FOCUS_NONE
 	node.mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND
-	node.add_theme_stylebox_override("hover",box(Color("417378"),14,MINT,8))
-	node.add_theme_stylebox_override("pressed",box(Color("26615c"),14,HONEY,8))
+	node.add_theme_stylebox_override("hover",box(Color("59472f"),14,MINT,8))
+	node.add_theme_stylebox_override("pressed",box(Color("383128"),14,HONEY,8))
 	node.add_theme_color_override("font_hover_color",CREAM)
 	highlight(node,active)
 	node.pressed.connect(func():
@@ -112,7 +112,7 @@ func button(parent,line:String,call:Callable,active:=false,width:=0,px:=19)->But
 	return node
 
 func highlight(b:Button,on:bool):
-	b.add_theme_stylebox_override("normal",box(HONEY if on else Color("273e57"),14,Color.TRANSPARENT,8))
+	b.add_theme_stylebox_override("normal",box(HONEY if on else Color("252a28"),14,Color.TRANSPARENT,8))
 	b.add_theme_color_override("font_color",INK if on else CREAM)
 
 func flash(line:String):
@@ -157,7 +157,7 @@ func show_page(key:String):
 		label(col,"✦   ◉   ✦",31,HONEY)
 		var logo := label(col,t("title"),81,CREAM)
 		logo.add_theme_color_override("font_outline_color",CREAM)
-		logo.add_theme_constant_override("outline_size",5)
+		logo.add_theme_constant_override("outline_size",1)
 		label(col,t("subtitle"),16,MINT)
 		label(col,t("motto"),21,HONEY)
 		var row = stack(col,true)

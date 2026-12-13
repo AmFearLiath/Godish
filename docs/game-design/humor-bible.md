@@ -1,8 +1,8 @@
-# GODISH · Humor Bible 01
-Der Erzähler führt das Protokoll einer sehr kleinen Behörde mit kosmischen Zuständigkeiten. Er lobt präzise und lässt das Ausmaß der Katastrophe im Nebensatz stehen. Macht und Eitelkeit sind die Zielscheiben. Kein Spott über Herkunft, Körper oder reale Religion, keine explizite Gewalt.
+# GODISH · Humor Bible 02
+Die Bewohner nehmen die Situation ernst. Der Erzähler führt das Protokoll einer sehr kleinen Behörde mit kosmischen Zuständigkeiten. Er lobt präzise und lässt das Ausmaß der Katastrophe im Nebensatz stehen. Macht und Eitelkeit sind die Zielscheiben. Kein Spott über Herkunft, Körper oder reale Religion, keine explizite Gewalt.
 
-Pip glaubt zuerst und stellt Fragen zum Frühstück. Keks denkt in Portionen. Murr rechnet mit dem Schlimmsten und beantragt dafür einen Stuhl. Namen sind kurz und lautmalerisch. Andere Figuren dürfen still sein. Eine hochgehaltene Frucht, die größer ist als der Träger, braucht keinen Kommentar.
+Eydis bewahrt den ersten Apfelkern auf. Orin wird schneller hungrig. Hald nimmt Drohungen besonders ernst. Runa hat es eilig und reitet eine Schnecke. Viggo und Signy dürfen auch einfach ihrer Arbeit nachgehen. Personen behalten ihre Namen in der Übersetzung. Die Gesichter bleiben hinter den Masken, die Geste trägt die Komik.
 
-Erst die Tat, dann eine kurze Pause, dann die amtliche Deutung. Einmalige Entdeckungen tragen den Witz, Routine bleibt ruhig. Bei Wiederholung desselben Effekts genügt die Geste. Die Behörde kehrt in der ersten Bauabnahme und im Titel wieder. Fehler bleiben eindeutig. Gut ist „Die erste Kirche hat ein Dach. Der Glaube ist jetzt regenfest.“ Streichen würden wir „Haha, du bist ein schlechter Gott!“.
+Erst die Tat, dann die amtliche Deutung. Im Spiel liegen zwischen gewöhnlichen Kommentaren mindestens sechs Sekunden. Kleine Gesten dürfen für sich stehen. Entdeckungen, Fortschritt und Post haben Vorrang. Fehler bleiben eindeutig. Gut ist „Die Schneckenpost ist da. Also fast.“ Streichen würden wir „Haha, du bist ein schlechter Gott!“.
 
-Wortspiele in der Zielsprache neu schreiben. In Englisch darf aus einem deutschen Amtswort ein trockenes Formular werden. Namen und Platzhalter bleiben stabil. Musik begleitet das Idyll, die Pointe gehört den Figuren.
+Wortspiele in der Zielsprache neu schreiben. Aus dem deutschen Apfelkern für die nächste Hungersnot wird im Englischen die Frage, ob diese womöglich Absicht war. Platzhalter müssen erhalten bleiben. Musik begleitet das Idyll, die Pointe gehört den Figuren.

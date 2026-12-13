@@ -39,22 +39,31 @@ func generate(number:int):
 	refresh()
 	var rng := RandomNumberGenerator.new()
 	rng.seed = number
-	for i in 2350:
+	for i in 14300:
 		var p := Vector2(rng.randf_range(-21,21),rng.randf_range(-21,21))
 		var h := height(p)
 		var d := p.length()
 		var key := "tuft"
-		var size := rng.randf_range(.33,.86)
-		if i<190 and d>9 and d<18.5 and (p.y<3 or absf(p.x)>10) and h>.61:
+		var size := rng.randf_range(.48,1.35)
+		if i<228 and d>8.7 and d<18.5 and (p.y<1 or absf(p.x)>11) and h>.61:
 			key = "tree"+str(rng.randi_range(0,2))
-			size = rng.randf_range(.63,1.34)
-		elif i<350 and d>10 and h>-.4 and h<.72:
+			size = rng.randf_range(.54,1.39)
+		elif i<970 and d>7.5 and h>-.24 and (h<.82 or h>1.92 or i<396):
 			key = "stone"
-			size *= 1.8
-		elif h<.62 or d<3 or noise.get_noise_2dv(p*2)<-.23:
+			size *= rng.randf_range(.36,1.36) if h<2.1 else rng.randf_range(.76,2.2)
+		elif i<1650 and h>0. and d>2.:
+			key = "stone"
+			size *= .19
+		elif h<.47 or d<1.6 or noise.get_noise_2dv(p*1.6)<-.32:
 			continue
+		elif i%28==0 and d>4.5:
+			key = "bloom2"
 		elif i%3==0:
-			key = "bloom"+str(i%7%3)
+			key = "bloom"+str(i%2)
+		if KEYS.any(func(k):return k.distance_to(p)<2.25):
+			continue
+		if d<6.:
+			size *= .46
 		flora.append([key,p,size,rng.randf()*TAU])
 
 func point(cell:Vector2i)->Vector2:
