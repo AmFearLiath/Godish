@@ -72,3 +72,6 @@ Definition hinzufügen -> Schema validieren -> Event/Logik anschließen -> Lokal
 
 ## Persönliche Welten und Online-Grenzen
 Stabile world_id, owner_id, player_id, region_id; getrennte Welt- und Profilpersistenz. Autoritative Aktionen prüfen Weltzugehörigkeit und explizite Capability-Rechte, standardmäßig verweigern. Besuch ist lesend, Mitbauen explizit. Regionstreaming und versionierte Generierung vorbereiten, erst bei Erweiterung implementieren. Sozialdienst, Clanverwaltung und Eventinstanzen später getrennt vom lokalen Simulationskern; keine Pflicht zu zentralem Backend für Solo. Eventbelohnungen idempotent, Online-Integrität und Hosting vor öffentlichem Betrieb klären.
+
+## Modulare Erweiterungen
+Siehe [Modular Expansion & Content Studio](modular-expansion.md). Internes Basispaket, typisierte Definitionen und Handler, stabile IDs, validierte Abhängigkeiten, getrennte Testdaten. P3-Erweiterungstest mit zweitem Contentpaket ohne Kerncodeänderung; keine externe Mod-Plattform im MVP.
