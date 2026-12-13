@@ -35,13 +35,14 @@
 **Abnahme:** Ein Spieler kann ohne Debugtools einen Bewohner gezielt beeinflussen, eine sichtbare Reaktion beobachten und ein einfaches Bauereignis auslösen.
 
 ## P3: Der erste Gott
-- Wahrnehmungsereignisse/Vertrauen/Glaube.
-- Genau eine erste Glaubens-Freischaltung: kleines Pflanzenwachstum.
+- Wahrnehmungsereignisse/Respekt/Angst/Glaube und getrennte Essenz.
+- Zwei erste Freischaltungen: Fruchtsegen (Respekt), Schreckensimpuls (Angst); beide Pfade aus demselben Seed testen.
+- Persönliche Aura, lokale Resonanz, zwei Reaktionssets und Schreinvarianten; Wechsel der Identität und Wiedergutmachung.
 - Eindeutiges Effektfeedback und verständliche Anleitung.
 - Balancing-Editor für wenige Kernparameter.
 - Erste humorvolle Missverständnis-Reaktion.
 
-**Abnahme:** Vom ersten Kontakt bis zur ersten göttlichen Fähigkeit existiert ein zusammenhängender, spaßiger Spielabschnitt.
+**Abnahme:** Vom ersten Kontakt bis zur ersten göttlichen Fähigkeit existiert für beide Pfade ein zusammenhängender, spaßiger Spielabschnitt; Wechsel, Save/Load und visuelle Unterschiede sind nachgewiesen.
 
 ## P4: Koop konsolidieren
 - Synchronisierte Wesen, Aktionen, Wunder und Terrain.
@@ -61,7 +62,7 @@
 **Abnahme:** Ein kompakter, vorzeigbarer Vertical Slice, der seine Kernidee ohne lange Erklärtexte beweist.
 
 ## Priorisierung
-**Must:** drei Terrainbrushes, Bewohnerreaktion, eine erste Freischaltung, funktionierende Admin-/L10n-/Netzwerkbasis.
+**Must:** drei Terrainbrushes, Bewohnerreaktion, je eine erste Freischaltung für Respekt und Angst, funktionierende Admin-/L10n-/Netzwerkbasis.
 **Should:** kleine Bausystemreaktion, leichtes Wettersystem, mehrere Charaktervarianten.
 **Later:** komplexe Mythologie, Tiere/Ökosysteme, Wirtschaft, Diplomatie, besondere Inselgeometrie, ausgedehnte Serverwelten.
 
