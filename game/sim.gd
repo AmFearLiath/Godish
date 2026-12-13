@@ -1,0 +1,275 @@
+extends RefCounted
+const Land = preload("res://land.gd")
+const OWNER = "host"
+const GUEST = "guest"
+var land := Land.new()
+var belief = preload("res://belief.gd").new()
+var mind = preload("res://mind.gd").new()
+var book
+var cfg:Dictionary
+var s:Dictionary
+var locks := {}
+var rights := {}
+var rng := RandomNumberGenerator.new()
+var last := {}
+var history := []
+signal happened(entry:Dictionary)
+
+func new_world(catalog,number:int):
+	book = catalog
+	cfg = book.tuning
+	land = Land.new()
+	land.generate(number)
+	rng.seed = number
+	s = {schema=1,gen=1,seed=number,uid=Crypto.new().generate_random_bytes(12).hex_encode(),owner=OWNER,
+		time=0.,hour=0.,wood=cfg.timber,players={},folk=[],items=[],houses=[],built=0,serial=0,
+		events=[],sequence=0,packages=book.versions.duplicate(),test=false,shards=0,steps=0}
+	locks.clear()
+	last.clear()
+	rights.clear()
+	history.clear()
+	belief.setup(self)
+	mind.setup(self)
+	for i in book.names.size():
+		var p := Vector2.ZERO if i==0 else Vector2.RIGHT.rotated(i*TAU/5)*4.1
+		s.folk.append({id=i,p=p,angle=0.,hunger=78. if i==0 else 31.+i*5,energy=88.-i*4,
+			state="wave" if i==0 else "idle",wait=14. if i==0 else 1.+i*.6,links={},target=-1,
+			path=PackedVector2Array(),carry=false,prayer=0.,stuck=0.})
+	belief.join(OWNER)
+	spawn("fruit",Vector2(-2,1.3))
+	for i in 12:
+		spawn("wood" if i%2 else "fruit",Vector2.RIGHT.rotated(i*TAU/12)*rng.randf_range(5.5,8.2))
+	for i in 3:
+		spawn("relic",Vector2.RIGHT.rotated(i*TAU/3+.51)*13.)
+
+func spawn(kind:String,p:Vector2):
+	if s.items.size()>=cfg.max_objects:
+		return false
+	s.serial += 1
+	s.items.append({id=s.serial,kind=kind,p=land.safe(p),gift="",born=s.time})
+	return true
+
+func event(kind:String,p:Vector2,actor:String=OWNER,detail=null):
+	s.sequence += 1
+	var e := {v=1,id=s.sequence,kind=kind,actor=actor,p=p,detail=detail,time=s.time}
+	s.events.append(e)
+	if s.events.size()>48:
+		s.events.pop_front()
+	happened.emit(e)
+
+func react(m:Dictionary,state:String,seconds:float):
+	m.state = state
+	m.wait = seconds
+	m.angle = 0.
+	m.target = -1
+	m.path.clear()
+
+func item(id:int)->Dictionary:
+	for x in s.items:
+		if x.id==id:
+			return x
+	return {}
+
+func release(actor:String):
+	for id in locks.keys():
+		if locks[id]==actor:
+			locks.erase(id)
+
+func grant(cap:String,enabled:bool):
+	rights[cap] = enabled
+	if not enabled:
+		release(GUEST)
+	event("rights",Vector2.ZERO,OWNER,cap)
+
+func act(actor:String,id:String,p:Vector2,target:=-1)->String:
+	if not s.players.has(actor) or not book.actions.has(id) or not p.is_finite() or absf(p.x)>22 or absf(p.y)>22:
+		return "invalid"
+	var a = book.actions[id]
+	var user = s.players[actor]
+	if actor!=OWNER and not rights.get(a.type,false):
+		return "denied"
+	if not id in user.known:
+		return "locked"
+	if a.type=="hand":
+		return hand(actor,p,target,a.radius)
+	if s.time-last.get(actor,-10.)<(.124 if a.type=="land" else .32):
+		return "wait"
+	if a.type=="land":
+		var old = land.heights.duplicate()
+		if not land.sculpt(p,a.radius,-a.power if "sink" in a.effects else a.power,"level" in a.effects,s.houses):
+			return "protected"
+		history.append(old)
+		if history.size()>10:
+			history.pop_front()
+		adapt(actor,true)
+		s.steps += 1
+	elif a.type=="build":
+		if s.wood<a.cost:
+			return "poor"
+		if not foundation(p):
+			return "uneven"
+		s.wood -= a.cost
+		s.serial += 1
+		s.houses.append({id=s.serial,plan=id,p=p,progress=0.,actor=actor,clock=0.})
+		history.clear()
+		obstacles()
+		adapt(actor,false)
+	elif a.type=="spell":
+		if user.e<a.cost:
+			return "tired"
+		if not land.walk(p):
+			return "uneven"
+		if not cast(actor,p,a):
+			return "empty"
+		user.e -= a.cost
+	last[actor] = s.time
+	event("action",p,actor,id)
+	return ""
+
+func foundation(p:Vector2)->bool:
+	if p.length()<2.3 or not land.walk(p) or s.houses.any(func(b):return b.p.distance_to(p)<3.35):
+		return false
+	for i in 12:
+		var q := p+Vector2.RIGHT.rotated(i*TAU/12)*1.5
+		if not land.walk(q) or absf(land.height(q)-land.height(p))>.48:
+			return false
+	return not land.grid.get_id_path(land.cell(Vector2.ZERO),land.cell(p)).is_empty()
+
+func obstacles():
+	for b in s.houses:
+		var c := land.cell(b.p)
+		for y in range(-2,3):
+			for x in range(-2,3):
+				if x*x+y*y<=5:
+					land.grid.set_point_solid(c+Vector2i(x,y))
+
+func adapt(actor:String,observed:bool):
+	obstacles()
+	for m in s.folk:
+		var before = m.p
+		m.p = land.safe(before)
+		m.path.clear()
+		if observed and before!=m.p:
+			belief.notice(m,actor,"f","blocked")
+	for x in s.items:
+		x.p = land.safe(x.p)
+
+func hand(actor:String,p:Vector2,target:int,radius:float)->String:
+	if target<0:
+		for m in s.folk:
+			if p.distance_to(m.p)<radius:
+				if m.state=="flee":
+					return "wait"
+				belief.notice(m,actor,"f","poke")
+				event("action",m.p,actor,"core:hand")
+				return ""
+		return "empty"
+	var x := item(target)
+	if x.is_empty():
+		return "empty"
+	if not locks.has(target):
+		if x.p.distance_to(p)>radius:
+			return "invalid"
+		release(actor)
+		locks[target] = actor
+		event("pick",p,actor,target)
+		return ""
+	if locks[target]!=actor:
+		return "busy"
+	locks.erase(target)
+	if not land.walk(p):
+		return "uneven"
+	var old:Vector2 = x.p
+	x.p = p
+	if x.kind=="wood" and p.length()<2.:
+		s.wood += 2
+		s.items.erase(x)
+		event("stock",p,actor)
+	elif x.kind=="relic" and p.length()<2.:
+		s.shards += 1
+		s.items.erase(x)
+		s.players[actor].e = minf(cfg.cap,s.players[actor].e+12)
+		s.wood += 5
+		event("found",p,actor)
+	elif x.kind in ["fruit","plum"]:
+		x.gift = actor
+		for m in s.folk:
+			if m.hunger<40:
+				continue
+			if old.distance_to(m.p)<2 and p.distance_to(m.p)>5:
+				belief.notice(m,actor,"f","lost")
+			elif p.distance_to(m.p)<2.6:
+				react(m,"idle",0)
+	event("drop",p,actor,target)
+	return ""
+
+func cast(actor:String,p:Vector2,a:Dictionary)->bool:
+	var hit := false
+	for effect in a.effects:
+		match effect:
+			"scare":
+				for m in s.folk:
+					if p.distance_to(m.p)<a.radius and m.state!="flee":
+						belief.notice(m,actor,"f","panic")
+						hit = true
+			"grow":
+				for x in s.items:
+					if x.kind in ["fruit","plum"] and x.p.distance_to(p)<a.radius and not locks.has(x.id):
+						x.gift = actor
+			"fruit","wood","plum":
+				for i in int(a.power):
+					if spawn(effect,p+Vector2.RIGHT.rotated(i*TAU/a.power)*a.radius*.44):
+						s.items.back().gift = actor
+						hit = true
+	return hit
+
+func tick(dt:float):
+	var old:float = s.time
+	s.time += dt
+	s.hour = fposmod(s.hour+dt/cfg.day,1.)
+	if int(old/cfg.regrow)!=int(s.time/cfg.regrow):
+		for kind in ["wood","fruit"]:
+			if s.items.filter(func(x):return x.kind==kind).size()<7:
+				spawn(kind,Vector2.RIGHT.rotated(rng.randf()*TAU)*rng.randf_range(3.,9.))
+	for b in s.houses:
+		if b.progress<1:
+			continue
+		b.clock += dt
+		if b.clock>22:
+			b.clock = 0.
+			if "produce" in book.actions[b.plan].effects:
+				s.wood += 2
+				spawn("fruit",b.p+Vector2(0,2))
+			if "pray" in book.actions[b.plan].effects:
+				for player in s.players.values():
+					player.e = minf(cfg.cap,player.e+cfg.prayer)
+	for m in s.folk:
+		mind.step(m,dt)
+
+func admin(actor:String,key:String,value:float)->bool:
+	if actor!=OWNER or not OS.is_debug_build() or not is_finite(value) or value<0 or value>100:
+		return false
+	match key:
+		"r","f","b":
+			for m in s.folk:
+				m.links[actor][key] = value
+			belief.review(actor)
+		"e": s.players[actor].e = value
+		"wood": s.wood = value
+		"hour": s.hour = value/100.
+		"hunger":
+			for m in s.folk:
+				m.hunger = value
+		"undo":
+			if history.is_empty():
+				return false
+			land.heights = history.pop_back()
+			land.refresh()
+			adapt(actor,false)
+		"fruit","plum":
+			if not spawn(key,Vector2(1,1)):
+				return false
+		_: return false
+	s.test = true
+	event("admin",Vector2.ZERO,actor,[key,value])
+	return true

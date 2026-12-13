@@ -1,0 +1,35 @@
+{
+	"id": "vesper",
+	"schema": 1,
+	"game": 1,
+	"version": 1,
+	"requires": [
+		"core"
+	],
+	"plants": {
+		"vesper:plum": {
+			"asset": "plum",
+			"food": 87
+		}
+	},
+	"actions": {
+		"vesper:vespers": {
+			"type": "spell",
+			"icon": "☽",
+			"cost": 11,
+			"radius": 4,
+			"power": 4,
+			"need": {
+				"built": 3,
+				"b": 18
+			},
+			"effects": [
+				"scare",
+				"grow",
+				"plum"
+			],
+			"asset": "plum",
+			"sfx": "bell"
+		}
+	}
+}

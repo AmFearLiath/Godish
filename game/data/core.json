@@ -1,0 +1,168 @@
+{
+	"id": "core",
+	"schema": 1,
+	"game": 1,
+	"version": 1,
+	"requires": [],
+	"balance": {
+		"respect": 14,
+		"fear": 14,
+		"faith": 9,
+		"cooldown": 4,
+		"hunger": 0.48,
+		"energy": 0.29,
+		"walk": 1.55,
+		"prayer": 4,
+		"day": 360,
+		"timber": 6,
+		"essence": 24,
+		"max_objects": 64,
+		"regrow": 12,
+		"work": 16,
+		"cap": 100
+	},
+	"names": [
+		"Pip",
+		"Keks",
+		"Murr",
+		"Lotti",
+		"Fips",
+		"Bo"
+	],
+	"plants": {
+		"core:apple": {
+			"asset": "fruit",
+			"food": 55
+		}
+	},
+	"actions": {
+		"core:hand": {
+			"type": "hand",
+			"icon": "✦",
+			"cost": 0,
+			"radius": 1.4,
+			"power": 1,
+			"need": {},
+			"effects": [],
+			"asset": "eye",
+			"sfx": "pick"
+		},
+		"core:up": {
+			"type": "land",
+			"icon": "↟",
+			"cost": 0,
+			"radius": 2.7,
+			"power": 0.56,
+			"need": {},
+			"effects": [
+				"lift"
+			],
+			"asset": "orbit",
+			"sfx": "earth"
+		},
+		"core:down": {
+			"type": "land",
+			"icon": "↓",
+			"cost": 0,
+			"radius": 2.7,
+			"power": 0.56,
+			"need": {},
+			"effects": [
+				"sink"
+			],
+			"asset": "orbit",
+			"sfx": "earth"
+		},
+		"core:flat": {
+			"type": "land",
+			"icon": "≈",
+			"cost": 0,
+			"radius": 3.3,
+			"power": 0.74,
+			"need": {},
+			"effects": [
+				"level"
+			],
+			"asset": "orbit",
+			"sfx": "earth"
+		},
+		"core:hut": {
+			"type": "build",
+			"icon": "⌂",
+			"cost": 4,
+			"radius": 1.6,
+			"power": 1,
+			"need": {},
+			"effects": [
+				"rest"
+			],
+			"asset": "hut",
+			"sfx": "build"
+		},
+		"core:mill": {
+			"type": "build",
+			"icon": "✢",
+			"cost": 7,
+			"radius": 1.6,
+			"power": 1,
+			"need": {
+				"built": 1
+			},
+			"effects": [
+				"produce"
+			],
+			"asset": "mill",
+			"sfx": "build"
+		},
+		"core:shrine": {
+			"type": "build",
+			"icon": "◉",
+			"cost": 10,
+			"radius": 1.6,
+			"power": 1,
+			"need": {
+				"built": 2,
+				"b": 5
+			},
+			"effects": [
+				"pray"
+			],
+			"asset": "sun",
+			"sfx": "build"
+		},
+		"core:feast": {
+			"type": "spell",
+			"icon": "✿",
+			"cost": 6,
+			"radius": 3,
+			"power": 3,
+			"need": {
+				"r": 9,
+				"b": 5
+			},
+			"effects": [
+				"grow",
+				"fruit"
+			],
+			"asset": "fruit",
+			"sfx": "grow"
+		},
+		"core:boo": {
+			"type": "spell",
+			"icon": "ϟ",
+			"cost": 6,
+			"radius": 4,
+			"power": 2,
+			"need": {
+				"f": 9,
+				"b": 5
+			},
+			"effects": [
+				"scare",
+				"wood"
+			],
+			"asset": "moon",
+			"sfx": "quake"
+		}
+	}
+}

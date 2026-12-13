@@ -1,0 +1,550 @@
+{
+	"core:hand": {
+		"de": "Greifen",
+		"en": "Grasp"
+	},
+	"core:hand.tip": {
+		"de": "Ziehen und ablegen. Mythlets antippen erschreckt sie.",
+		"en": "Drag and release. Poking a Mythlet scares them."
+	},
+	"core:up": {
+		"de": "Heben",
+		"en": "Lift"
+	},
+	"core:up.tip": {
+		"de": "Ziehen, um Hügel oder Landbrücken zu formen.",
+		"en": "Drag to raise hills or land bridges."
+	},
+	"core:down": {
+		"de": "Senken",
+		"en": "Sink"
+	},
+	"core:down.tip": {
+		"de": "Ziehen, um Buchten zu graben. Achtung, nasse Füße!",
+		"en": "Drag to carve bays. Watch those toes!"
+	},
+	"core:flat": {
+		"de": "Glätten",
+		"en": "Level"
+	},
+	"core:flat.tip": {
+		"de": "Vom flachen Boden aus ziehen. Fundamente bleiben geschützt.",
+		"en": "Drag from level ground. Foundations stay safe."
+	},
+	"core:hut": {
+		"de": "Schlafmütze",
+		"en": "Nap cap"
+	},
+	"core:hut.tip": {
+		"de": "Eine Hütte für erholsamen Schlaf.",
+		"en": "A cottage for a proper night's rest."
+	},
+	"core:mill": {
+		"de": "Knuspermühle",
+		"en": "Crumb mill"
+	},
+	"core:mill.tip": {
+		"de": "Erzeugt regelmäßig Äpfel und Holz.",
+		"en": "Produces apples and wood."
+	},
+	"core:shrine": {
+		"de": "Augenaltar",
+		"en": "Eye shrine"
+	},
+	"core:shrine.tip": {
+		"de": "Lädt die Essenz aller Gottheiten auf.",
+		"en": "Restores essence for every deity."
+	},
+	"core:feast": {
+		"de": "Fruchtsegen",
+		"en": "Fruit blessing"
+	},
+	"core:feast.tip": {
+		"de": "Lässt Äpfel sprießen. Nahrung stiftet Respekt.",
+		"en": "Sprout apples. Feeding earns respect."
+	},
+	"core:boo": {
+		"de": "Donnerwort",
+		"en": "Thunderclap"
+	},
+	"core:boo.tip": {
+		"de": "Treibt Mythlets auseinander und schüttelt Holz los.",
+		"en": "Scatter Mythlets and shake loose timber."
+	},
+	"vesper:vespers": {
+		"de": "Panikpflaumen",
+		"en": "Panic plums"
+	},
+	"vesper:vespers.tip": {
+		"de": "Ein Festmahl, vor dem man erst einmal wegläuft.",
+		"en": "A banquet worth running away from."
+	},
+	"fruit": {
+		"de": "Apfel",
+		"en": "Apple"
+	},
+	"plum": {
+		"de": "Pflaume",
+		"en": "Plum"
+	},
+	"wood": {
+		"de": "Holz",
+		"en": "Wood"
+	},
+	"relic": {
+		"de": "Sonnenauge · ins Zentrum ziehen",
+		"en": "Sun eye · drag to the centre"
+	},
+	"r": {
+		"de": "Respekt",
+		"en": "Respect"
+	},
+	"f": {
+		"de": "Angst",
+		"en": "Fear"
+	},
+	"b": {
+		"de": "Glaube",
+		"en": "Belief"
+	},
+	"e": {
+		"de": "Essenz",
+		"en": "Essence"
+	},
+	"built": {
+		"de": "Bauten",
+		"en": "Buildings"
+	},
+	"neutral": {
+		"de": "Die Vermutung",
+		"en": "A working theory"
+	},
+	"kind": {
+		"de": "Patron der Krümel",
+		"en": "Patron of crumbs"
+	},
+	"dread": {
+		"de": "Amt für Unwetter",
+		"en": "Bureau of thunder"
+	},
+	"both": {
+		"de": "Gnade mit Vorbehalt",
+		"en": "Conditional mercy"
+	},
+	"wave": {
+		"de": "winkt dir",
+		"en": "waving"
+	},
+	"idle": {
+		"de": "denkt nach",
+		"en": "thinking"
+	},
+	"joy": {
+		"de": "jubelt",
+		"en": "cheering"
+	},
+	"walk": {
+		"de": "unterwegs",
+		"en": "exploring"
+	},
+	"pray": {
+		"de": "betet",
+		"en": "praying"
+	},
+	"flee": {
+		"de": "flieht",
+		"en": "fleeing"
+	},
+	"build": {
+		"de": "baut",
+		"en": "building"
+	},
+	"eat": {
+		"de": "isst",
+		"en": "eating"
+	},
+	"seek": {
+		"de": "sucht Nahrung",
+		"en": "seeking food"
+	},
+	"fetch": {
+		"de": "sammelt Holz",
+		"en": "collecting timber"
+	},
+	"sleep": {
+		"de": "schläft",
+		"en": "sleeping"
+	},
+	"none": {
+		"de": "Keine Erinnerung",
+		"en": "No memory"
+	},
+	"gift": {
+		"de": "Ein Geschenk! Pip lässt den Kern beglaubigen.",
+		"en": "A gift! Pip is having the pips notarised."
+	},
+	"blocked": {
+		"de": "Der Boden hat seine Aussage geändert.",
+		"en": "The ground has changed its statement."
+	},
+	"home": {
+		"de": "Ein Dach! Der Glaube ist jetzt regenfest.",
+		"en": "A roof! Faith is now waterproof."
+	},
+	"panic": {
+		"de": "Die Andacht wurde ins Freie verlegt.",
+		"en": "The service has moved outdoors."
+	},
+	"poke": {
+		"de": "Das war Absicht. Hoffentlich hat es einen Plan.",
+		"en": "That was deliberate. Let's hope it has a plan."
+	},
+	"lost": {
+		"de": "Das Frühstück ist aufgestiegen.",
+		"en": "Breakfast has ascended."
+	},
+	"found": {
+		"de": "Sonnenauge geborgen · +5 Holz und +12 Essenz",
+		"en": "Sun eye returned · +5 wood and +12 essence"
+	},
+	"stock": {
+		"de": "Holz eingelagert",
+		"en": "Timber delivered"
+	},
+	"unlock": {
+		"de": "Entdeckt · {name}",
+		"en": "Discovered · {name}"
+	},
+	"done": {
+		"de": "Bau vollendet · {name}",
+		"en": "Completed · {name}"
+	},
+	"invalid": {
+		"de": "Ungültiges Ziel",
+		"en": "Invalid target"
+	},
+	"denied": {
+		"de": "Nur der Gastgeber kann das erlauben.",
+		"en": "The host must grant access first."
+	},
+	"locked": {
+		"de": "Noch nicht entdeckt",
+		"en": "Not yet discovered"
+	},
+	"poor": {
+		"de": "Mehr Holz nötig. Bündel in die Mitte ziehen.",
+		"en": "Need wood. Drag bundles into the centre."
+	},
+	"tired": {
+		"de": "Zu wenig Essenz. Gebete laden sie wieder auf.",
+		"en": "Low essence. Prayers replenish it."
+	},
+	"uneven": {
+		"de": "Freie, flache und erreichbare Stelle an Land wählen.",
+		"en": "Choose open, level and accessible ground."
+	},
+	"protected": {
+		"de": "Der Inselkern und Fundamente sind geschützt.",
+		"en": "The island core and foundations are protected."
+	},
+	"empty": {
+		"de": "Hier ist nichts zum Greifen.",
+		"en": "Nothing to grab here."
+	},
+	"busy": {
+		"de": "Schon in anderen Händen.",
+		"en": "Already in someone's hands."
+	},
+	"intro": {
+		"de": "Pip winkt! Zieh einen Apfel zu Pip oder tippe Pip an.",
+		"en": "Pip is waving! Drag an apple to Pip or give Pip a poke."
+	},
+	"help": {
+		"de": "Füttere hungrige Mythlets oder erschrecke sie. Beides schafft Glauben.",
+		"en": "Feed hungry Mythlets or startle them. Both inspire belief."
+	},
+	"goal1": {
+		"de": "Baue eine Schlafmütze auf flachem Boden.",
+		"en": "Build a nap cap on level ground."
+	},
+	"goal2": {
+		"de": "Plane die Knuspermühle. Zieh Holz ins Zentrum.",
+		"en": "Plan the crumb mill. Drag timber to the centre."
+	},
+	"goal3": {
+		"de": "Errichte den Augenaltar. Für Glauben brauchen Taten Zeugen.",
+		"en": "Raise the eye shrine. Belief takes witnesses."
+	},
+	"goal4": {
+		"de": "Hol die drei goldenen Sonnenaugen aus dem Wald ins Zentrum.  {n} / 3",
+		"en": "Bring three golden sun eyes from the forest to the centre.  {n} / 3"
+	},
+	"goal5": {
+		"de": "Entdecke alle Wunder. Geschenke und Schrecken zählen getrennt.",
+		"en": "Discover all miracles. Gifts and scares count separately."
+	},
+	"goal6": {
+		"de": "Die Insel glaubt an dich. Traust du dir einen zweiten Hafen zu?",
+		"en": "The island believes in you. How about a second harbour?"
+	},
+	"stats": {
+		"de": "Glaube {b}    Respekt {r}    Angst {f}     ◆  {e} Essenz     ▰  {wood} Holz",
+		"en": "Belief {b}    Respect {r}    Fear {f}     ◆  {e} essence     ▰  {wood} wood"
+	},
+	"person": {
+		"de": "{name} · {state}    Hunger {h}    Kraft {en}",
+		"en": "{name} · {state}    Hunger {h}    Energy {en}"
+	},
+	"new": {
+		"de": "Neue Insel",
+		"en": "New island"
+	},
+	"load": {
+		"de": "Fortsetzen",
+		"en": "Continue"
+	},
+	"slot": {
+		"de": "Welt {n}",
+		"en": "World {n}"
+	},
+	"seed": {
+		"de": "Inselzahl",
+		"en": "Island seed"
+	},
+	"random": {
+		"de": "Würfeln",
+		"en": "Roll"
+	},
+	"start": {
+		"de": "Erschaffen",
+		"en": "Create"
+	},
+	"cancel": {
+		"de": "Zurück",
+		"en": "Back"
+	},
+	"confirm": {
+		"de": "Belegten Platz ersetzen?",
+		"en": "Replace existing world?"
+	},
+	"pause": {
+		"de": "Atempause",
+		"en": "Intermission"
+	},
+	"resume": {
+		"de": "Weiterspielen",
+		"en": "Resume"
+	},
+	"save": {
+		"de": "Speichern",
+		"en": "Save"
+	},
+	"backup": {
+		"de": "Sicherung laden",
+		"en": "Load backup"
+	},
+	"saved": {
+		"de": "Welt gesichert",
+		"en": "World saved"
+	},
+	"failure": {
+		"de": "Datei fehlt, ist beschädigt oder inkompatibel.",
+		"en": "File missing, damaged or incompatible."
+	},
+	"quit": {
+		"de": "Beenden",
+		"en": "Quit"
+	},
+	"menu": {
+		"de": "Zum Hauptmenü",
+		"en": "Main menu"
+	},
+	"settings": {
+		"de": "Einstellungen",
+		"en": "Settings"
+	},
+	"language": {
+		"de": "Deutsch",
+		"en": "English"
+	},
+	"sound": {
+		"de": "Ton",
+		"en": "Sound"
+	},
+	"quality": {
+		"de": "Schatten und Licht",
+		"en": "Shadows and lighting"
+	},
+	"speed": {
+		"de": "Kamera",
+		"en": "Camera"
+	},
+	"on": {
+		"de": "An",
+		"en": "On"
+	},
+	"off": {
+		"de": "Aus",
+		"en": "Off"
+	},
+	"admin": {
+		"de": "Götterwerkstatt",
+		"en": "God Mode"
+	},
+	"lab": {
+		"de": "Testkopie starten",
+		"en": "Start test copy"
+	},
+	"leave": {
+		"de": "Test verwerfen",
+		"en": "Discard test"
+	},
+	"export": {
+		"de": "Entwurf exportieren",
+		"en": "Export draft"
+	},
+	"apply": {
+		"de": "Übernehmen",
+		"en": "Apply"
+	},
+	"test": {
+		"de": "Testwelt · Speichern gesperrt",
+		"en": "Test world · Saving disabled"
+	},
+	"draft": {
+		"de": "Entwurf in user://draft.json exportiert",
+		"en": "Draft exported to user://draft.json"
+	},
+	"cost": {
+		"de": "Kosten",
+		"en": "Cost"
+	},
+	"radius": {
+		"de": "Radius",
+		"en": "Radius"
+	},
+	"power": {
+		"de": "Stärke",
+		"en": "Strength"
+	},
+	"hour": {
+		"de": "Tageszeit",
+		"en": "Time of day"
+	},
+	"hunger": {
+		"de": "Hunger",
+		"en": "Hunger"
+	},
+	"undo": {
+		"de": "Gelände zurück",
+		"en": "Undo terrain"
+	},
+	"rate": {
+		"de": "Zeitfaktor",
+		"en": "Time scale"
+	},
+	"log": {
+		"de": "Protokoll",
+		"en": "Log"
+	},
+	"inspector": {
+		"de": "Bewohner",
+		"en": "Residents"
+	},
+	"studio": {
+		"de": "Inhalte",
+		"en": "Content"
+	},
+	"filters": {
+		"de": "Ereignis-ID filtern",
+		"en": "Filter event key"
+	},
+	"host": {
+		"de": "Lokalen Besuch erlauben",
+		"en": "Allow local visit"
+	},
+	"join": {
+		"de": "Lokal besuchen",
+		"en": "Visit locally"
+	},
+	"rights": {
+		"de": "Besuchsrechte",
+		"en": "Visitor permissions"
+	},
+	"land": {
+		"de": "Gelände",
+		"en": "Terrain"
+	},
+	"hand": {
+		"de": "Greifen und Antippen",
+		"en": "Grasp and poke"
+	},
+	"spell": {
+		"de": "Wunder",
+		"en": "Miracles"
+	},
+	"netfail": {
+		"de": "Lokale Verbindung nicht verfügbar",
+		"en": "Local connection unavailable"
+	},
+	"connecting": {
+		"de": "Suche lokale Insel …",
+		"en": "Looking for local island …"
+	},
+	"nav": {
+		"de": "WASD bewegen   ·   Rechts ziehen zum Drehen   ·   Rad zoomt   ·   F folgt   ·   Esc Menü",
+		"en": "WASD move   ·   Right drag to orbit   ·   Wheel zoom   ·   F follow   ·   Esc menu"
+	},
+	"title": {
+		"de": "GODISH",
+		"en": "GODISH"
+	},
+	"subtitle": {
+		"de": "T H E Y   T H I N K   I ’ M   G O D",
+		"en": "T H E Y   T H I N K   I ’ M   G O D"
+	},
+	"motto": {
+		"de": "Fast ein Gott. Reicht doch.",
+		"en": "Not quite a god. Close enough."
+	},
+	"skip": {
+		"de": "Schließen",
+		"en": "Close"
+	},
+	"bind": {
+		"de": "Bewegung",
+		"en": "Movement"
+	},
+	"swap": {
+		"de": "Maustasten tauschen",
+		"en": "Swap mouse buttons"
+	},
+	"saveexit": {
+		"de": "Speichern und zurück",
+		"en": "Save and return"
+	},
+	"visitor": {
+		"de": "Besuch",
+		"en": "Visiting"
+	},
+	"wait": {
+		"de": "Einen Moment …",
+		"en": "One moment …"
+	},
+	"pick": {
+		"de": "Gegriffen",
+		"en": "Picked up"
+	},
+	"drop": {
+		"de": "Abgelegt",
+		"en": "Released"
+	},
+	"action": {
+		"de": "Aktion",
+		"en": "Action"
+	},
+	"info": {
+		"de": "Insel {seed}   ·   {n} Mythlets   ·   {time} s   ·   {fps} FPS   ·   {ms} ms   ·   {mb} MB   ·   {chunks} Gebiete",
+		"en": "Island {seed}   ·   {n} Mythlets   ·   {time} s   ·   {fps} FPS   ·   {ms} ms   ·   {mb} MB   ·   {chunks} chunks"
+	}
+}
