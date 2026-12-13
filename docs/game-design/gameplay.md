@@ -17,7 +17,7 @@ Die Belohnung ist bevorzugt **eine neue spielerische Aktion**, nicht bloß eine 
 - Zunächst bemerkt einer der Bewohner die göttliche Präsenz. Er winkt oder folgt dem Cursor.
 - Der Spieler greift einen Apfel und legt ihn in Reichweite ab.
 - Der Mythlet isst, reagiert sichtbar und gewinnt Vertrauen.
-- Andere Bewohner werden neugierig; erste Glaubenspunkte ermöglichen **Pflanzenwachstum**.
+- Andere Bewohner werden neugierig; hilfreiche Handlungen ermöglichen **Fruchtsegen**. Alternativ kann der Spieler Nahrung verstecken oder Wege blockieren und dadurch den **Schreckensimpuls** erschließen. Beide Einstiege sind freiwillig.
 - Der Spieler hebt Terrain an oder glättet einen Weg, worauf Navigation und Verhalten reagieren.
 - Diese Sequenz dient als spielerisches Tutorial ohne erzwungenen Questkatalog.
 
@@ -45,7 +45,7 @@ Die Belohnung ist bevorzugt **eine neue spielerische Aktion**, nicht bloß eine 
 - 5–10 Startbewohner, die Nahrung suchen, essen, ausruhen, erkunden, Ressourcen sammeln und einfache Bauprojekte beginnen.
 - Stabile, nachvollziehbare Prioritätswahl; keine komplexe Mikrosimulation.
 - Sprech-/Gedankenblasen nur bei sinnvollen Ereignissen, nicht ununterbrochen.
-- Einfache Beziehung zum Spieler: neutral, neugierig, vertraut, gläubig.
+- Einfache Beziehung zum Spieler: unabhängige Werte für Respekt, Angst und Glaube.
 
 ## Erste Gebäude
 Hütte (Ruhe), Lager (Ressourcen), Schrein (Glaubensereignisse). Einfache Vorbedingungen; Bewohner bauen aus Grundressourcen. Keine komplizierten Produktionsketten.
@@ -60,3 +60,6 @@ Hütte (Ruhe), Lager (Ressourcen), Schrein (Glaubensereignisse). Einfache Vorbed
 
 ## Später – keine MVP-Verpflichtung
 Neue Wunder, zusätzliche Biome, kulturelle Rituale, Berufe, komplexere Gebäude, Tiere und Erinnerungen; jeweils mit eigenem Testfall und Balancing.
+
+## Göttliche Identität
+Die [zwei gleichwertigen Fortschrittspfade](divine-identity.md) sind Teil des MVP. Keine feste Gesinnungswahl; hilfreiche und störende Folgen derselben Werkzeuge werden unterschiedlich bewertet. Beide Pfade erhalten eigene visuelle Reaktionen und erste Wunder.
