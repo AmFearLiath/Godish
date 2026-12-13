@@ -43,3 +43,6 @@ Host entscheidet über Weltzeit, Seed, Entitäten, Aktionen, Glaubenswerte, Frei
 
 ## Sprachen und Identität
 Jeder Client wählt Sprache lokal; IDs und strukturierte Daten statt übersetzter Strings synchronisieren. Beziehungen je Mythlet und Gottheit; Besucher verändern sie nur mit ausdrücklicher Berechtigung. Persönliche Auren bleiben individuell; lokale Resonanz bleibt weltbezogen.
+
+## Göttliche Megaprojekte und individuelle Megabauwerke
+Siehe [Pantheon Wonders](pantheon-wonders.md). Seltene Weltevents aktivieren ein Megaprojekt; der erste bestätigte Abschluss durch Clan oder Einzelspieler gewinnt das dauerhafte Gebäude als Clanzentrale bzw. persönliches Gebäude. Individuelle Megabauwerke bleiben nicht kompetitive Langzeitprojekte. Wettbewerbskategorien, Frequenz und Nebenbelohnungen sind Vorschläge; Umsetzung nach Clan-/Eventbasis und Online-Integritätsprüfung, kein MVP-Blocker.
