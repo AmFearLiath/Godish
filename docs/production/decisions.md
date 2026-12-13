@@ -12,7 +12,9 @@
 | Eigene Modelle, Grafiken, Animationen und Szenen durch den Entwicklungsagenten | Festgelegt | Keine generischen Assetpacks als gestalterische Grundlage; professionelles Niveau, moderne Technik und Performance | 
 | Terraforming durch spielerische Werkzeuge/Wunder | Festgelegt | Direkte kreative Spielinteraktion |
 | Gesinnung entsteht aus Handlungen; Respekt und Angst als vollwertige Wege | Festgelegt | Verändert Bewohnerreaktionen, visuelle Darstellung und Freischaltungen |
-| Solo und Multiplayer | Festgelegt | Gleichwertiger Spielansatz |
+| Persönliche, durch Erkundung wachsende Welten | Festgelegt | Solo als primärer Aufbaupfad |
+| Besuche durch Freunde, Clan und Einladungen; öffentliche Besichtigung ohne Änderungen | Festgelegt | Eigentum und Zugriff getrennt |
+| Freiwilliges gemeinsames Bauen, Clans, Events, Dungeons und Bosse mit Bewohnern | Festgelegt als Ziel | Schrittweise nach Kernspiel |
 | Kleine erste Version statt komplexer Simulation | Festgelegt | Schneller, testbarer Spielspaß |
 | Modulare, erweiterbare Architektur | Festgelegt | Inhalte später ergänzen |
 | Vollständige Mehrsprachigkeit ab Beginn | Festgelegt | Keine nachträgliche Umrüstung |
@@ -40,7 +42,7 @@
 - Steuerungsdetails des Cursors und Terrainbrushes.
 - Ressourcen-/Glaubensbalancing und Sandbox-Modi.
 - Wie viel Glaubensinterpretation im MVP tatsächlich spielerisch notwendig ist.
-- Private vs. öffentliche Server und persistente Hosting-Regeln.
+- Hostingmodell, Offline-Besuche, Online-Integrität, Clanrollen und Eventbelohnungsdetails.
 - Lizenz-/Attributionsnachweise für tatsächlich verwendete Assets.
 
 ## Pflege des Protokolls
