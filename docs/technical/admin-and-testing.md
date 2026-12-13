@@ -57,3 +57,6 @@ Keine leeren Editor-Screens als angeblich fertige Funktionen ausliefern; jede si
 - Alle Eingaben werden typ- und berechtigungsgeprüft.
 - Replaybare Szenarien und standardisierte Testberichte.
 - Keine versteckten Admin-Sonderfälle, die das normale Gameplay ungültig machen.
+
+## Divine Identity – Pflichtwerkzeuge ab P3
+[Gesinnungskonzept](../game-design/divine-identity.md): Respekt, Angst, Glaube und Essenz pro Gottheit inspizieren und verändern; Outcome-Regeln, Schwellen, Unlocks und visuelle Profile testen. Identischen Seed für beide Pfade laden, lokale Resonanz einfrieren, Übergänge und Wiedergutmachung prüfen. Änderungen serverseitig autorisieren und auditieren.
