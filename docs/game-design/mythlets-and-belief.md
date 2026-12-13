@@ -10,7 +10,7 @@ Die Bewohner sollen eigenständig, charmant, emotional nachvollziehbar und geleg
 - Bedürfnisse: Hunger, Energie, Sicherheit.
 - Persönlichkeitswerte: etwa Neugier, Ängstlichkeit, Geselligkeit und Tollpatschigkeit (Auswahl/Anzahl konfigurierbar).
 - Zustand/Aktion: Erkunden, Sammeln, Essen, Ruhen, Reagieren, Bauen.
-- Beziehung zu Gottheiten: Aufmerksamkeit/Vertrauen/Glaube je Spieler-ID, im Solo nur eine ID.
+- Beziehung zu Gottheiten: Respekt (Vertrauen)/Angst/Glaube sowie temporäre Aufmerksamkeit je Spieler-ID, im Solo nur eine ID.
 - Wenige zeitlich begrenzte Erinnerungsmarker (z. B. „hat Nahrung erhalten“), keine allumfassende Gedächtnissimulation.
 
 ## Entscheidungsmodell
@@ -28,7 +28,7 @@ Beispiel: Hunger hoch -> Nahrung suchen. Neugier hoch -> unbekannten Gegenstand 
 - Jedes Ereignis trägt eine Aktionskategorie: Natur, Schutz, Chaos, Versorgung, Terraforming usw.
 - Die Wahrnehmung hängt ab von Sichtbarkeit, Nähe, Mythlet-Eigenschaften und Wiederholung.
 - Vertrauen und Glauben sind zu trennen: Ein Bewohner kann Angst vor einer machtvollen Gottheit haben.
-- Der MVP nutzt nur wenige Aktionskategorien und eine gezielte Freischaltung (z. B. Pflanzenwachstum).
+- Der MVP nutzt nur wenige Aktionskategorien und zwei gleichwertige erste Freischaltungen (Fruchtsegen und Schreckensimpuls).
 - Der Server entscheidet über gültige Ereignisse und Glaubensänderungen; Clients zeigen sie an.
 
 ## Humor und Lesbarkeit
@@ -48,3 +48,6 @@ Später: Freundschaften, Kultur, tradierte Geschichten, Religionen, Berufe, sozi
 
 ## Admin-/Testfälle
 Hunger sofort ändern, Zielposition forcieren, Wahrnehmung eines Gottes setzen, Glauben erhöhen, Erinnerung ergänzen, Interaktionsreaktion auslösen, Entscheidungsgründe anzeigen; testen, dass alle Änderungen korrekt gespeichert und im Koop autoritativ sind.
+
+## Verbindliche Erweiterung
+Das [Divine-Identity-Konzept](divine-identity.md) konkretisiert die Beziehungen, Essenz, Ergebnisbewertung, visuelle Resonanz und beide Fortschrittspfade. Bei älteren vereinfachten Beschreibungen gilt diese Spezifikation vorrangig.
