@@ -1,0 +1,68 @@
+# Roadmap – vertikale, testbare Meilensteine
+
+**Status:** Planung. Kein Meilenstein ist implementiert oder abgeschlossen.
+
+## P0: Technische Grundlage
+- Godot-Version festlegen, Godot-Projekt initialisieren.
+- Game-Core mit klaren Modulgrenzen, Registry/Event-System aufbauen.
+- Mehrsprachigkeit (`de`, `en`) integrieren.
+- Savegame-Schema v1 und Welt-ID vorbereiten.
+- God Mode in Minimalversion: Overlay, Debuglog, Testkommando, Zeitskala.
+- Lokaler autoritativer Host als gemeinsamer Pfad für Solo und Netzwerkbetrieb.
+- Zwei Instanzen kommunizieren und führen eine autorisierte Testaktion konsistent aus.
+
+**Abnahme:** Godot-Projekt startet; beide Sprachen wechseln im laufenden UI; ein Testkommando wird lokal und über Netzwerk gültig ausgeführt; ein Zustand kann gespeichert/geladen werden.
+
+## P1: Formbare wunderschöne Insel
+- Seedbasierte kleine 3D-Insel, Startbiome und validierte Spawnzone.
+- Kamera, Wasserdarstellung, Licht, einfache Vegetation, Soundambience.
+- Terraforming: Heben, Senken, Glätten inklusive Brush-Vorschau.
+- Collision, Navigation und veränderte Meshbereiche aktualisieren.
+- Admin: Seed, Werkzeugwerte und Terrain-Inspector.
+- Persistenz und Zwei-Client-Synchronisation für Terraindeltas.
+
+**Abnahme:** Zwei Spieler können dieselbe kleine Insel sehen und jeweils verändern; Änderungen sind sichtbar, begehbar und nach Neustart erhalten.
+
+## P2: Erste lebendige Mythlets
+- 5–10 Charaktere mit Varianten und einfachen Animationen.
+- Hunger/Energie/Sicherheit, begrenzte Persönlichkeitsunterschiede.
+- Erkunden, Sammeln, Essen, Ruhen, einfache Baureaktion.
+- Hütte, Lager, Schrein – nur minimal notwendige Bauabläufe.
+- Inspector mit aktuellem Ziel/Entscheidungsgrund.
+- Erste direkte Nahrungsgabe.
+
+**Abnahme:** Ein Spieler kann ohne Debugtools einen Bewohner gezielt beeinflussen, eine sichtbare Reaktion beobachten und ein einfaches Bauereignis auslösen.
+
+## P3: Der erste Gott
+- Wahrnehmungsereignisse/Vertrauen/Glaube.
+- Genau eine erste Glaubens-Freischaltung: kleines Pflanzenwachstum.
+- Eindeutiges Effektfeedback und verständliche Anleitung.
+- Balancing-Editor für wenige Kernparameter.
+- Erste humorvolle Missverständnis-Reaktion.
+
+**Abnahme:** Vom ersten Kontakt bis zur ersten göttlichen Fähigkeit existiert ein zusammenhängender, spaßiger Spielabschnitt.
+
+## P4: Koop konsolidieren
+- Synchronisierte Wesen, Aktionen, Wunder und Terrain.
+- Zwei Spieler können gemeinsam agieren; konkurrierende Aktionen sind geregelt.
+- Join/Rejoin, Snapshot, Autorisierungs- und Sprachtests.
+- World-Host-Berechtigungen und Admin-Audit.
+
+**Abnahme:** Mindestens zwei Clients spielen denselben P3-Loop ohne divergenten Weltzustand.
+
+## P5: Erster vertikaler Spielstand
+- Kleine, geschlossene Einführungssession.
+- Balancing, Audiofeedback, Animationen und visuelle Identität schärfen.
+- Lokalisierung und Adminfunktionen vollständig für den tatsächlich vorhandenen Umfang.
+- Save/Load, Multiplayer und Terrain-Replay-Regression.
+- Spieltest: neue Spieler verstehen Interaktion und probieren freiwillig weiter.
+
+**Abnahme:** Ein kompakter, vorzeigbarer Vertical Slice, der seine Kernidee ohne lange Erklärtexte beweist.
+
+## Priorisierung
+**Must:** drei Terrainbrushes, Bewohnerreaktion, eine erste Freischaltung, funktionierende Admin-/L10n-/Netzwerkbasis.
+**Should:** kleine Bausystemreaktion, leichtes Wettersystem, mehrere Charaktervarianten.
+**Later:** komplexe Mythologie, Tiere/Ökosysteme, Wirtschaft, Diplomatie, besondere Inselgeometrie, ausgedehnte Serverwelten.
+
+## Anti-Overengineering-Regel
+Kein neues abstraktes Framework, wenn ein einzelnes stabiles Modul oder eine konkrete Schnittstelle reicht. Sobald ein System ein zweites Mal erweitert werden muss, Schnittstelle prüfen; nicht prophylaktisch Dutzende ungenutzte Optionen implementieren.
