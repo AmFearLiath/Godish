@@ -71,3 +71,6 @@ Kein neues abstraktes Framework, wenn ein einzelnes stabiles Modul oder eine kon
 
 ## Nach P5: Vernetzte Welten
 P6: Erkundungsregionen und persistentes Streaming. P7: Freunde, Einladungen, öffentliches Weltverzeichnis mit Leserechten und Moderation. P8: Clans und gemeinsame Ziele. P9: erste kleine Eventinstanz mit Mythlets, anschließend Dungeons und Bosskämpfe. Hosting, Authentifizierung und Online-Integrität vor öffentlichem Betrieb entscheiden. Keine dieser Erweiterungen blockiert den Solo-Vertical-Slice.
+
+## Göttliche Megaprojekte und individuelle Megabauwerke
+Siehe [Pantheon Wonders](../game-design/pantheon-wonders.md). Seltene Weltevents aktivieren ein Megaprojekt; der erste bestätigte Abschluss durch Clan oder Einzelspieler gewinnt das dauerhafte Gebäude als Clanzentrale bzw. persönliches Gebäude. Individuelle Megabauwerke bleiben nicht kompetitive Langzeitprojekte. Wettbewerbskategorien, Frequenz und Nebenbelohnungen sind Vorschläge; Umsetzung nach Clan-/Eventbasis und Online-Integritätsprüfung, kein MVP-Blocker.
