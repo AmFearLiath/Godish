@@ -28,7 +28,7 @@ GODISH – **They Think I'm God**: Eine kleine Welt voller eigenständiger, leic
 ## Grundlegende Entscheidungen
 - Name: **GODISH**; Untertitel: **They Think I'm God**.
 - 3D mit freier, zoombarer und drehbarer Kamera.
-- Prozedurales Insel-Diorama, stilisierte humorvolle Ästhetik.
+- Prozedurales Insel-Diorama mit eigenständiger, humorvoller Premium-Ästhetik; alle sichtbaren Spielassets werden vom Agenten eigens erstellt. Kleiner Spielumfang bedeutet keine reduzierte Produktionsqualität.
 - Godot 4.x als Engine, genaue Version vor Implementierung festzulegen.
 - Solo und Multiplayer vorgesehen.
 - Von Beginn an durchgehend mehrsprachig und adminseitig konfigurierbar.
@@ -45,7 +45,7 @@ GODISH – **They Think I'm God**: Eine kleine Welt voller eigenständiger, leic
 ## Offene Designfragen
 - Ist die bevorzugte Einstiegskombination (kleine Gruppe, zunächst nur ein Mythlet nimmt den Cursor wahr) endgültig?
 - Wie heißen Bewohner und Welt im finalen Kanon? „Mythlets“ ist vorläufig.
-- Welcher einzigartige finale Grafikstil setzt sich gegen Kenney-basierte Prototypmodelle durch?
+- Welche eigenständige Formensprache, Materialästhetik und Farbwelt überzeugt in der ersten In-Engine-Referenzszene?
 - Soll Rivalität unter Spielern später optional möglich sein?
 
 ## Erfolgsdefinition
