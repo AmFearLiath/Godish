@@ -11,6 +11,7 @@
 | Auffälliger stilisierter Grafikstil | Festgelegt als Ziel | Hohe visuelle Qualität trotz kleinem Scope |
 | Eigene Modelle, Grafiken, Animationen und Szenen durch den Entwicklungsagenten | Festgelegt | Keine generischen Assetpacks als gestalterische Grundlage; professionelles Niveau, moderne Technik und Performance | 
 | Terraforming durch spielerische Werkzeuge/Wunder | Festgelegt | Direkte kreative Spielinteraktion |
+| Gesinnung entsteht aus Handlungen; Respekt und Angst als vollwertige Wege | Festgelegt | Verändert Bewohnerreaktionen, visuelle Darstellung und Freischaltungen |
 | Solo und Multiplayer | Festgelegt | Gleichwertiger Spielansatz |
 | Kleine erste Version statt komplexer Simulation | Festgelegt | Schneller, testbarer Spielspaß |
 | Modulare, erweiterbare Architektur | Festgelegt | Inhalte später ergänzen |
@@ -28,7 +29,8 @@
 | Engine-Version | Stabile Godot-4.x-Version explizit fixieren |
 | Terrain-Repräsentation | Chunkbasierte Heightmap für Insel |
 | Netzwerktransport | Godot MultiplayerAPI/RPC + ENet |
-| Erste Freischaltung | Pflanzenwachstum |
+| Erste Freischaltungen | Fruchtsegen und Schreckensimpuls; genaue Werte nach Spieltest |
+| Beziehungsmodell | Drei unabhängige Werte Respekt, Angst, Glaube; gemeinsame ausgebbare Essenz |
 | Erste Biome | Grasland, Wald und Strand |
 | Erste Gebäude | Hütte, Lager, Schrein |
 
