@@ -46,7 +46,7 @@
 
 ## P4: Koop konsolidieren
 - Synchronisierte Wesen, Aktionen, Wunder und Terrain.
-- Zwei Spieler können gemeinsam agieren; konkurrierende Aktionen sind geregelt.
+- Einladung, lesender Besuch und explizite Mitbaurechte; Entzug und konkurrierende Aktionen testen.
 - Join/Rejoin, Snapshot, Autorisierungs- und Sprachtests.
 - World-Host-Berechtigungen und Admin-Audit.
 
@@ -68,3 +68,6 @@
 
 ## Anti-Overengineering-Regel
 Kein neues abstraktes Framework, wenn ein einzelnes stabiles Modul oder eine konkrete Schnittstelle reicht. Sobald ein System ein zweites Mal erweitert werden muss, Schnittstelle prüfen; nicht prophylaktisch Dutzende ungenutzte Optionen implementieren.
+
+## Nach P5: Vernetzte Welten
+P6: Erkundungsregionen und persistentes Streaming. P7: Freunde, Einladungen, öffentliches Weltverzeichnis mit Leserechten und Moderation. P8: Clans und gemeinsame Ziele. P9: erste kleine Eventinstanz mit Mythlets, anschließend Dungeons und Bosskämpfe. Hosting, Authentifizierung und Online-Integrität vor öffentlichem Betrieb entscheiden. Keine dieser Erweiterungen blockiert den Solo-Vertical-Slice.
