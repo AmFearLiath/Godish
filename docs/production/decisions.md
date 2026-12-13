@@ -9,6 +9,7 @@
 | Godot als Zielengine | Festgelegt | 3D, Erweiterbarkeit, Tools |
 | Prozedural generierte Welt | Festgelegt | Wiederspielwert und Variation |
 | Auffälliger stilisierter Grafikstil | Festgelegt als Ziel | Hohe visuelle Qualität trotz kleinem Scope |
+| Eigene Modelle, Grafiken, Animationen und Szenen durch den Entwicklungsagenten | Festgelegt | Keine generischen Assetpacks als gestalterische Grundlage; professionelles Niveau, moderne Technik und Performance | 
 | Terraforming durch spielerische Werkzeuge/Wunder | Festgelegt | Direkte kreative Spielinteraktion |
 | Solo und Multiplayer | Festgelegt | Gleichwertiger Spielansatz |
 | Kleine erste Version statt komplexer Simulation | Festgelegt | Schneller, testbarer Spielspaß |
@@ -20,7 +21,7 @@
 | Thema | Vorschlag |
 | --- | --- |
 | Name der Bewohner | „Mythlets“ |
-| Grafikrezept | Kenney-Geometrie + Living Diorama + Beautiful Madness |
+| Grafikrezept | Eigenständiges Premium-Diorama mit surrealer Formensprache; konkrete Ästhetik durch Referenzszene validieren |
 | Einstiegssequenz | Kleine Gruppe vorhanden, zunächst bemerkt ein Bewohner den Spieler |
 | Startsprachen | Deutsch und Englisch |
 | Koopgröße für MVP | 2–4 Spieler |
