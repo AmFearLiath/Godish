@@ -1,0 +1,44 @@
+# Entscheidungsprotokoll
+
+**Letzte Aktualisierung:** 13.12.2026
+
+## Bestätigt aus der Konzeption
+| Entscheidung | Status | Begründung |
+| --- | --- | --- |
+| **GODISH – They Think I'm God** | Festgelegt | Prägnante, humorvolle Identität |
+| Godot als Zielengine | Festgelegt | 3D, Erweiterbarkeit, Tools |
+| Prozedural generierte Welt | Festgelegt | Wiederspielwert und Variation |
+| Auffälliger stilisierter Grafikstil | Festgelegt als Ziel | Hohe visuelle Qualität trotz kleinem Scope |
+| Terraforming durch spielerische Werkzeuge/Wunder | Festgelegt | Direkte kreative Spielinteraktion |
+| Solo und Multiplayer | Festgelegt | Gleichwertiger Spielansatz |
+| Kleine erste Version statt komplexer Simulation | Festgelegt | Schneller, testbarer Spielspaß |
+| Modulare, erweiterbare Architektur | Festgelegt | Inhalte später ergänzen |
+| Vollständige Mehrsprachigkeit ab Beginn | Festgelegt | Keine nachträgliche Umrüstung |
+| Integrierte Adminverwaltung/Testtools | Festgelegt | Direktes Einstellen/Testen im Spiel |
+
+## Vorschläge – noch nicht endgültig entschieden
+| Thema | Vorschlag |
+| --- | --- |
+| Name der Bewohner | „Mythlets“ |
+| Grafikrezept | Kenney-Geometrie + Living Diorama + Beautiful Madness |
+| Einstiegssequenz | Kleine Gruppe vorhanden, zunächst bemerkt ein Bewohner den Spieler |
+| Startsprachen | Deutsch und Englisch |
+| Koopgröße für MVP | 2–4 Spieler |
+| Engine-Version | Stabile Godot-4.x-Version explizit fixieren |
+| Terrain-Repräsentation | Chunkbasierte Heightmap für Insel |
+| Netzwerktransport | Godot MultiplayerAPI/RPC + ENet |
+| Erste Freischaltung | Pflanzenwachstum |
+| Erste Biome | Grasland, Wald und Strand |
+| Erste Gebäude | Hütte, Lager, Schrein |
+
+## Noch offen
+- Genaue Art Direction mit In-Engine-Referenz und eigenständigem Charakterdesign.
+- Godot-Versionspin und unterstützte Plattformen.
+- Steuerungsdetails des Cursors und Terrainbrushes.
+- Ressourcen-/Glaubensbalancing und Sandbox-Modi.
+- Wie viel Glaubensinterpretation im MVP tatsächlich spielerisch notwendig ist.
+- Private vs. öffentliche Server und persistente Hosting-Regeln.
+- Lizenz-/Attributionsnachweise für tatsächlich verwendete Assets.
+
+## Pflege des Protokolls
+Neue Festlegungen mit Datum, Begründung und Folgen dokumentieren; Vorschläge nicht stillschweigend in verbindliche Entscheidungen umdeuten. Bei Widersprüchen aktuelle Nutzerentscheidung und tatsächlich getestete Technik priorisieren.
