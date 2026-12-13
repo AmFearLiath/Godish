@@ -69,3 +69,6 @@ Repository-Dokumentation liegt vorerst in `docs/`. Spielordner entstehen mit der
 
 ## Änderungen sicher einführen
 Definition hinzufügen -> Schema validieren -> Event/Logik anschließen -> Lokalisierung -> Adminbearbeitung -> Save-/Netzwerkverträglichkeit -> automatisierte Tests -> Gameplayprüfung. Jede neue Fähigkeit bekommt mindestens einen gezielten Testszenario-Fall.
+
+## Persönliche Welten und Online-Grenzen
+Stabile world_id, owner_id, player_id, region_id; getrennte Welt- und Profilpersistenz. Autoritative Aktionen prüfen Weltzugehörigkeit und explizite Capability-Rechte, standardmäßig verweigern. Besuch ist lesend, Mitbauen explizit. Regionstreaming und versionierte Generierung vorbereiten, erst bei Erweiterung implementieren. Sozialdienst, Clanverwaltung und Eventinstanzen später getrennt vom lokalen Simulationskern; keine Pflicht zu zentralem Backend für Solo. Eventbelohnungen idempotent, Online-Integrität und Hosting vor öffentlichem Betrieb klären.
