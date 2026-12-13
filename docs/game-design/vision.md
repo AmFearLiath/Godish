@@ -51,3 +51,6 @@ GODISH – **They Think I'm God**: Eine kleine Welt voller eigenständiger, leic
 
 ## Erfolgsdefinition
 Der erste Test gilt als gelungen, wenn ein neuer Spieler ohne lange Erklärung innerhalb von Minuten Gelände verändert, einem Mythlet hilft oder ihn ärgert, eine erkennbare Reaktion erlebt und eine neue Möglichkeit freischaltet – und danach freiwillig weiter experimentiert.
+
+## Verbindliche kreative Identität
+Siehe [Beautiful Madness – Creative Identity](creative-identity.md). Visuell witzig, grafisch atemberaubend, eigenständiger bissiger/schwarzer Humor und durchgängiger Stil sind verbindliche Qualitätsanforderungen für Grundspiel und alle Erweiterungen. Art Bible und Humor Bible konkretisieren die gemeinsame Identität; spielbare Referenzszene und kreative Qualitätsprüfung sind erforderlich. Gute und böse Ausprägungen bleiben Teil derselben Formensprache. Konkrete Stilparameter und Altersfreigabe bleiben offen.
