@@ -74,3 +74,6 @@ P6: Erkundungsregionen und persistentes Streaming. P7: Freunde, Einladungen, öf
 
 ## Göttliche Megaprojekte und individuelle Megabauwerke
 Siehe [Pantheon Wonders](../game-design/pantheon-wonders.md). Seltene Weltevents aktivieren ein Megaprojekt; der erste bestätigte Abschluss durch Clan oder Einzelspieler gewinnt das dauerhafte Gebäude als Clanzentrale bzw. persönliches Gebäude. Individuelle Megabauwerke bleiben nicht kompetitive Langzeitprojekte. Wettbewerbskategorien, Frequenz und Nebenbelohnungen sind Vorschläge; Umsetzung nach Clan-/Eventbasis und Online-Integritätsprüfung, kein MVP-Blocker.
+
+## Modulare Erweiterungen
+Siehe [Modular Expansion & Content Studio](../technical/modular-expansion.md). Internes Basispaket, typisierte Definitionen und Handler, stabile IDs, validierte Abhängigkeiten, getrennte Testdaten. P3-Erweiterungstest mit zweitem Contentpaket ohne Kerncodeänderung; keine externe Mod-Plattform im MVP.
