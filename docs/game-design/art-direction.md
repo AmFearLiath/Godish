@@ -62,3 +62,6 @@ Windbewegung von Blättern, sanfte Wasserbewegung, Tag/Nacht, einzelne Partikel,
 
 ## Qualitätsmaßstab
 Ein einzelner Screenshot soll GODISH als eigenständiges, professionell inszeniertes Premium-Indie-Spiel erkennen lassen; fünf Sekunden Gameplay sollen „greifen, formen, staunen“ vermitteln. Visuelle Qualität, konsistente Animation, Bedienbarkeit und gemessene Performance sind gemeinsam Abnahmekriterien. Der konkrete Stil und die Zielhardware bleiben bis zur Referenzszene offen.
+
+## Dynamische göttliche Ästhetik
+Die [Divine Identity](divine-identity.md) ist eine verbindliche gestalterische Anforderung: persönliche Auren, lokale Resonanz, unterschiedliche Reaktionen und Schreinvarianten für Respekt und Angst. Beide Seiten erhalten gleichwertige Premium-Assets; dunkle Ästhetik ist nicht minderwertig. Übergänge parametrisch und performant, kein globaler Filter als alleinige Lösung. Referenzszene in neutraler, respektvoller, gefürchteter und ambivalenter Ausprägung prüfen.
