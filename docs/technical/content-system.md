@@ -23,7 +23,7 @@ Godot-typisierte Resource-Definitionen für editorfreundliche Daten und Validier
 | Resource | Gewicht, Seltenheit, Aufnahmeregeln |
 | Building | Materialbedarf, Baufläche, Zweck |
 | TerrainTool | Radius, Stärke, Falloff, Kosten |
-| Miracle | Effektliste, Glaubenskosten, Unlockbedingungen |
+| Miracle | Effektliste, Essenzkosten, Unlockbedingungen |
 | Unlock | Bedingung, Auswirkung, Anzeigeevent |
 | Event | Trigger, Cooldown, Reaktion |
 | WorldPreset | Weltgröße, Biome, Seedregeln |
@@ -37,7 +37,7 @@ Godot-typisierte Resource-Definitionen für editorfreundliche Daten und Validier
   "name_key": "miracles.growth_small.name",
   "description_key": "miracles.growth_small.description",
   "enabled": true,
-  "cost": {"faith": 10},
+  "cost": {"essence": 10},
   "unlock_id": "unlock.nature.first",
   "effects": [{"type": "grow_plant", "radius": 2.5, "intensity": 1.0}]
 }
@@ -55,3 +55,6 @@ Der Effekt `grow_plant` muss zuvor im Spiel registriert sein. Beispielwerte sind
 
 ## Content-Pipeline
 Idee -> Definition -> Validierung -> Ingame-Test -> Lokalisierung -> Balancecheck -> Dokumentation -> freigegebenes Contentpaket.
+
+## Modulare Erweiterungen
+Siehe [Modular Expansion & Content Studio](modular-expansion.md). Internes Basispaket, typisierte Definitionen und Handler, stabile IDs, validierte Abhängigkeiten, getrennte Testdaten. P3-Erweiterungstest mit zweitem Contentpaket ohne Kerncodeänderung; keine externe Mod-Plattform im MVP.
