@@ -47,3 +47,6 @@
 
 ## Pflege des Protokolls
 Neue Festlegungen mit Datum, Begründung und Folgen dokumentieren; Vorschläge nicht stillschweigend in verbindliche Entscheidungen umdeuten. Bei Widersprüchen aktuelle Nutzerentscheidung und tatsächlich getestete Technik priorisieren.
+
+## Göttliche Megaprojekte und individuelle Megabauwerke
+Siehe [Pantheon Wonders](../game-design/pantheon-wonders.md). Seltene Weltevents aktivieren ein Megaprojekt; der erste bestätigte Abschluss durch Clan oder Einzelspieler gewinnt das dauerhafte Gebäude als Clanzentrale bzw. persönliches Gebäude. Individuelle Megabauwerke bleiben nicht kompetitive Langzeitprojekte. Wettbewerbskategorien, Frequenz und Nebenbelohnungen sind Vorschläge; Umsetzung nach Clan-/Eventbasis und Online-Integritätsprüfung, kein MVP-Blocker.
