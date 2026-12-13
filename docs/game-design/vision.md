@@ -1,0 +1,52 @@
+# Spielvision und bewusste Grenzen
+
+**Status:** Konzept v0.1 · 13.12.2026
+
+## Prämisse
+GODISH – **They Think I'm God**: Eine kleine Welt voller eigenständiger, leicht tollpatschiger Lebewesen hält einen Spieler-Cursor zunehmend für eine göttliche Erscheinung. Der Spieler kann helfen, experimentieren, Landschaften verformen und Wunder wirken. Die Bewohner interpretieren seine Taten, entwickeln Glauben und formen daraus eigene Geschichten.
+
+**Elevator Pitch:** *You don't create a civilization. You inspire one.*
+
+## Kernerlebnis
+- Eine wunderschöne, lustige, überschaubare Miniaturwelt zum Anfassen.
+- Bewohner mit klar lesbaren Emotionen und nachvollziehbaren Handlungen.
+- Unmittelbar befriedigendes Terraforming: einen Hügel hochziehen, einen Weg ebnen oder eine Senke schaffen.
+- Spieleraktionen haben sichtbare Konsequenzen: neue Wege, neue Bedürfnisse, Glaubensreaktionen, erste Siedlungsentwicklung.
+- Neugier motiviert stärker als Pflichtlisten. Der Spieler fragt: „Was passiert, wenn ich das versuche?“
+- Humor entsteht vorzugsweise systemisch (Missverständnisse, übertriebene Reaktionen), nicht nur durch geschriebene Witze.
+
+## Prinzipien
+1. **Spielerisches Handeln > Zahlenanzeigen.** Werte informieren, dominieren aber nicht.
+2. **Kleiner Maßstab, sichtbare Wirkung.** Jeder Eingriff soll von der Kamera aus beobachtbar bleiben.
+3. **Komplexität durch Kombination, nicht durch viele Pflichtsysteme.**
+4. **Freiheit ohne Orientierungslosigkeit.** Eine erste Begegnung zeigt dem Spieler unmittelbar mögliche Interaktionen.
+5. **Konsequenzen ohne lähmende Bestrafung.** Rückgängig-Funktionen und Sandbox-Optionen für kreatives Experimentieren.
+6. **Spieler müssen nicht immer dasselbe tun.** Beobachten, helfen, gestalten und herumalbern sind gleichermaßen legitim.
+7. **Koop ohne Rollenpflicht.** Gemeinsame Welt, individuelle göttliche Identität und nachvollziehbare Interaktionskonflikte.
+8. **Prozedurale Variation darf nicht die Lesbarkeit der Welt zerstören.**
+
+## Grundlegende Entscheidungen
+- Name: **GODISH**; Untertitel: **They Think I'm God**.
+- 3D mit freier, zoombarer und drehbarer Kamera.
+- Prozedurales Insel-Diorama, stilisierte humorvolle Ästhetik.
+- Godot 4.x als Engine, genaue Version vor Implementierung festzulegen.
+- Solo und Multiplayer vorgesehen.
+- Von Beginn an durchgehend mehrsprachig und adminseitig konfigurierbar.
+- Terraforming ist eine Kernmechanik, nicht ein späteres Add-on.
+
+## Nicht zum ersten MVP
+- Komplexe Wirtschafts-, Politik-, Diplomatie-, Genetik- und Evolutionssimulationen.
+- Kriege, Armeen, Reiche, MMO-Strukturen.
+- Offene endlose Welt, fortgeschrittene Höhlen-/Voxel-Geometrie.
+- Vollständige prozedurale Geschichten mit komplexer Grammatik.
+- Eine autonome, generalistische LLM-KI pro Bewohner.
+- Tausende Bewohner oder biomeübergreifende Langzeitökologie.
+
+## Offene Designfragen
+- Ist die bevorzugte Einstiegskombination (kleine Gruppe, zunächst nur ein Mythlet nimmt den Cursor wahr) endgültig?
+- Wie heißen Bewohner und Welt im finalen Kanon? „Mythlets“ ist vorläufig.
+- Welcher einzigartige finale Grafikstil setzt sich gegen Kenney-basierte Prototypmodelle durch?
+- Soll Rivalität unter Spielern später optional möglich sein?
+
+## Erfolgsdefinition
+Der erste Test gilt als gelungen, wenn ein neuer Spieler ohne lange Erklärung innerhalb von Minuten Gelände verändert, einem Mythlet hilft, eine erkennbare Reaktion erlebt und eine neue Möglichkeit freischaltet – und danach freiwillig weiter experimentiert.
