@@ -13,7 +13,7 @@ GODISH ist ein humorvolles, visuell ausdrucksstarkes 3D-God-Game für Solo und k
 3. **Direkte Interaktion:** Greifen, Bewegen, Platzieren, Terrain formen und Wunder auslösen – mit unmittelbar sichtbarer Reaktion.
 4. **Lebendige Bewohner:** Mythlets (Arbeitstitel) handeln selbstständig nach überschaubaren Prioritäten, besitzen Persönlichkeit und interpretieren Spielerhandlungen gelegentlich absurd.
 5. **Glaube verändert den Spieler:** Wiederholte Handlungen prägen die Wahrnehmung der Bewohner und schalten passende Fähigkeiten frei.
-6. **Grafisch eigenständig:** Liebevolles, ungewöhnliches 3D-Diorama mit prozeduralen Formen, ausdrucksstarken Animationen, atmosphärischer Beleuchtung und Effekten. Kenney-Assets sind eine mögliche Prototyping-Grundlage, nicht der zwingende finale Stil.
+6. **Grafisch eigenständig:** Liebevolles, ungewöhnliches 3D-Diorama mit prozeduralen Formen, ausdrucksstarken Animationen, atmosphärischer Beleuchtung und Effekten. Alle sichtbaren Spielassets werden vom Entwicklungsagenten eigens für GODISH erstellt. Professionelle, außergewöhnliche Gestaltung, moderne Renderingtechnik und nachgewiesene Performance sind verbindliche Qualitätsziele. Keine generischen Assetpacks als visuelle Grundlage.
 7. **Von Anfang an international:** Spiel, Menüs, Gedanken, Systemmeldungen und Adminwerkzeuge werden lokalisiert.
 8. **Solo und Multiplayer auf derselben Simulation:** Autoritativer Host; kooperativer Mehrspielermodus von Beginn an architektonisch berücksichtigt.
 9. **Integrierte Verwaltung:** God Mode zur Konfiguration, Inspektion, direkten Ingame-Erprobung und reproduzierbaren Tests.
