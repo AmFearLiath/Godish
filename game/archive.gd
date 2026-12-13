@@ -17,6 +17,15 @@ static func valid(data,book)->bool:
 	for key in ["hour","time","wood","serial","sequence","shards","built","steps"]:
 		if not book.number(s.get(key),0,1e10):
 			return false
+	if not s.get("players") is Dictionary or not s.players.has("host"):
+		return false
+	var post = s.get("post")
+	if not post is Dictionary or post.get("mode") not in ["asleep","hungry","bridge","travel","delivered"]:
+		return false
+	if not post.get("index") is int or post.index<0 or post.index>3 or not post.get("route") is PackedVector2Array or not post.get("p") is Vector2 or not post.p.is_finite():
+		return false
+	if not book.number(post.get("angle"),-7,7) or not book.number(post.get("rest"),-1,10) or (post.get("donor")!="" and not s.players.has(post.get("donor"))):
+		return false
 	for h in data.heights:
 		if not is_finite(h) or absf(h)>20:
 			return false
@@ -27,7 +36,7 @@ static func valid(data,book)->bool:
 		return false
 	for actor in s.players:
 		var u = s.players[actor]
-		if actor not in ["host","guest"] or not u is Dictionary or not u.get("known") is Array or not u.get("title") is String:
+		if actor not in ["host","guest"] or not u is Dictionary or not u.get("known") is Array or u.get("title") not in ["kind","dread","neutral","both"] or "core:hand" not in u.known:
 			return false
 		for k in ["r","f","b","e"]:
 			if not book.number(u.get(k),0,100):
@@ -35,6 +44,10 @@ static func valid(data,book)->bool:
 		for id in u.known:
 			if not book.actions.has(id):
 				return false
+	for e in s.events:
+		if not e is Dictionary or not e.get("kind") is String or not s.players.has(e.get("actor")) or not e.get("id") is int or not e.get("p") is Vector2 or not e.has("detail") or not book.number(e.get("time"),0,s.time):
+			return false
+	var ids := {}
 	for x in s.folk+s.items+s.houses:
 		if not x is Dictionary or not x.get("id") is int or not x.get("p") is Vector2 or not x.p.is_finite() or x.p.length()>33:
 			return false
@@ -52,6 +65,10 @@ static func valid(data,book)->bool:
 			for k in ["r","f","b","last"]:
 				if not book.number(l.get(k),-100,1e10):
 					return false
+	for x in s.items+s.houses:
+		if ids.has(x.id) or x.id<1 or x.id>s.serial:
+			return false
+		ids[x.id] = true
 	for x in s.items:
 		if x.get("kind") not in ["wood","fruit","relic","plum"] or (x.get("gift")!="" and not s.players.has(x.get("gift"))) or not book.number(x.get("born"),0,1e10):
 			return false

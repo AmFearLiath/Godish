@@ -1,0 +1,402 @@
+extends Node3D
+const Land = preload("res://land.gd")
+var land: Land
+var meshes := {}
+var canopies := []
+var chunks := {}
+var bushes := {}
+var dolls := {}
+var sun := DirectionalLight3D.new()
+var env := Environment.new()
+var camera := Camera3D.new()
+var eye: MeshInstance3D
+var ring: MeshInstance3D
+var lamp := OmniLight3D.new()
+var soil := ShaderMaterial.new()
+var sea := ShaderMaterial.new()
+var aim := Vector2.ZERO
+var distance := 19.0
+var yaw := 0.0
+var pitch := .69
+var time := 0.0
+var kick := 0.
+var last_count := -1
+
+func _ready():
+	var library = preload("res://assets/kiln.glb").instantiate()
+	for obj in library.get_children():
+		var mat := ShaderMaterial.new()
+		mat.shader = preload("res://glaze.gdshader")
+		if obj.name.begins_with("tree"):
+			mat.set_shader_parameter("canopy",true)
+			canopies.append(mat)
+		mat.set_shader_parameter("wind",obj.name.begins_with("tree") or obj.name.begins_with("bloom"))
+		if obj.name in ["eye","orbit","sun","moon"]:
+			mat.set_shader_parameter("glow",.38)
+		obj.mesh.surface_set_material(0,mat)
+		meshes[str(obj.name)] = obj.mesh
+	library.free()
+	soil.shader = preload("res://earth.gdshader")
+	sea.shader = preload("res://sea.gdshader")
+	var ocean := MeshInstance3D.new()
+	var plane := PlaneMesh.new()
+	plane.size = Vector2(700,700)
+	ocean.mesh = plane
+	ocean.material_override = sea
+	ocean.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	add_child(ocean)
+	add_child(camera)
+	camera.fov = 39
+	camera.far = 400
+	camera.environment = env
+	env.background_mode = Environment.BG_COLOR
+	env.background_color = Color("a4dded")
+	env.ambient_light_source = Environment.AMBIENT_SOURCE_COLOR
+	env.ambient_light_color = Color("ffe9f4")
+	env.ambient_light_energy = .59
+	env.tonemap_mode = Environment.TONE_MAPPER_FILMIC
+	env.tonemap_exposure = .79
+	env.tonemap_white = 3.8
+	env.ssao_enabled = true
+	env.ssao_radius = .72
+	env.ssao_intensity = 2.
+	env.glow_enabled = true
+	env.glow_intensity = .46
+	env.fog_enabled = true
+	env.fog_density = .00165
+	env.fog_light_color = Color("89cee0")
+	add_child(sun)
+	sun.rotation_degrees = Vector3(-48,-34,0)
+	sun.shadow_enabled = true
+	sun.directional_shadow_max_distance = 88
+	sun.shadow_blur = 1.65
+	eye = model("eye")
+	ring = model("orbit")
+	eye.add_child(lamp)
+	lamp.omni_range = 4
+	lamp.light_energy = 2.4
+
+func model(id:String,parent:Node=self)->MeshInstance3D:
+	var m := MeshInstance3D.new()
+	m.mesh = meshes[id]
+	parent.add_child(m)
+	return m
+
+func start(terrain:Land):
+	land = terrain
+	for m in dolls.values():
+		m.queue_free()
+	dolls.clear()
+	last_count = -1
+	sea.set_shader_parameter("field",land.texture)
+	land.refresh()
+	rebuild([])
+	orbit(1.0)
+
+func rebuild(houses:Array):
+	for k in land.dirty:
+		if not chunks.has(k):
+			var part := MeshInstance3D.new()
+			add_child(part)
+			part.material_override = soil
+			var body := StaticBody3D.new()
+			part.add_child(body)
+			body.add_child(CollisionShape3D.new())
+			chunks[k] = part
+		var m = chunks[k]
+		m.mesh = land.surface(k)
+		m.get_child(0).get_child(0).shape = m.mesh.create_trimesh_shape()
+	land.dirty.clear()
+	var batches := {}
+	for f in land.flora:
+		var pos := land.world(f[1])
+		if pos.y<.34 or houses.any(func(b):return b.p.distance_to(f[1])<2.1):
+			continue
+		if not batches.has(f[0]):
+			batches[f[0]] = []
+		batches[f[0]].append(Transform3D(Basis(Vector3.UP,f[3]).scaled(Vector3.ONE*f[2]),pos))
+	for key in bushes:
+		bushes[key].visible = false
+	for key in batches:
+		if not bushes.has(key):
+			var m := MultiMeshInstance3D.new()
+			add_child(m)
+			m.multimesh = MultiMesh.new()
+			m.multimesh.transform_format = MultiMesh.TRANSFORM_3D
+			m.multimesh.mesh = meshes[key]
+			bushes[key] = m
+		bushes[key].visible = true
+		var batch = bushes[key].multimesh
+		batch.instance_count = batches[key].size()
+		for i in batch.instance_count:
+			batch.set_instance_transform(i,batches[key][i])
+	last_count = houses.size()
+
+func orbit(delta:float):
+	aim = aim.limit_length(22.5)
+	distance = clampf(distance,4.2,63)
+	pitch = clampf(pitch,.34,1.34)
+	var target := land.world(aim)
+	target.y = maxf(target.y,.1)+.64
+	var pos := target+Vector3(sin(yaw)*cos(pitch),sin(pitch),cos(yaw)*cos(pitch))*distance
+	pos.y = maxf(pos.y,land.height(Vector2(pos.x,pos.z))+1.1)
+	for i in range(1,13):
+		var fraction := i/12.
+		var along := target.lerp(pos,fraction)
+		var clip := land.height(Vector2(along.x,along.z))+.22-along.y
+		if clip>0:
+			pos.y += clip/fraction
+	camera.position = camera.position.lerp(pos,1-exp(-delta*11))
+	camera.look_at(target)
+	for material in canopies:
+		material.set_shader_parameter("observer",camera.position)
+		material.set_shader_parameter("focus",target)
+	camera.v_offset = kick*sin(time*48.)
+	kick *= exp(-delta*9.)
+
+func lighting(hour:float):
+	var day := smoothstep(-.8,.46,cos(hour*TAU))
+	sun.light_energy = lerpf(.48,1.36,day)
+	sun.light_color = Color("8291ef").lerp(Color("fff1cb"),day)
+	env.ambient_light_color = Color("6c79c1").lerp(Color("ffecfa"),day)
+	env.ambient_light_energy = lerpf(.45,.52,day)
+	sun.rotation.y = -.65+sin(hour*TAU)*.6
+
+func puppet(n:int)->Node3D:
+	var root := Node3D.new()
+	add_child(root)
+	var body := model("pip"+str(n%6),root)
+	for s in [-1,1]:
+		model("mitt",body).position = Vector3(s*.53,.66,.09)
+		model("boot",body).position = Vector3(s*.2,.04,.05)
+	model("wood",body).visible = false
+	return root
+
+func animate(node:Node3D,m:Dictionary,dt:float):
+	var body = node.get_child(0)
+	var t:float = time*2.7 + m.id
+	var walk:bool = m.state in ["walk","fetch","flee","seek"]
+	var a := sin(t*(5 if m.state=="flee" else 3))
+	var leap := maxf(0,sin(t*4)) if m.state in ["joy","flee"] else 0.
+	var sleep:bool = m.state=="sleep"
+	var swing := a if walk else 0.
+	var bob := .09*absf(swing)+.025*sin(t)+leap*.34
+	var h := .58 if sleep else 1.+bob*.41
+	body.scale = Vector3(1./sqrt(h),h,1./sqrt(h))
+	body.position.y = .054+bob
+	body.rotation.z = .065*sin(t)+swing*.12+(.44 if sleep else 0.)
+	body.rotation.x = -.3 if m.state in ["wave","joy","flee"] else (.35+.24*sin(t*3) if m.state in ["pray","build","eat"] else 0.)
+	for i in 2:
+		var s := i*2-1
+		var hand = body.get_child(i*2)
+		var foot = body.get_child(i*2+1)
+		hand.rotation.z = s*(2.45+.53*sin(t*4) if m.state in ["wave","joy","flee","pray"] else .47)
+		hand.rotation.x = -1.6 if m.carry or m.state=="eat" else swing*s
+		foot.position.z = .06+.17*swing*s
+		foot.position.y = .04+.12*maxf(0,swing*s)
+	body.get_child(4).visible = m.carry
+	body.get_child(4).position = Vector3(0,.37,.77)
+	node.rotation.y = lerp_angle(node.rotation.y,m.angle,dt*9)
+
+var visitor:MeshInstance3D
+var centre:MeshInstance3D
+var focus_id := -1
+var point := Vector2.ZERO
+var hover := -1
+var resident := -1
+var valid := false
+var ghost:MeshInstance3D
+var ghost_glass := StandardMaterial3D.new()
+var courier:MeshInstance3D
+var rider:Node3D
+var lantern:OmniLight3D
+var last_brush := 0
+
+func pick(mouse:Vector2):
+	var start_ray := camera.project_ray_origin(mouse)
+	var ray := camera.project_ray_normal(mouse)
+	var query := PhysicsRayQueryParameters3D.create(start_ray,start_ray+ray*160)
+	var hit := get_world_3d().direct_space_state.intersect_ray(query)
+	var at = hit.get("position",Vector3.ZERO)
+	if hit.is_empty() or at.y<0:
+		at = Plane(Vector3.UP,0).intersects_ray(start_ray,ray)
+	if at:
+		point = Vector2(at.x,at.z)
+	valid = at!=null and absf(point.x)<22 and absf(point.y)<22
+
+func near_screen(pos:Vector3,mouse:Vector2,radius:float)->float:
+	if camera.is_position_behind(pos):
+		return INF
+	var at := camera.unproject_position(pos)
+	var width := at.distance_to(camera.unproject_position(pos+camera.global_basis.x*radius))
+	var d := mouse.distance_to(at)
+	return d if d<maxf(19,width) else INF
+
+func update_hover(sim,mouse:Vector2):
+	hover = -1
+	resident = -1
+	var closest := INF
+	for x in sim.s.items:
+		var d := near_screen(land.world(x.p)+Vector3.UP*(.66 if x.kind=="relic" else .4),mouse,.58)
+		if d<closest:
+			closest = d
+			hover = x.id
+	for m in sim.s.folk:
+		var d := near_screen(land.world(m.p)+Vector3.UP*.77,mouse,.86)
+		if d<closest:
+			closest = d
+			resident = m.id
+			hover = -1
+
+func show_world(sim,dt:float,actor:String,tool:String,held:int,playing:bool,net):
+	time += dt
+	lighting(sim.s.hour)
+	if not land.dirty.is_empty() or sim.s.houses.size()!=last_count:
+		rebuild(sim.s.houses)
+	if not centre:
+		ghost = model("hut")
+		ghost_glass.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+		ghost_glass.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+		ghost.material_override = ghost_glass
+		ghost.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+		centre = model("orbit")
+		centre.scale = Vector3.ONE*1.22
+		visitor = model("eye")
+		var jewel := OmniLight3D.new()
+		jewel.light_color = Color("98a2ff")
+		jewel.light_energy = 4
+		visitor.add_child(jewel)
+	centre.position = land.world(Vector2.ZERO)+Vector3.UP*.12
+	visitor.visible = net.remote!=0
+	if visitor.visible:
+		visitor.position = land.world(net.other)+Vector3.UP*1.62
+		visitor.rotation.y = yaw+time
+		visitor.scale = Vector3.ONE*.72
+	var profile = sim.s.players[actor]
+	var color:Color = {"kind":Color("ffb838"),"dread":Color("be59ff"),"both":Color("ff6c92"),"neutral":Color("78ffe0")}[profile.title]
+	lamp.light_color = lamp.light_color.lerp(color,dt*4)
+	var a = sim.book.actions[tool]
+	ring.visible = playing and valid
+	eye.visible = ring.visible
+	ghost.visible = ring.visible and a.type=="build"
+	if ring.visible:
+		var ground := land.world(point)
+		ground.y = maxf(ground.y,0)
+		ring.position = ground+Vector3.UP*.114
+		ring.scale = Vector3.ONE*(a.radius if a.type!="hand" else .46)
+		eye.position = ground+Vector3.UP*(1.55+sin(time*4)*.085+(.67 if held>=0 else 0.))
+		eye.rotation = Vector3(-pitch*.7,yaw,.21*sin(time*3))
+		eye.scale = Vector3.ONE*clampf(distance/18.,.55,2.4)*(1+profile.b*.002)
+		lamp.light_energy = 4. if hover>=0 or resident>=0 else 1.8
+		if ghost.visible:
+			var allowed:bool = sim.s.wood>=a.cost and sim.foundation(point)
+			ghost.mesh = meshes[a.asset]
+			ghost.position = ground
+			ghost_glass.albedo_color = Color("77ffe74a") if allowed else Color("ff534449")
+			if not allowed:
+				lamp.light_color = Color("ff4233")
+	show_courier(sim.s.post,dt)
+	var keep := {}
+	for m in sim.s.folk:
+		var key = -m.id-1
+		keep[key] = true
+		if not dolls.has(key):
+			dolls[key] = puppet(m.id)
+			dolls[key].position = land.world(m.p)
+		var d = dolls[key]
+		d.position = d.position.lerp(land.world(m.p),minf(1,dt*14))
+		animate(d,m,dt)
+	for x in sim.s.items:
+		keep[x.id] = true
+		if not dolls.has(x.id):
+			dolls[x.id] = model("eye" if x.kind=="relic" else x.kind)
+		var obj = dolls[x.id]
+		var flying:bool = held==x.id or sim.locks.has(x.id)
+		obj.position = land.world((point if held==x.id else net.other) if flying else x.p)
+		if flying:
+			obj.position.y = maxf(obj.position.y,0.)+1.13
+		elif x.kind=="relic":
+			obj.position.y += 1.65+.21*sin(time*3)
+			obj.rotation.z = .18*sin(time*2.)
+		obj.rotation.y = yaw+sin(time+x.id)*.42
+		obj.scale = Vector3.ONE*(1.36 if x.id==hover or x.kind=="relic" else 1.)*clampf((sim.s.time-x.born)*3.,.12,1.)
+	for b in sim.s.houses:
+		keep[b.id] = true
+		var asset:String = sim.book.actions[b.plan].asset
+		var owner = sim.s.players[b.actor]
+		var shrine := asset=="sun"
+		if shrine and owner.f>owner.r:
+			asset = "moon"
+		if not dolls.has(b.id):
+			dolls[b.id] = model(asset)
+			if shrine:
+				var light := OmniLight3D.new()
+				dolls[b.id].add_child(light)
+				light.position.y = 2.
+				light.omni_range = 6.
+		var home = dolls[b.id]
+		home.mesh = meshes[asset]
+		home.position = land.world(b.p)
+		home.scale.y = lerpf(home.scale.y,.17+.83*b.progress,minf(1,dt*6))
+		if shrine:
+			var light = home.get_child(0)
+			light.light_energy = 5.+sin(time*3)
+			light.light_color = Color("e777ff") if asset=="moon" else Color("ffaf32")
+	for key in dolls.keys():
+		if not keep.has(key):
+			dolls[key].queue_free()
+			dolls.erase(key)
+
+func show_courier(post:Dictionary,dt:float):
+	if not courier:
+		courier = model("post")
+		rider = puppet(3)
+		rider.reparent(courier)
+		rider.position = Vector3(0,1.53,-.16)
+		rider.scale = Vector3.ONE*.65
+		lantern = OmniLight3D.new()
+		courier.add_child(lantern)
+		lantern.position = Vector3(0,2,.4)
+		lantern.omni_range = 4.
+		lantern.light_color = Color("ffc264")
+		lantern.light_energy = 2.
+	courier.visible = post.mode!="asleep"
+	if not courier.visible:
+		return
+	var moving:bool = post.mode=="travel"
+	courier.position = land.world(post.p)
+	courier.rotation.y = lerp_angle(courier.rotation.y,post.angle,dt*7)
+	courier.scale.z = 1.+(.085 if moving else .024)*sin(time*6.)
+	courier.scale.y = 1./sqrt(courier.scale.z)
+	animate(rider,{id=3,state="joy" if moving else "wave",angle=0.,carry=false},dt)
+
+func burst(where:Vector2,color:Color,radius:float):
+	if Time.get_ticks_msec()-last_brush<110:
+		return
+	last_brush = Time.get_ticks_msec()
+	var fx := CPUParticles3D.new()
+	add_child(fx)
+	fx.position = land.world(where)+Vector3.UP*.25
+	fx.amount = 32
+	fx.lifetime = .95
+	fx.one_shot = true
+	fx.explosiveness = .94
+	fx.direction = Vector3.UP
+	fx.spread = 66
+	fx.initial_velocity_min = 2
+	fx.initial_velocity_max = 4+radius*.59
+	fx.gravity = Vector3.DOWN*7
+	var gem := SphereMesh.new()
+	gem.radius = .053
+	gem.height = .24
+	gem.radial_segments = 6
+	gem.rings = 3
+	var mat := StandardMaterial3D.new()
+	mat.albedo_color = color
+	mat.emission_enabled = true
+	mat.emission = color
+	mat.emission_energy_multiplier = 2.
+	gem.material = mat
+	fx.mesh = gem
+	fx.finished.connect(fx.queue_free)
+	fx.restart()

@@ -13,6 +13,7 @@ var rights := {}
 var rng := RandomNumberGenerator.new()
 var last := {}
 var history := []
+var mail = preload("res://mail.gd").new()
 signal happened(entry:Dictionary)
 
 func new_world(catalog,number:int):
@@ -23,7 +24,7 @@ func new_world(catalog,number:int):
 	rng.seed = number
 	s = {schema=1,gen=1,seed=number,uid=Crypto.new().generate_random_bytes(12).hex_encode(),owner=OWNER,
 		time=0.,hour=0.,wood=cfg.timber,players={},folk=[],items=[],houses=[],built=0,serial=0,
-		events=[],sequence=0,packages=book.versions.duplicate(),test=false,shards=0,steps=0}
+		post=mail.initial(),events=[],sequence=0,packages=book.versions.duplicate(),test=false,shards=0,steps=0}
 	locks.clear()
 	last.clear()
 	rights.clear()
@@ -104,6 +105,8 @@ func act(actor:String,id:String,p:Vector2,target:=-1)->String:
 		adapt(actor,true)
 		s.steps += 1
 	elif a.type=="build":
+		if s.houses.size()>=64:
+			return "full"
 		if s.wood<a.cost:
 			return "poor"
 		if not foundation(p):
@@ -126,8 +129,25 @@ func act(actor:String,id:String,p:Vector2,target:=-1)->String:
 	event("action",p,actor,id)
 	return ""
 
+func recycle(actor:String,p:Vector2)->String:
+	if actor!=OWNER or not p.is_finite():
+		return "denied"
+	for b in s.houses:
+		if b.p.distance_to(p)>1.65:
+			continue
+		if b.actor!=actor:
+			return "denied"
+		s.houses.erase(b)
+		s.wood += floorf(book.actions[b.plan].cost*.5)
+		history.clear()
+		land.refresh(Rect2i(land.cell(b.p)-Vector2i(3,3),Vector2i(7,7)))
+		adapt(actor,false)
+		event("recycle",b.p,actor,b.plan)
+		return ""
+	return "empty"
+
 func foundation(p:Vector2)->bool:
-	if p.length()<2.3 or not land.walk(p) or s.houses.any(func(b):return b.p.distance_to(p)<3.35):
+	if p.length()<2.3 or land.KEYS.any(func(k):return k.distance_to(p)<3.2) or not land.walk(p) or s.houses.any(func(b):return b.p.distance_to(p)<3.35):
 		return false
 	for i in 12:
 		var q := p+Vector2.RIGHT.rotated(i*TAU/12)*1.5
@@ -145,6 +165,7 @@ func obstacles():
 
 func adapt(actor:String,observed:bool):
 	obstacles()
+	mail.redirect(self)
 	for m in s.folk:
 		var before = m.p
 		m.p = land.safe(before)
@@ -181,7 +202,9 @@ func hand(actor:String,p:Vector2,target:int,radius:float)->String:
 		return "uneven"
 	var old:Vector2 = x.p
 	x.p = p
-	if x.kind=="wood" and p.length()<2.:
+	if mail.feed(self,x,actor):
+		s.items.erase(x)
+	elif x.kind=="wood" and p.length()<2.:
 		s.wood += 2
 		s.items.erase(x)
 		event("stock",p,actor)
@@ -227,6 +250,7 @@ func tick(dt:float):
 	var old:float = s.time
 	s.time += dt
 	s.hour = fposmod(s.hour+dt/cfg.day,1.)
+	mail.tick(self,dt)
 	if int(old/cfg.regrow)!=int(s.time/cfg.regrow):
 		for kind in ["wood","fruit"]:
 			if s.items.filter(func(x):return x.kind==kind).size()<7:
@@ -239,7 +263,8 @@ func tick(dt:float):
 			b.clock = 0.
 			if "produce" in book.actions[b.plan].effects:
 				s.wood += 2
-				spawn("fruit",b.p+Vector2(0,2))
+				if not s.items.any(func(x):return x.kind=="fruit" and x.p.distance_to(b.p)<3):
+					spawn("fruit",b.p+Vector2(0,2))
 			if "pray" in book.actions[b.plan].effects:
 				for player in s.players.values():
 					player.e = minf(cfg.cap,player.e+cfg.prayer)

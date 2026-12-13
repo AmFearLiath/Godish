@@ -1,6 +1,7 @@
 extends RefCounted
 
 const N = 96
+const KEYS = [Vector2(20,6), Vector2(-20,5), Vector2(1,-21)]
 const STEP = 0.5
 const SIDE = 16
 const OFFSET = Vector2(24,24)
@@ -26,6 +27,11 @@ func generate(number:int):
 			var r := d + n*3.1 + sin(p.angle()*4+number)*1.25
 			var h := minf(1.22, (18.9-r)*.48) + n*.72
 			h += smoothstep(7,14,d)*smoothstep(18,13,r)*maxf(0,-p.y*.19+n*3)
+			for centre in KEYS:
+				var distance:float = p.distance_to(centre)
+				if distance<5.:
+					var islet := lerpf(.84,-.83,smoothstep(.72,2.95,distance))
+					h = lerpf(islet,h,smoothstep(3.,5.,distance))
 			heights[z*(N+1)+x] = lerpf(1.16+n*.19,h,smoothstep(5,10,d))
 	grid.region = Rect2i(0,0,N+1,N+1)
 	grid.diagonal_mode = AStarGrid2D.DIAGONAL_MODE_ONLY_IF_NO_OBSTACLES
@@ -39,7 +45,7 @@ func generate(number:int):
 		var d := p.length()
 		var key := "tuft"
 		var size := rng.randf_range(.33,.86)
-		if i<190 and d>9 and (p.y<3 or absf(p.x)>10) and h>.61:
+		if i<190 and d>9 and d<18.5 and (p.y<3 or absf(p.x)>10) and h>.61:
 			key = "tree"+str(rng.randi_range(0,2))
 			size = rng.randf_range(.63,1.34)
 		elif i<350 and d>10 and h>-.4 and h<.72:
@@ -112,7 +118,7 @@ func sculpt(p:Vector2,radius:float,power:float,level:bool,foundations:Array)->bo
 		for x in range(box.position.x,box.end.x):
 			var q := point(Vector2i(x,z))
 			var weight := smoothstep(radius,0,q.distance_to(p))
-			if weight<=0 or q.length()<1.25 or foundations.any(func(b): return b.p.distance_to(q)<1.9):
+			if weight<=0 or q.length()<1.25 or KEYS.any(func(k):return k.distance_to(q)<1.) or foundations.any(func(b): return b.p.distance_to(q)<1.9):
 				continue
 			var h := sample(x,z)
 			var after := clampf(h+weight*power*((target-h) if level else 1.0),-2,7)

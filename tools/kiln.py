@@ -53,12 +53,13 @@ def lathe(rows,c,n=18,wave=0,tilt=0,axis=None):
 
 def egg(x,y,z,w,h,d,c,lean=0,pear=0,n=14,wave=0):
     rows=[]
-    for j in range(10):
-        a=-1.55+3.1*j/9
+    bands=22 if n>=24 else 10
+    for j in range(bands):
+        a=-1.55+3.1*j/(bands-1)
         r=cos(a)*(1-pear*sin(a))
         rows.append((x,y+h*sin(a),z,w*r,d*r))
     if lean:
-        rows=[(x+y*sin(lean),Y+y*(1/cos(lean)-1),z,W,D) for X,Y,z,W,D in rows]
+        rows=[(x+y*sin(lean)/cos(lean),Y+y*(1/cos(lean)-1),z,W,D) for X,Y,z,W,D in rows]
     lathe(rows,c,n,wave,lean)
 
 def stem(a,b,r,c,tip=None,n=9):
@@ -75,8 +76,8 @@ def hoop(x,y,z,r,thick,c,vertical=False,n=32):
 
 for j,c in enumerate(["ff714d","57d6bb","f7b338","ac82ee","54a9eb","fb87a4"]):
     egg(0,.68,0,.57,.65,.49,c,pear=.19,n=28)
-    egg(0,.79,.23,.55,.49,.36,cream,n=24)
-    egg(0,.83,.33,.495,.392,.31,ink,n=24)
+    egg(0,.79,.23,.55,.49,.36,cream,n=36)
+    egg(0,.83,.33,.495,.392,.31,ink,n=36)
     for s in [-1,1]:
         egg(s*.48,1.14,0,.133,.28,.126,c,-s*.55)
         egg(s*.34,.735,.556,.071,.036,.03,"ef8068")
@@ -183,4 +184,23 @@ for s in [-1,1]:
     for j in range(3):
         egg(s*(.29+j*.055),.02+j*.096,0,.166,.057,.086,cream,s*(.36+j*.29))
 finish("eye")
+# Postal snail. A wax seal spiral on either side of the shell.
+egg(0,.29,0,.53,.307,1.21,mint,n=23)
+egg(0,.65,.79,.53,.57,.53,"89e4a4",pear=.14,n=22)
+egg(0,.54,1.279,.13,.064,.043,ink)
+egg(0,.86,-.18,.66,.79,.79,"ed6465",n=28)
+for s in [-1,1]:
+    stem((s*.19,.92,.82),(s*.46,1.46,1.),.098,mint,.06)
+    egg(s*.46,1.46,1.,.239,.248,.239,cream,n=19)
+    egg(s*.46,1.49,1.2,.119,.149,.061,ink)
+    egg(s*.49,1.55,1.254,.034,.04,.021,cream)
+    egg(s*.282,.707,1.213,.085,.044,.036,"ff8673")
+    points=[]
+    for i in range(53):
+        r=.06+i*.011
+        a=i*.22
+        points.append((s*.66*(1-(r/.8)**2)**.5,.86+r*sin(a),-.18+r*cos(a)))
+    for a,b in zip(points,points[1:]):
+        stem(a,b,.052,gold,n=6)
+finish("post")
 bpy.ops.export_scene.gltf(filepath=str(root/"game/assets/kiln.glb"),export_format='GLB',export_vertex_color='ACTIVE',export_materials='NONE')
