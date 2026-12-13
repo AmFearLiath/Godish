@@ -55,3 +55,6 @@ Ein modularer Aufbau **bedeutet nicht**, dass alle geplanten Mechaniken sofort u
 ## Beitragsregeln
 
 Bei Änderungen an einer Mechanik stets ihre zugehörige Dokumentation, Lokalisierung, Konfigurationswerte und Tests mitprüfen. Neue Spieltexte dürfen nicht ausschließlich als Literal in Gameplay-Code eingebaut werden. Neue Systeme verwenden stabile IDs, klare Schnittstellen und vorhandene Registries/Events. Designentscheidungen sind von Hypothesen und offenen Fragen unterscheidbar zu dokumentieren.
+
+## Verbindliche kreative Identität
+Siehe [Beautiful Madness – Creative Identity](docs/game-design/creative-identity.md). Visuell witzig, grafisch atemberaubend, eigenständiger bissiger/schwarzer Humor und durchgängiger Stil sind verbindliche Qualitätsanforderungen für Grundspiel und alle Erweiterungen. Art Bible und Humor Bible konkretisieren die gemeinsame Identität; spielbare Referenzszene und kreative Qualitätsprüfung sind erforderlich. Gute und böse Ausprägungen bleiben Teil derselben Formensprache. Konkrete Stilparameter und Altersfreigabe bleiben offen.
