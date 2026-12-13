@@ -59,3 +59,6 @@ Später: neue Flüsse, Wasserfälle, Seen, Biome, Gebirge, Inselverbindungen, sc
 - Kein Bewohner bleibt dauerhaft in deformiertem Terrain stecken.
 - Zwei parallele Clients sehen denselben bestätigten Geländezustand.
 - Schnelles Ziehen verursacht keine ungebremsten Chunk-/Nav-Updates.
+
+## Erkundungsbasierte Welterweiterung
+Persönliche Welt beginnt mit einer Insel und wächst durch Erkundung. Spätere Regionen enthalten neue Biome, Ressourcen, Bewohner, Ruinen und Abenteuer. Regionen deterministisch aus Weltseed, Regionskoordinate und Generatorversion erzeugen; entdeckte Regionen und Änderungen dauerhaft speichern. Randübergänge und sichere Erreichbarkeit validieren. Unentdeckte Regionen nicht simulieren; aktive Chunks streamen und entladen. Keine vollständige Neugenerierung vorhandener Gebiete bei Generatorupdates. Erkundung darf nicht von Multiplayer abhängen. MVP bleibt eine Insel; danach zwei angrenzende Regionen als erster Erweiterungstest.
