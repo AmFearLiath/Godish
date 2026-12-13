@@ -65,3 +65,6 @@ Ein einzelner Screenshot soll GODISH als eigenständiges, professionell inszenie
 
 ## Dynamische göttliche Ästhetik
 Die [Divine Identity](divine-identity.md) ist eine verbindliche gestalterische Anforderung: persönliche Auren, lokale Resonanz, unterschiedliche Reaktionen und Schreinvarianten für Respekt und Angst. Beide Seiten erhalten gleichwertige Premium-Assets; dunkle Ästhetik ist nicht minderwertig. Übergänge parametrisch und performant, kein globaler Filter als alleinige Lösung. Referenzszene in neutraler, respektvoller, gefürchteter und ambivalenter Ausprägung prüfen.
+
+## Verbindliche kreative Identität
+Siehe [Beautiful Madness – Creative Identity](creative-identity.md). Visuell witzig, grafisch atemberaubend, eigenständiger bissiger/schwarzer Humor und durchgängiger Stil sind verbindliche Qualitätsanforderungen für Grundspiel und alle Erweiterungen. Art Bible und Humor Bible konkretisieren die gemeinsame Identität; spielbare Referenzszene und kreative Qualitätsprüfung sind erforderlich. Gute und böse Ausprägungen bleiben Teil derselben Formensprache. Konkrete Stilparameter und Altersfreigabe bleiben offen.
