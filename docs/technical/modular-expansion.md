@@ -39,3 +39,6 @@ Alle Beispiele als mögliche Pakete, keine Zusage zu Veröffentlichung, Monetari
 
 ## Abnahme
 P0 Registry und Lokalisierung minimal, P1/P2 erste echte Definitionen, P3 zweites internes Contentpaket mit neuer Pflanze und Wunder aus bestehenden Handlern ohne Kerncodeänderung. Tests: fehlende Referenz, doppelte ID, Abhängigkeitszyklus, fehlende Übersetzung, alte Saves, Paket fehlt, inkompatibler Client, Rechte, Testdatenisolation, Performance und echte Ingame-Spielbarkeit. Erst danach weitere Abstraktionen aus konkreten Anforderungen ableiten.
+
+## Verbindliche kreative Identität
+Siehe [Beautiful Madness – Creative Identity](../game-design/creative-identity.md). Visuell witzig, grafisch atemberaubend, eigenständiger bissiger/schwarzer Humor und durchgängiger Stil sind verbindliche Qualitätsanforderungen für Grundspiel und alle Erweiterungen. Art Bible und Humor Bible konkretisieren die gemeinsame Identität; spielbare Referenzszene und kreative Qualitätsprüfung sind erforderlich. Gute und böse Ausprägungen bleiben Teil derselben Formensprache. Konkrete Stilparameter und Altersfreigabe bleiben offen.
