@@ -28,10 +28,12 @@ GODISH ist ein humorvolles, visuell ausdrucksstarkes 3D-God-Game für Solo und k
 - [Terraforming und Weltgenerierung](docs/game-design/terraforming-and-world.md)
 - [Art Direction, Animationen und Audio](docs/game-design/art-direction.md)
 - [Solo und Multiplayer](docs/game-design/multiplayer.md)
+- [Megabauwerke und Weltevents](docs/game-design/pantheon-wonders.md)
 
 ### Technik und Produktionsablauf
 - [Technische Architektur](docs/technical/architecture.md)
 - [Inhaltssystem und Datenmodelle](docs/technical/content-system.md)
+- [Modulare Erweiterungen und Content Studio](docs/technical/modular-expansion.md)
 - [Lokalisierung](docs/technical/localization.md)
 - [God Mode: Admin- und Testwerkzeuge](docs/technical/admin-and-testing.md)
 - [Technischer Qualitätsstandard](docs/technical/quality-and-tests.md)
