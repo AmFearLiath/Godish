@@ -12,7 +12,7 @@ GODISH ist ein humorvolles, visuell ausdrucksstarkes 3D-God-Game für Solo und k
 2. **Klein anfangen, modular wachsen:** Eine kleine Insel, wenige Bewohner und interaktive Werkzeuge; weitere Systeme folgen ausschließlich auf bewährte Gameplay-Loops.
 3. **Direkte Interaktion:** Greifen, Bewegen, Platzieren, Terrain formen und Wunder auslösen – mit unmittelbar sichtbarer Reaktion.
 4. **Lebendige Bewohner:** Mythlets (Arbeitstitel) handeln selbstständig nach überschaubaren Prioritäten, besitzen Persönlichkeit und interpretieren Spielerhandlungen gelegentlich absurd.
-5. **Glaube verändert den Spieler:** Wiederholte Handlungen prägen die Wahrnehmung der Bewohner und schalten passende Fähigkeiten frei.
+5. **Glaube verändert den Spieler:** Handlungen erzeugen Respekt oder Angst und Glaube; beide Wege verändern Darstellung, Bewohnerreaktionen und Freischaltungen, ohne feste Gesinnungsklassen.
 6. **Grafisch eigenständig:** Liebevolles, ungewöhnliches 3D-Diorama mit prozeduralen Formen, ausdrucksstarken Animationen, atmosphärischer Beleuchtung und Effekten. Alle sichtbaren Spielassets werden vom Entwicklungsagenten eigens für GODISH erstellt. Professionelle, außergewöhnliche Gestaltung, moderne Renderingtechnik und nachgewiesene Performance sind verbindliche Qualitätsziele. Keine generischen Assetpacks als visuelle Grundlage.
 7. **Von Anfang an international:** Spiel, Menüs, Gedanken, Systemmeldungen und Adminwerkzeuge werden lokalisiert.
 8. **Solo und Multiplayer auf derselben Simulation:** Autoritativer Host; kooperativer Mehrspielermodus von Beginn an architektonisch berücksichtigt.
@@ -23,6 +23,7 @@ GODISH ist ein humorvolles, visuell ausdrucksstarkes 3D-God-Game für Solo und k
 ### Vision und Design
 - [Spielvision und Grenzen](docs/game-design/vision.md)
 - [Gameplay und MVP](docs/game-design/gameplay.md)
+- [Göttliche Identität: Gut, Böse und hybride Spielweisen](docs/game-design/divine-identity.md)
 - [Mythlets, Glaube und Fortschritt](docs/game-design/mythlets-and-belief.md)
 - [Terraforming und Weltgenerierung](docs/game-design/terraforming-and-world.md)
 - [Art Direction, Animationen und Audio](docs/game-design/art-direction.md)
@@ -41,7 +42,7 @@ GODISH ist ein humorvolles, visuell ausdrucksstarkes 3D-God-Game für Solo und k
 
 - **Engine:** Godot 4.x; konkrete stabile Projektversion vor Implementierung festlegen.
 - **Look:** Stilisiertes 3D, eine kompakte prozedurale Insel, deutlich erkennbare Bewohner, spektakuläres Feedback ohne unnötige technische Komplexität.
-- **MVP:** Eine lebendige Insel mit 5–10 Mythlets, einem nachvollziehbaren Gameplay-Loop, einfachem Terraforming, einem ersten Glaubens-Unlock, Speichern/Laden, grundlegender Lokalisierung, Adminwerkzeugen und einem kleinen synchronisierten Koop-Test.
+- **MVP:** Eine lebendige Insel mit 5–10 Mythlets, einem nachvollziehbaren Gameplay-Loop, einfachem Terraforming, je einer ersten Freischaltung über Respekt und Angst, Speichern/Laden, grundlegender Lokalisierung, Adminwerkzeugen und einem kleinen synchronisierten Koop-Test.
 - **Startsequenz:** Vorläufig bevorzugt: eine Gruppe Mythlets existiert bereits; zunächst entdeckt nur einer den Spieler. Diese Kombination aus Startvariante B und D ist noch nicht endgültig bestätigt.
 - **Bewohnername:** „Mythlets“ ist vorläufig, nicht endgültig beschlossen.
 
