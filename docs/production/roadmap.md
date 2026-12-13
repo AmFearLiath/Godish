@@ -15,7 +15,8 @@
 
 ## P1: Formbare wunderschöne Insel
 - Seedbasierte kleine 3D-Insel, Startbiome und validierte Spawnzone.
-- Kamera, Wasserdarstellung, Licht, einfache Vegetation, Soundambience.
+- Agent erstellt eigene Assetpipeline und eine spielbare visuelle Referenzszene gemäß Art Direction; Profiling und dokumentierte Qualitätsabnahme vor Ausweitung des Inhaltsumfangs.
+- Kamera, Wasserdarstellung, professionelle Lichtinszenierung, eigene hochwertige Vegetation, Soundambience.
 - Terraforming: Heben, Senken, Glätten inklusive Brush-Vorschau.
 - Collision, Navigation und veränderte Meshbereiche aktualisieren.
 - Admin: Seed, Werkzeugwerte und Terrain-Inspector.
@@ -24,7 +25,7 @@
 **Abnahme:** Zwei Spieler können dieselbe kleine Insel sehen und jeweils verändern; Änderungen sind sichtbar, begehbar und nach Neustart erhalten.
 
 ## P2: Erste lebendige Mythlets
-- 5–10 Charaktere mit Varianten und einfachen Animationen.
+- 5–10 eigenständig gestaltete Charaktere mit Varianten und einem kleinen, professionell ausgearbeiteten Animationsrepertoire.
 - Hunger/Energie/Sicherheit, begrenzte Persönlichkeitsunterschiede.
 - Erkunden, Sammeln, Essen, Ruhen, einfache Baureaktion.
 - Hütte, Lager, Schrein – nur minimal notwendige Bauabläufe.
