@@ -33,6 +33,7 @@ GODISH – **They Think I'm God**: Eine kleine Welt voller eigenständiger, leic
 - Solo und Multiplayer vorgesehen.
 - Von Beginn an durchgehend mehrsprachig und adminseitig konfigurierbar.
 - Terraforming ist eine Kernmechanik, nicht ein späteres Add-on.
+- Gut und Böse entstehen aus Spielerhandlungen; Respekt und Angst sind gleichwertige Fortschrittswege mit eigenen visuellen Folgen und Freischaltungen. Siehe [Divine Identity](divine-identity.md).
 
 ## Nicht zum ersten MVP
 - Komplexe Wirtschafts-, Politik-, Diplomatie-, Genetik- und Evolutionssimulationen.
@@ -49,4 +50,4 @@ GODISH – **They Think I'm God**: Eine kleine Welt voller eigenständiger, leic
 - Soll Rivalität unter Spielern später optional möglich sein?
 
 ## Erfolgsdefinition
-Der erste Test gilt als gelungen, wenn ein neuer Spieler ohne lange Erklärung innerhalb von Minuten Gelände verändert, einem Mythlet hilft, eine erkennbare Reaktion erlebt und eine neue Möglichkeit freischaltet – und danach freiwillig weiter experimentiert.
+Der erste Test gilt als gelungen, wenn ein neuer Spieler ohne lange Erklärung innerhalb von Minuten Gelände verändert, einem Mythlet hilft oder ihn ärgert, eine erkennbare Reaktion erlebt und eine neue Möglichkeit freischaltet – und danach freiwillig weiter experimentiert.
