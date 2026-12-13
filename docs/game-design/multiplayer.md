@@ -41,3 +41,6 @@ Pantheon mit individuellen Gottheiten, verschiedene Glaubensgemeinschaften, priv
 
 ## Tests
 Host + zwei Clients: Objektaufnahme, gleichzeitiger Zugriff, Terraforming, Glaubens-Event, Speichern/Laden, Rejoin, Verbindungsabbruch und abweichende Clientsprachen. Server muss bei manipulierten oder unzulässigen Aktionen ablehnen.
+
+## Unterschiedliche göttliche Identitäten
+Gemäß [Divine Identity](divine-identity.md) Beziehungen je Mythlet und Gottheit speichern. Persönliche Auren bleiben individuell; lokale Resonanz entsteht aus den Beziehungen der betroffenen Siedlung. Gemeinsame Taten nicht doppelt belohnen; Schutz gemeinsamer Gebäude und konfigurierbare Weltregeln für irreversible Eingriffe. Kein globaler Gesinnungsfilter eines einzelnen Spielers.
