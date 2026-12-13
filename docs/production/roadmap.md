@@ -1,6 +1,6 @@
 # Roadmap – vertikale, testbare Meilensteine
 
-**Status:** Planung. Kein Meilenstein ist implementiert oder abgeschlossen.
+**Status 13.12.2026** · P0 bis P5 sind im spielbaren Entwicklungsstand unterschiedlich weit umgesetzt. Die folgenden Punkte sind Abnahmekriterien. Der [aktuelle Bericht](spielstand.md) trennt geprüfte Funktionen und offene Arbeit.
 
 ## P0: Technische Grundlage
 - Godot-Version festlegen, Godot-Projekt initialisieren.

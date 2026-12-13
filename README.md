@@ -4,7 +4,13 @@
 
 GODISH ist ein humorvolles, visuell ausdrucksstarkes 3D-God-Game für Solo und kooperativen Multiplayer. Die Spieler formen mit ihrem Cursor eine prozedurale Miniaturwelt, helfen kleinen selbstständigen Bewohnern und erleben, wie deren Glaube neue göttliche Möglichkeiten entstehen lässt.
 
-**Projektstand:** Konzept- und Dokumentationsphase. Keine Gameplay-Implementierung vorhanden.
+**Projektstand 13.12.2026** · Spielbarer Windows-Entwicklungsstand mit Godot 4.7.2. [Spielanleitung, Testbericht und offene Punkte](docs/production/spielstand.md) · [Art Bible](docs/game-design/art-bible.md) · [Humor Bible](docs/game-design/humor-bible.md)
+
+**Start** per Doppelklick auf `GODISH.cmd` mit der lokalen Godot-Installation in `_engine`. Bei einem frischen Klon alternativ `game/project.godot` in Godot 4.7.2 öffnen, den Import abwarten und F5 drücken. Blender ist nur für die Produktion nötig.
+
+![Abendlicht im Dorf](docs/screens/village.png)
+
+Wähle „Neue Insel“ und „Erschaffen“. Ziehe eine Gruppe Äpfel zur winkenden Eydis. Mit dem Mausrad zoomst du, mit gedrückter rechter Maustaste drehst du die Kamera. F3 öffnet im Solospiel eine Testkopie. Der lokale Besuch unterstützt einen Gast auf demselben Rechner.
 
 ## Designprinzipien
 
@@ -40,7 +46,7 @@ GODISH ist ein humorvolles, visuell ausdrucksstarkes 3D-God-Game für Solo und k
 - [Roadmap und Abnahmekriterien](docs/production/roadmap.md)
 - [Entscheidungsprotokoll und offene Fragen](docs/production/decisions.md)
 
-## Initiale Orientierung
+## Urspr?ngliche Orientierung aus der Konzeptphase
 
 - **Engine:** Godot 4.x; konkrete stabile Projektversion vor Implementierung festlegen.
 - **Look:** Stilisiertes 3D, eine kompakte prozedurale Insel, deutlich erkennbare Bewohner, spektakuläres Feedback ohne unnötige technische Komplexität.

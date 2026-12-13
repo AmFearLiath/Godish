@@ -1,4 +1,6 @@
-# Technische Architektur (Zielbild, keine Implementierung)
+# Technische Architektur (Zielbild)
+
+Den aktuellen Modulzuschnitt und die Abweichungen beschreibt der [Entwicklungsbericht](../production/spielstand.md).
 
 ## Stack
 - **Godot 4.x** in GDScript; konkrete stabile Version zu Projektstart fixieren und im Repository dokumentieren.

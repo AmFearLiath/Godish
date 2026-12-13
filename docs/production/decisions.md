@@ -53,3 +53,12 @@ Siehe [Pantheon Wonders](../game-design/pantheon-wonders.md). Seltene Weltevents
 
 ## Verbindliche kreative Identität
 Siehe [Beautiful Madness – Creative Identity](../game-design/creative-identity.md). Visuell witzig, grafisch atemberaubend, eigenständiger bissiger/schwarzer Humor und durchgängiger Stil sind verbindliche Qualitätsanforderungen für Grundspiel und alle Erweiterungen. Art Bible und Humor Bible konkretisieren die gemeinsame Identität; spielbare Referenzszene und kreative Qualitätsprüfung sind erforderlich. Gute und böse Ausprägungen bleiben Teil derselben Formensprache. Konkrete Stilparameter und Altersfreigabe bleiben offen.
+
+## Festlegungen des spielbaren Stands vom 13.12.2026
+
+- Die jüngste gestalterische Vorgabe hat Vorrang. Die Bewohner sind erwachsene Maskenträger einer rauen Küstenkultur. Die erste Runde mit überzeichneten Spielzeugformen ist verworfen. Form, Licht und Material sind in [Art Bible 02](../game-design/art-bible.md) festgelegt.
+- „Mythlets“ bleibt die Bezeichnung der Bewohner im Entwicklungsstand. Eydis ist die erste Zeugin. Die sechs Namen gelten in beiden Sprachen. Keine Gut/Böse-Auswahl.
+- Godot 4.7.2, Forward+ mit Vulkan unter Windows. Blender 4.2.3 erzeugt die GLB-Bibliothek. Programmierbare Gelenke erlauben dieselben Animationen für sechs Figuren.
+- Eine Höhenkarte reicht für drei Landbrücken. Jede wird mit einem echten Kurierweg geprüft. Die 36 Chunks bleiben geladen. Zur Erhaltung der bearbeiteten Landschaft wird das vollständige Höhenfeld gespeichert.
+- JSON mit geprüften Feldern ist für beide internen Pakete die Quelle. Die kleine lokale Welt erlaubt vollständige Zustandspakete über ENet. Die Besucherrolle ist auf einen Gast am selben Rechner begrenzt.
+- [Aktueller Bericht und Fortsetzung](spielstand.md) dokumentiert den geprüften Umfang und die Abweichungen zur Roadmap.
