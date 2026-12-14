@@ -216,4 +216,3 @@ func valid(s,book)->bool:
 			elif not proof is int or proof<0:
 				return false
 	return spent+c.marks==c.banked+completed(c)
-
