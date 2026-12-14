@@ -4,13 +4,21 @@
 
 GODISH ist ein humorvolles, visuell ausdrucksstarkes 3D-God-Game für Solo und kooperativen Multiplayer. Die Spieler formen mit ihrem Cursor eine prozedurale Miniaturwelt, helfen kleinen selbstständigen Bewohnern und erleben, wie deren Glaube neue göttliche Möglichkeiten entstehen lässt.
 
-**Projektstand 13.12.2026** · Spielbarer Windows-Entwicklungsstand mit Godot 4.7.2. [Spielanleitung, Testbericht und offene Punkte](docs/production/spielstand.md) · [Art Bible](docs/game-design/art-bible.md) · [Humor Bible](docs/game-design/humor-bible.md)
+**Projektstand 14.12.2026** · Spielbarer Windows-Entwicklungsstand mit Godot 4.7.2. [Spielanleitung, Testbericht und offene Punkte](docs/production/spielstand.md) · [Art Bible](docs/game-design/art-bible.md) · [Humor Bible](docs/game-design/humor-bible.md)
 
 **Start** per Doppelklick auf `GODISH.cmd` mit der lokalen Godot-Installation in `_engine`. Bei einem frischen Klon alternativ `game/project.godot` in Godot 4.7.2 öffnen, den Import abwarten und F5 drücken. Blender ist nur für die Produktion nötig.
 
 ![Abendlicht im Dorf](docs/screens/village.png)
 
 Wähle „Neue Insel“ und „Erschaffen“. Ziehe eine Gruppe Äpfel zur winkenden Eydis. Mit dem Mausrad zoomst du, mit gedrückter rechter Maustaste drehst du die Kamera. F3 öffnet im Solospiel eine Testkopie. Der lokale Besuch unterstützt einen Gast auf demselben Rechner.
+
+## Die Sturmwacht
+
+![Ein Segler nähert sich dem Notfloß](docs/screens/watch-rescue.png)
+
+Sobald das erste Gebäude steht, öffnet **J** den Bauplan für das Leuchtfeuer. Nach dem Turmbau setzt du auf derselben Karte Kurs zu den roten Signalen. **H** folgt dem Schiff. Bringe alle Geretteten zum goldenen Ankerplatz zurück. Für eine Probefahrt in einer getrennten Testwelt wähle im Solospiel **F3 → Sturmwacht testen**.
+
+[Die drei Fahrten, Freischaltungen, Bilder und Testergebnisse](docs/production/sturmwacht.md)
 
 ## Designprinzipien
 
@@ -19,7 +27,7 @@ Wähle „Neue Insel“ und „Erschaffen“. Ziehe eine Gruppe Äpfel zur winke
 3. **Direkte Interaktion:** Greifen, Bewegen, Platzieren, Terrain formen und Wunder auslösen – mit unmittelbar sichtbarer Reaktion.
 4. **Lebendige Bewohner:** Mythlets (Arbeitstitel) handeln selbstständig nach überschaubaren Prioritäten, besitzen Persönlichkeit und interpretieren Spielerhandlungen gelegentlich absurd.
 5. **Glaube verändert den Spieler:** Handlungen erzeugen Respekt oder Angst und Glaube; beide Wege verändern Darstellung, Bewohnerreaktionen und Freischaltungen, ohne feste Gesinnungsklassen.
-6. **Grafisch eigenständig:** Liebevolles, ungewöhnliches 3D-Diorama mit prozeduralen Formen, ausdrucksstarken Animationen, atmosphärischer Beleuchtung und Effekten. Alle sichtbaren Spielassets werden vom Entwicklungsagenten eigens für GODISH erstellt. Professionelle, außergewöhnliche Gestaltung, moderne Renderingtechnik und nachgewiesene Performance sind verbindliche Qualitätsziele. Keine generischen Assetpacks als visuelle Grundlage.
+6. **Grafisch eigenständig:** Raue Küstenwelt mit prozeduralen Formen, ausdrucksstarken Animationen, atmosphärischer Beleuchtung und Effekten. Alle sichtbaren Spielassets werden vom Entwicklungsagenten eigens für GODISH erstellt. Professionelle, außergewöhnliche Gestaltung, moderne Renderingtechnik und nachgewiesene Performance sind verbindliche Qualitätsziele. Keine generischen Assetpacks als visuelle Grundlage.
 7. **Von Anfang an international:** Spiel, Menüs, Gedanken, Systemmeldungen und Adminwerkzeuge werden lokalisiert.
 8. **Solo und Multiplayer auf derselben Simulation:** Persönliche, durch Erkundung wachsende Welten; freiwillige Besuche und explizite Mitbaurechte. Clans und gemeinsame Abenteuer als spätere Erweiterungen; autoritativer Host.
 9. **Integrierte Verwaltung:** God Mode zur Konfiguration, Inspektion, direkten Ingame-Erprobung und reproduzierbaren Tests.

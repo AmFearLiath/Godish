@@ -1,5 +1,5 @@
 # GODISH · Art Bible 02 · Die Küste
-Stand 13.12.2026. Die Rückmeldung zur ersten Serie ändert die visuelle Zielsetzung. Die Welt soll rau, glaubwürdig und erwachsen wirken. Diese Fassung ersetzt die früheren Vorgaben zu Körperproportionen, Keramik und Bonbonfarben. Die vier kreativen Säulen gelten weiter. Situationskomik entsteht durch die Reaktion ernsthafter Figuren auf absurde Ereignisse.
+Stand 14.12.2026. Der Auftraggeber hat den Küstenstil freigegeben. Er ist für die weitere Produktion verbindlich. Die Welt soll rau, glaubwürdig und erwachsen wirken. Diese Fassung ersetzt die früheren Vorgaben zu Körperproportionen, Keramik und Bonbonfarben. Die vier kreativen Säulen gelten weiter. Situationskomik entsteht durch die Reaktion ernsthafter Figuren auf absurde Ereignisse.
 
 ## Figuren und Gesten
 Eine Gestalt misst etwa 1,85 m bis zur Kapuze. Ein Schultergelenk trägt den Oberarm, der Ellbogen den Unterarm. Hüfte, Knie und Stiefel folgen dem Gang. Im Stand Gewicht ruhig verlagern. Im Lauf Gegenbewegung von Bein und Arm, bei Furcht kürzere schnelle Schritte. Die erste Zeugin hebt eine Hand. Beide Arme oben sind eine Antwort auf den Spieler. Keine Hüpfbälle, Riesenköpfe oder permanenten Grimassen.
@@ -15,6 +15,12 @@ Der Kurier trägt einen Ledersattel und ein schweres Schneckenhaus mit Windungsr
 Dunkle Rundhölzer, steile Schindeldächer, gebrochene Steinsockel, warme Fenster und gefasste Altarsteine bilden einen Materialkanon. Die Augenform bleibt zwischen den Steinen offen. Respekt zeigt Messing und Bernstein, Furcht kaltes Metall und Amethyst. Beides bleibt lokal am Altar. [Tag](../screens/village.png) und [Nacht](../screens/moon.png)
 
 Tiefes warmes Seitenlicht und kühlere Umgebungsfarbe trennen Ebenen. Die Nahkamera nutzt zurückhaltende Tiefenunschärfe im hohen Profil. Bei weiter Kamera sinkt die Nebeldichte. Der Cursor ist ein schwebendes Metallsiegel. Energieblitze kurz halten, Bodenkreis dünn. Beim Terraforming muss der Umriss auch bei Gegenlicht lesbar sein. Schwebende Äste, durchdringende Stofflagen und harte Kanten von Bodenkreisen sind Prüfpunkte für die nächste Revision.
+
+## Sturmwacht
+
+Am Leuchtfeuer wiederholen die Mauerfugen den Takt der Schindeldächer. Bronze fasst die offene Feuerkrone. Die Signallichter von Boot und Floß übernehmen den warmen Ton des Feuers. Auf See bleiben die Segel oxidrot und leinenfarben. Das dunkle Auge im Tuch dient als Erkennungszeichen. Die Figuren tragen die Masken des Dorfes und geben mit erhobenem Arm ein Notsignal.
+
+Mit zunehmendem Wind wird das Seitenlicht kühler. Gischt bricht die Silhouette an der Wasserlinie. Die Kamera lässt oberhalb der Rah und der Feuerkrone Luft. Beim Anlegen den Schiffbrüchigen neben dem Bug halten. Auf der Seekarte kennzeichnet der weiße Pfeil das Schiff, der goldene Ring den Heimathafen und ein rotes Signal jedes Floß. [Leuchtfeuer](../screens/watch-beacon.png) · [Anfahrt](../screens/watch-rescue.png) · [Karte](../screens/watch-chart.png)
 
 ## Oberfläche und Prüfung
 Anthrazit #101718, Elfenbein #e2d9c6 und gedämpfte Bronze #c69b5d. Schmale Kanten und kleine Radien. Aktives Werkzeug hell hinterlegen, gesperrte Werkzeuge mit Raute markieren. Die Godot-Standardschrift bleibt lesbar bei 1280 × 720, Zielprüfung bei 1920 × 1080. Vor neuer Serie Erstkontakt, Küste, Dorf, beide Altäre und den Kurier auf mindestens zwei Seeds im echten Renderer anschauen. Zeitmessung und Screenshots jeweils gemeinsam versionieren.

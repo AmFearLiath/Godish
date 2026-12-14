@@ -61,4 +61,8 @@ Siehe [Beautiful Madness – Creative Identity](../game-design/creative-identity
 - Godot 4.7.2, Forward+ mit Vulkan unter Windows. Blender 4.2.3 erzeugt die GLB-Bibliothek. Programmierbare Gelenke erlauben dieselben Animationen für sechs Figuren.
 - Eine Höhenkarte reicht für drei Landbrücken. Jede wird mit einem echten Kurierweg geprüft. Die 36 Chunks bleiben geladen. Zur Erhaltung der bearbeiteten Landschaft wird das vollständige Höhenfeld gespeichert.
 - JSON mit geprüften Feldern ist für beide internen Pakete die Quelle. Die kleine lokale Welt erlaubt vollständige Zustandspakete über ENet. Die Besucherrolle ist auf einen Gast am selben Rechner begrenzt.
-- [Aktueller Bericht und Fortsetzung](spielstand.md) dokumentiert den geprüften Umfang und die Abweichungen zur Roadmap.
+- [Bericht zum Grundstand](spielstand.md) dokumentiert den geprüften Umfang und die Abweichungen zur Roadmap.
+
+## 14.12.2026 · Sturmwacht
+
+Der Auftraggeber hat die zweite Fassung des Küstenstils bestätigt. Die [Art Bible](../game-design/art-bible.md) gilt für neue Inhalte. Die Sturmwacht erweitert die bestehende Insel. Landbrücken verändern auch die schiffbaren Wege. Hilfe auf See kommt als dauerhafte Verbesserung ins Dorf zurück. Die Entscheidung zwischen Lagerholz und einem Blitz hat über die Feuerwache einen persönlichen Zeugen. Das dritte interne Paket führt eine gemeinsame Fahrt und das eigene Gastrecht für Schiff und Feuer ein. [Spielanleitung und Prüfbericht](sturmwacht.md)

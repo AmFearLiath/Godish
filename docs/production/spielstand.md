@@ -1,6 +1,8 @@
-# GODISH · Spielstand und Prüfbericht vom 13.12.2026
+# GODISH · Spielstand und Prüfbericht
 
-**Spielbarer Entwicklungsstand 8e29fbe** auf dem Zweig `main`, aufgebaut auf GitHub-Stand `f3ff20c`. Das ist der erste gemeinsam spielbare Inselabschnitt. Die endgültige visuelle Abnahme, ein einstündiger Spieltest mit Menschen und die Freigabe für öffentliche Netzwerke stehen aus.
+**14.12.2026** · [Die Sturmwacht](sturmwacht.md) ergänzt diesen Grundstand um Seefahrt, eine Feuerwache und drei Rettungsfahrten. Der Küstenstil ist vom Auftraggeber freigegeben.
+
+**Spielbarer Entwicklungsstand 8e29fbe** auf dem Zweig `main`, aufgebaut auf GitHub-Stand `f3ff20c`. Das ist der erste gemeinsam spielbare Inselabschnitt. Ein einstündiger Spieltest mit Menschen und die Freigabe für öffentliche Netzwerke stehen aus.
 
 ![Eydis vor dem Kiefernwald](../screens/pip.png)
 
@@ -19,6 +21,7 @@
 | Umschalt + Linksklick mit Greifen am Boden eines eigenen Gebäudes | Als Gastgeber rückbauen, halbe Holzkosten abgerundet zurück |
 | 1 bis 9 oder Werkzeugleiste | Greifen, drei Geländeaktionen, drei Gebäude, Fruchtsegen, Donnerwort. Letzte Ernte per Leiste |
 | F über einer Person, Pos1, G | Folgen, zurück zur Mitte, nächstes Sonnenauge oder Kurier |
+| J, H | Logbuch und Seekarte öffnen oder schließen, Schiff verfolgen |
 | F2, F3, F5 | Oberfläche umschalten, Werkstatt im Solo-Debugbuild, manuell speichern |
 | Esc | Zurück oder Pause. Beim Hosten läuft die Simulation für den Gast weiter |
 
@@ -50,7 +53,7 @@ F3 kopiert die laufende Solowelt. Die Kopie ist klar gekennzeichnet und kann kei
 
 Im Reiter Inhalte ein Werkzeug, einen Bauplan oder ein Wunder auswählen. Passende Parameter und vorhandene Schwellen ändern, übernehmen und direkt ausprobieren. „Entwurf exportieren“ schreibt die Aktionsdefinitionen nach `user://draft.json`. Laden prüft Schema, Paketstand, Typ, Effekte und Werte. Test verwerfen stellt die ursprünglichen Definitionen und die Solowelt wieder her. Kein allgemeiner Asset- oder Übersetzungseditor. Bestehende Freischaltungen bleiben auch bei angehobenen Schwellen erhalten.
 
-Für Koop zwei Prozesse auf einem Rechner starten. Der Besitzer öffnet über Esc einen lokalen Besuch, die andere Instanz wählt „Lokal besuchen“. ENet ist an 127.0.0.1, Port 35462 gebunden. Der Gast startet lesend. Der Host gibt Greifen samt Antippen, Bauen, Gelände und Wunder einzeln frei. Entzug beendet einen laufenden Griff. Ein Wiederbeitritt erhält die Welt und die Beziehung der einzelnen Gastrolle ohne die vorherigen Rechte. Der Host speichert. Keine Konten, LAN-Freigabe, Einladungscodes oder öffentliche Dienste.
+Für Koop zwei Prozesse auf einem Rechner starten. Der Besitzer öffnet über Esc einen lokalen Besuch, die andere Instanz wählt „Lokal besuchen“. ENet ist an 127.0.0.1, Port 35462 gebunden. Der Gast startet lesend. Der Host gibt Greifen samt Antippen, Bauen, Gelände, Wunder sowie Schiff und Leuchtfeuer einzeln frei. Entzug beendet einen laufenden Griff. Ein Wiederbeitritt erhält die Welt und die Beziehung der einzelnen Gastrolle ohne die vorherigen Rechte. Der Host speichert. Keine Konten, LAN-Freigabe, Einladungscodes oder öffentliche Dienste.
 
 ## Quellstand und Produktion
 
@@ -59,9 +62,10 @@ Für Koop zwei Prozesse auf einem Rechner starten. Der Besitzer öffnet über Es
 | main.gd, ui.gd | Spielablauf, Eingaben, Audio, Menüs, Werkstatt und HUD |
 | sim.gd, belief.gd, mind.gd, mail.gd | Autoritative Aktionen, Ereignisse, Freischaltungen, Entscheidungen, Kurier und Wegprüfung |
 | land.gd | Seed und Höhenkarte mit 97 × 97 Stützpunkten, 36 Chunks, AStarGrid2D und lokale Änderungen |
-| stage.gd und drei Shader | Kamera, Raycasts, Trimesh-Kollision, MultiMesh, Gelenkanimation, Licht, Wasser und Materialschichten |
+| watch.gd, chart.gd, logbook.gd, seascape.gd | Schifffahrt, Navigation, Logbuch, Sturm und Feuerwache |
+| stage.gd und Shader | Kamera, Raycasts, Trimesh-Kollision, MultiMesh, Gelenkanimation, Licht, Wasser und Materialschichten |
 | catalog.gd und data | Versionierte JSON-Pakete, Schlüssel, Bedingungen, Effekte und Übersetzungen |
-| archive.gd | Version 1, vollständige Höhen, Spielzustand und Zufallsgenerator. Temporäre Datei schreiben, rücklesen, gültigen Vorgänger kopieren, umbenennen |
+| archive.gd | Version 2 mit Übernahme von Version 1, vollständige Höhen, Spielzustand und Zufallsgenerator. Temporäre Datei schreiben, rücklesen, gültigen Vorgänger kopieren, umbenennen |
 | visit.gd | ENet, gemeinsames Aktionsmodell, Rollen, Griffsperre, Sequenzprüfung, Zustand bis zehnmal pro Sekunde, vollständige Höhen bei Änderung |
 
 Die zweite interne Definition `vesper:vespers` nutzt vier bestehende Bausteine einschließlich Zielradius und die Effekte `scare`, `grow` und `plum`. Das Kernpaket ist separat ladbar. Die Daten erlauben Kombinationen der registrierten Effekte. Eine neue Pflanzenart mit eigener Mechanik braucht weiterhin Code. Sprachtexte werden per Schlüssel in `data/words.json` mit benannten Feldern ausgewählt. Die englische Fassung ist der Rückfall. Die Oberfläche verwendet die mit Godot gelieferte Standardschrift. Registrierungs- und Darstellungscode referenzieren keine fremden Modellpakete.
@@ -71,7 +75,7 @@ Die zweite interne Definition `vesper:vespers` nutzt vier bestehende Bausteine e
 - Blender (GPL), Python (PSF-Lizenz) und NumPy (BSD) dienen nur der Produktion. Die Godot-Engine ist MIT-lizenziert. Für eine spätere Binärauslieferung sind die [Godot-Lizenzhinweise](https://godotengine.org/license/) einschließlich der eingebauten Drittkomponenten beizulegen. Es werden keine externen Schriften oder Engine-Binärdateien im Repository mitgeliefert.
 - Der Desktopaufbau folgt der [Renderer-Übersicht](https://docs.godotengine.org/en/stable/tutorials/rendering/renderers.html) und dem [MultiMesh-Verfahren](https://docs.godotengine.org/en/stable/tutorials/3d/using_multi_mesh_instance.html). Getestet wurde die tatsächlich installierte Engine. Dynamische Schatten, SSAO, Filmic-Tonemapping und Nahbereichstiefenschärfe ersetzen auf dieser verformbaren Insel eine statische Lichtberechnung.
 
-## Prüfungen und Messungen
+## Prüfungen und Messungen des Grundstands vom 13.12.2026
 
 `.\tools\check.ps1` aus PowerShell im Projektordner führt Import, Logik, Prozessneustart, Spielablauf und ENet aus. Logs liegen in `.run`. Der Starter wurde zudem mit `GODISH.cmd --headless --quit-after 2000 -- smoke` ausgeführt. Die Testwelt nutzt eigene Dateinamen.
 
@@ -97,7 +101,7 @@ Die Referenzbilder mit fortgeschrittenen Bauten und Beziehungen entstehen in der
 
 ## Fortsetzung nach Priorität
 
-1. Von `8e29fbe` oder einem neueren Dokumentationsstand auf main ausgehen. `tools/check.ps1` ausführen. Die Bilder von Eydis, Dorf und Küste gemeinsam mit dem Auftraggeber bewerten. Die frühere Spielzeugoptik ist verworfen. Die heutige Fassung ist ein Vorschlag für die neue Art Direction.
+1. Vom aktuellen Stand auf main ausgehen und `tools/check.ps1` ausführen. Für die nächste Serie Eydis, Dorf, Küste und die Sturmwacht als verbindliche Referenzen verwenden.
 2. Den Erstkontakt mit neuen Spielern beobachten. Minuten bis zur ersten Reaktion, beiden Wundern, Gebäudeabnahme und erster Post dokumentieren. Motivation bis Minute 60 und wiederholte Tätigkeiten auswerten. Bisher fehlt dieser Nachweis.
 3. Wechsel von Gelände, Hausbau und Save unter Last profilieren. Die Welt hält alle Chunks im Speicher. Mesh und Kollision aktualisieren lokale Bereiche, die Vegetationslisten werden beim Editieren noch insgesamt neu gebündelt. Mit Level-of-Detail und getrennten Vegetationsbereichen nach Messung nachbessern.
 4. Audioübergänge, Wetter, fortgeschrittene Animation, Pfadverhalten an Dekorationen, frei belegbare Einzeltasten, kombinierte Schreinvariante und Textprüfung vertiefen. Werkstatt um Paketbearbeitung samt Diff, Balanceregler, Verlauf und Übersetzungsprüfung erweitern. Profilierte Langzeittests des vollständigen Koop-Spielablaufs fehlen.
