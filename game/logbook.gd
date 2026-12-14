@@ -19,15 +19,16 @@ func setup(hud):
 	alignment = BoxContainer.ALIGNMENT_CENTER
 	add_theme_constant_override("separation",36)
 	var left = ui.stack(self)
-	left.add_child(chart)
+	var mount = ui.panel(left,10,"inset")
+	mount.add_child(chart)
 	chart.setup(app)
 	ui.label(left,t("watch.legend"),16,ui.HONEY)
-	side = ui.stack(self,false,11)
+	side = ui.stack(self,false,9)
 	side.custom_minimum_size.x = 462
 	refresh()
 
 func line(body:String,color:=Color("ded8c4"),px:=18):
-	var l = ui.label(side,body,px,color)
+	var l = ui.heading(side,body,px,color) if px>=24 else ui.label(side,body,px,color)
 	l.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	l.custom_minimum_size.x = 462
 

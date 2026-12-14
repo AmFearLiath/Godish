@@ -1,24 +1,12 @@
-extends CanvasLayer
+extends "res://interface/skin.gd"
 
-const INK = Color("101718e6")
-const CREAM = Color("e2d9c6")
-const HONEY = Color("c69b5d")
-const MINT = Color("c4c6ae")
-var app
-var book
-var bar:HBoxContainer
-var title:Label
-var status:Label
-var logbook:Button
-var goal:Label
-var tip:Label
-var hint:Label
-var toast:Label
-var notice:Tween
-var buttons := {}
-var over_tool := ""
-var overlay:Control
-var page := "menu"
+const SECTIONS = ["powers","island","watch"]
+const SETTINGS = {
+	"ui.hud":["language","size","compact","goals","tips","contrast","motion"],
+	"ui.input":["layout","swap","speed"],
+	"ui.display":["quality","shake"],
+	"ui.audio":["sound","music","fx","wind"]
+}
 var slot := 1
 var seed_value := 73
 var admin_tab := 0
@@ -26,220 +14,338 @@ var selection := "core:up"
 var report:Label
 var filter := ""
 var profile := ConfigFile.new()
-var prefs := {"sound":true,"quality":true,"speed":1.0,"swap":false,"layout":0,"language":"de"}
-
-func t(key:String,params:Dictionary={})->String:
-	return book.t(key,params)
+var page := "menu"
+var power := "core:hand"
+var person := 0
+var section := "ui.hud"
+var overlay:Control
+var toast:Label
+var notice:Tween
+var hud
+var ledger
+var defaults:Dictionary
 
 func configure(game):
 	app = game
 	book = app.book
+	setup_theme()
+	prefs.slots = default_slots()
+	defaults = prefs.duplicate(true)
 	if not app.testing and profile.load("user://settings.cfg")==OK:
 		for key in prefs:
-			prefs[key] = profile.get_value("prefs",key,prefs[key])
+			var value = profile.get_value("prefs",key,prefs[key])
+			if typeof(value)==typeof(prefs[key]):
+				prefs[key] = value
+		if prefs.slots.size()!=10 or prefs.slots.any(func(id):return not id in book.actions or prefs.slots.count(id)>1):
+			prefs.slots = default_slots()
+		if not prefs.language in book.LANGS:
+			prefs.language = "de"
+		prefs.size = clampi(prefs.size,0,2)
+		prefs.layout = clampi(prefs.layout,0,2)
 	options()
-	toast = label(self,"",24,HONEY)
-	toast.z_index = 10
-	toast.position = Vector2(70,132)
-	toast.size = Vector2(1300,52)
-	toast.add_theme_color_override("font_outline_color",INK)
-	toast.add_theme_constant_override("outline_size",11)
+	var notifications = Control.new()
+	add_child(notifications)
+	notifications.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	notifications.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	notifications.z_index = 10
+	get_viewport().size_changed.connect(resize_interface)
+	toast = plaque(notifications,0,85,.5,18)
+	toast.hide()
+
+func default_slots()->Array:
+	return book.actions.keys().slice(0,10)
 
 func options():
 	book.language = prefs.language
 	AudioServer.set_bus_mute(0,not prefs.sound)
+	app.music.volume_db = -8+linear_to_db(prefs.music/80.)
+	app.stage.weather.volume = prefs.wind/80.
 	app.stage.env.ssao_enabled = prefs.quality
 	app.stage.sun.shadow_enabled = prefs.quality
 	app.get_viewport().msaa_3d = Viewport.MSAA_2X if prefs.quality else Viewport.MSAA_DISABLED
+	save_preferences()
+
+func save_preferences():
 	if not app.testing:
 		for key in prefs:
 			profile.set_value("prefs",key,prefs[key])
 		profile.save("user://settings.cfg")
 
-func box(color:Color,radius:=18,edge:=Color.TRANSPARENT,margin:=12)->StyleBoxFlat:
-	var s := StyleBoxFlat.new()
-	s.bg_color = color
-	s.set_corner_radius_all(mini(4,radius))
-	s.set_border_width_all(1)
-	s.border_color = edge
-	s.set_content_margin_all(margin)
-	return s
-
-func panel(parent,pos:Vector2,size:Vector2)->PanelContainer:
-	var node := PanelContainer.new()
-	parent.add_child(node)
-	node.position = pos
-	node.custom_minimum_size = size
-	var style := box(INK,22,Color("b4965e77"),15)
-	style.shadow_size = 12
-	style.shadow_offset = Vector2(0,5)
-	style.shadow_color = Color("09070545")
-	node.add_theme_stylebox_override("panel",style)
-	return node
-
-func stack(parent,row:=false,gap:=8):
-	var node = HBoxContainer.new() if row else VBoxContainer.new()
-	parent.add_child(node)
-	node.add_theme_constant_override("separation",gap)
-	node.alignment = BoxContainer.ALIGNMENT_CENTER
-	return node
-
-func label(parent,line:String,px:=19,color:=CREAM)->Label:
-	var node := Label.new()
-	parent.add_child(node)
-	node.text = line
-	node.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	node.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
-	node.add_theme_font_size_override("font_size",px)
-	node.add_theme_color_override("font_color",color)
-	node.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	return node
-
-func button(parent,line:String,call:Callable,active:=false,width:=0,px:=19)->Button:
-	var node := Button.new()
-	parent.add_child(node)
-	node.text = line
-	node.add_theme_font_size_override("font_size",px)
-	node.custom_minimum_size = Vector2(width,42)
-	node.focus_mode = Control.FOCUS_NONE
-	node.mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND
-	node.add_theme_stylebox_override("hover",box(Color("59472f"),14,MINT,8))
-	node.add_theme_stylebox_override("pressed",box(Color("383128"),14,HONEY,8))
-	node.add_theme_color_override("font_hover_color",CREAM)
-	highlight(node,active)
-	node.pressed.connect(func():
-		app.sound("pick")
-		call.call())
-	return node
-
-func highlight(b:Button,on:bool):
-	b.add_theme_stylebox_override("normal",box(HONEY if on else Color("252a28"),14,Color.TRANSPARENT,8))
-	b.add_theme_color_override("font_color",INK if on else CREAM)
-
 func flash(line:String):
 	if notice:
 		notice.kill()
-	toast.text = line
-	toast.modulate.a = 0
-	toast.position.y = 148 if page=="game" else 24
+	toast.visible = overlay.visible
+	toast.text = "    "+line+"    "
+	toast.reset_size()
+	toast.position.y = 140 if page=="game" and toast.size.x>600 else (24 if page=="game" else 10)
+	toast.modulate.a = 0 if prefs.motion else 1
 	notice = create_tween()
-	notice.tween_property(toast,"modulate:a",1.,.15)
-	notice.parallel().tween_property(toast,"position:y",116. if page=="game" else 10.,.32).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
+	if prefs.motion:
+		notice.tween_property(toast,"modulate:a",1.,.15)
 	notice.tween_interval(3.)
-	notice.tween_property(toast,"modulate:a",0.,.42)
+	notice.tween_property(toast,"modulate:a",0.,.32 if prefs.motion else .01)
+
+func resize_interface():
+	if not is_instance_valid(overlay):
+		return
+	overlay.size = get_viewport().get_visible_rect().size/overlay.scale
+	if page=="game":
+		hud.hide()
+		hud.queue_free()
+		create_hud()
+	elif overlay.has_node("Front"):
+		overlay.get_node("Front").size.y = overlay.size.y
+
+func create_hud():
+	hud = preload("res://interface/hud.gd").new()
+	overlay.add_child(hud)
+	hud.setup(self)
 
 func show_page(key:String):
 	app.cancel()
 	if notice:
 		notice.kill()
 	toast.text = ""
+	toast.hide()
 	if overlay:
 		overlay.hide()
 		overlay.queue_free()
 	overlay = Control.new()
 	add_child(overlay)
-	overlay.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	overlay.theme = theme
 	overlay.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	var factor:float = [.85,1.,1.18][prefs.size] if key=="game" else 1.
+	overlay.size = get_viewport().get_visible_rect().size/factor
+	overlay.scale = Vector2.ONE*factor
 	page = key
-	buttons.clear()
-	over_tool = ""
 	if key=="game":
-		hud()
+		create_hud()
 		return
 	Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
-	var shade := ColorRect.new()
-	overlay.add_child(shade)
-	shade.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
-	shade.color = Color("0d183533") if key=="menu" else Color("0d183587")
-	var main := key=="menu"
-	var lab := key in ["admin","watch"]
-	var card := panel(overlay,Vector2(80,100) if main else (Vector2(180,72) if lab else Vector2(476,80)),Vector2(452,610) if main else (Vector2(1080,655) if lab else Vector2(488,620)))
-	var col = stack(card,false,12)
-	if main:
-		label(col,"✦   ◉   ✦",31,HONEY)
-		var logo := label(col,t("title"),81,CREAM)
-		logo.add_theme_color_override("font_outline_color",CREAM)
-		logo.add_theme_constant_override("outline_size",1)
-		label(col,t("subtitle"),16,MINT)
-		label(col,t("motto"),21,HONEY)
-		var row = stack(col,true)
-		button(row,"‹",change_slot.bind(-1),false,62)
-		label(row,t("slot",{n=slot}),20).custom_minimum_size.x = 202
-		button(row,"›",change_slot.bind(1),false,62)
-		if FileAccess.file_exists(app.path()):
+	var narrow:bool = key in ["menu","new","pause","rights","connecting","watch.confirm","overwrite"]
+	veil(overlay,1 if narrow else 0)
+	if narrow:
+		front(key)
+		return
+	var holder := CenterContainer.new()
+	overlay.add_child(holder)
+	holder.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	var frame = panel(holder,0,"hall")
+	frame.custom_minimum_size = Vector2(1100,672)
+	var margin := MarginContainer.new()
+	frame.add_child(margin)
+	for edge in ["top","bottom","left","right"]:
+		margin.add_theme_constant_override("margin_"+edge,31 if edge in ["top","bottom"] else 38)
+	var col = stack(margin,false,12)
+	if key in SECTIONS:
+		var nav = stack(col,true,12)
+		for entry in [["powers","book","ui.powers","Tab"],["island","seal","ui.isle","I"],["watch","watch:guide","watch","J"]]:
+			row_button(nav,entry[1],t(entry[2])+"     "+entry[3],show_page.bind(entry[0]),key==entry[0],285)
+		spacer(nav)
+		button(nav,t("skip")+"   Esc",back,false,134,16)
+		rule(col)
+		var content = stack(col,true)
+		content.size_flags_vertical = Control.SIZE_EXPAND_FILL
+		if key=="watch":
+			var journal = preload("res://logbook.gd").new()
+			content.add_child(journal)
+			journal.setup(self)
+		else:
+			ledger = preload("res://interface/ledger.gd").new()
+			content.add_child(ledger)
+			ledger.setup(self)
+	elif key=="admin":
+		heading(col,t(key),30)
+		admin(col)
+		button(col,t("cancel"),back)
+	elif key=="settings":
+		settings(col)
+	appear(holder,0)
+
+func front(key:String):
+	var centre := CenterContainer.new()
+	overlay.add_child(centre)
+	centre.position = Vector2(54,0)
+	centre.name = "Front"
+	centre.size = Vector2(420,overlay.size.y)
+	var board = panel(centre,30,"hall")
+	var col = stack(board,false,7)
+	col.custom_minimum_size.x = 365
+	if key=="menu":
+		icon(col,"seal",89)
+		var brand = heading(col,t("title"),68)
+		var lettering = FontVariation.new()
+		lettering.base_font = serif
+		lettering.spacing_glyph = 5
+		brand.add_theme_font_override("font",lettering)
+		caps(col,t("subtitle"),14,HONEY,1)
+		rule(col,320)
+		var row = stack(col,true,12)
+		bare(button(row,"‹",change_slot.bind(-1),false,49,26))
+		label(row,t("slot",{n=slot}),18).custom_minimum_size.x = 195
+		bare(button(row,"›",change_slot.bind(1),false,49,26))
+		var exists := FileAccess.file_exists(app.path())
+		label(col,slot_info() if exists else t("ui.empty"),16,MINT)
+		spacer(col,0,5)
+		if exists:
 			button(col,t("load"),app.load_slot.bind(false),true)
-		button(col,t("new"),show_page.bind("new"),not FileAccess.file_exists(app.path()))
-		var line = stack(col,true)
-		button(line,t("join"),app.join_local,false,196,16)
-		button(line,t("settings"),show_page.bind("settings"),false,196,16)
-		var bottom = stack(col,true)
-		button(bottom,t("language"),language,false,196,16)
-		button(bottom,t("quit"),app.exit_game,false,196,16)
+		if exists:
+			row_button(col,"core:up",t("new"),show_page.bind("new"))
+		else:
+			button(col,t("new"),show_page.bind("new"),true)
+		row_button(col,"watch:guide",t("join"),app.join_local)
+		row_button(col,"pin",t("settings"),show_page.bind("settings"))
 		if FileAccess.file_exists(app.path()+".bak"):
-			button(col,t("backup"),app.load_slot.bind(true))
+			row_button(col,"back",t("backup"),app.load_slot.bind(true))
+		var line = stack(col,true,18)
+		bare(button(line,t("language"),language,false,146,17))
+		bare(button(line,t("quit"),app.exit_game,false,146,17))
 	else:
-		label(col,t("watch.abort" if key=="watch.confirm" else key),33,HONEY)
+		icon(col,"seal",70)
+		heading(col,t("watch.abort" if key=="watch.confirm" else key) if key!="overwrite" else t("ui.overwrite",{n=slot}),34)
+		rule(col,330)
 		match key:
-			"watch":
-				var journal = preload("res://logbook.gd").new()
-				col.add_child(journal)
-				journal.setup(self)
-				button(col,t("watch.exit"),back)
-			"watch.confirm":
-				var warning = label(col,t(key))
-				warning.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-				button(col,t("watch.abort"),app.order.bind("watch.abort"))
 			"new":
-				label(col,t("seed"),20,MINT)
+				caps(col,t("slot",{n=slot})+"    /    "+t("seed"))
 				var number := SpinBox.new()
 				col.add_child(number)
 				number.max_value = 9999999
 				number.value = seed_value
 				number.value_changed.connect(func(v):seed_value=int(v))
 				button(col,t("random"),func():number.value=randi_range(1,9999999))
-				if FileAccess.file_exists(app.path()):
-					label(col,t("confirm"),18,HONEY)
+				button(col,t("start"),begin_world,true)
+			"overwrite":
+				paragraph(col,t("ui.confirm"),350,18,CREAM)
 				button(col,t("start"),app.create_world,true)
+			"watch.confirm":
+				paragraph(col,t(key),350,18,CREAM)
+				button(col,t("watch.abort"),app.order.bind("watch.abort"))
 			"pause":
+				label(col,t("ui.guest" if app.net.guest else ("ui.coop" if app.net.peer else "ui.single")),16,MINT)
 				button(col,t("resume"),show_page.bind("game"),true)
 				if app.lab:
-					button(col,t("leave"),app.end_lab)
+					row_button(col,"back",t("leave"),app.end_lab)
 				elif not app.net.guest:
-					button(col,t("save"),app.save_slot)
+					row_button(col,"book",t("save"),app.save_slot)
 					if not app.net.peer:
-						button(col,t("host"),app.host_local)
+						row_button(col,"watch:guide",t("host"),app.host_local)
 						if OS.is_debug_build():
-							button(col,t("lab"),app.start_lab)
+							row_button(col,"core:mill",t("lab"),app.start_lab)
 					else:
-						button(col,t("rights"),show_page.bind("rights"))
-				button(col,t("settings"),show_page.bind("settings"))
+						row_button(col,"r",t("rights"),show_page.bind("rights"))
+				row_button(col,"pin",t("settings"),show_page.bind("settings"))
 				if not app.lab:
-					button(col,t("menu" if app.net.guest else "saveexit"),app.home)
+					row_button(col,"back",t("menu" if app.net.guest else "saveexit"),app.home)
 			"rights":
+				paragraph(col,t("ui.right"),355)
 				for cap in ["land","build","hand","spell","sail"]:
-					button(col,t(cap)+"   ·   "+t("on" if app.sim.rights.get(cap,false) else "off"),toggle_right.bind(cap))
-			"settings":
-				button(col,t("language"),language)
-				for k in ["sound","quality","swap"]:
-					button(col,t(k)+"   ·   "+t("on" if prefs[k] else "off"),toggle.bind(k))
-				button(col,t("speed")+"   × "+str(prefs.speed),toggle.bind("speed"))
-				button(col,t("bind")+"   ·   "+["WASD","ZQSD","↑ ← ↓ →"][prefs.layout],toggle.bind("layout"))
-			"admin":
-				admin(col)
-		if key not in ["pause","watch"]:
-			button(col,t("cancel"),back)
-	card.modulate.a = 0.
-	create_tween().tween_property(card,"modulate:a",1.,.18)
+					var on:bool = app.sim.rights.get(cap,false)
+					row_button(col,"check" if on else "lock",t("ui.build" if cap=="build" else cap)+"   ·   "+t("on" if on else "off"),toggle_right.bind(cap),on)
+		if key!="pause":
+			bare(button(col,t("cancel")+"    Esc",back))
+	appear(centre)
+
+func begin_world():
+	if FileAccess.file_exists(app.path()):
+		show_page("overwrite")
+	else:
+		app.create_world()
+
+func slot_info()->String:
+	var file = FileAccess.open(app.path(),FileAccess.READ)
+	if not file or file.get_length()>app.Archive.LIMIT:
+		return t("failure")
+	var data = bytes_to_var(file.get_buffer(file.get_length()))
+	if not data is Dictionary or not data.get("state") is Dictionary:
+		return t("failure")
+	var s = data.state
+	if not book.number(s.get("time"),0,1e10) or not s.get("seed") is int or not s.get("built") is int:
+		return t("failure")
+	return t("ui.detailslot",{seed=s.seed,day=1+int(s.time/book.tuning.day),built=s.built})
+
+func settings(col):
+	var header = stack(col,true)
+	icon(header,"seal",52)
+	heading(header,t("settings"),34)
+	spacer(header)
+	button(header,t("cancel")+"    Esc",back,false,142)
+	rule(col)
+	var row = stack(col,true,38)
+	row.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	var tabs = stack(row,false,7)
+	tabs.alignment = BoxContainer.ALIGNMENT_BEGIN
+	var glyphs := ["book","core:hand","b","watch:guide"]
+	for i in SETTINGS.size():
+		var id = SETTINGS.keys()[i]
+		row_button(tabs,glyphs[i],t(id),change_section.bind(id),id==section,282)
+	var area = stack(row,false,9)
+	area.custom_minimum_size.x = 660
+	area.alignment = BoxContainer.ALIGNMENT_BEGIN
+	left(caps(area,t(section),15))
+	for key in SETTINGS[section]:
+		var line = stack(area,true,14)
+		var translated = {"language":"ui.language","size":"ui.size","motion":"ui.motion","tips":"ui.tips","layout":"bind","speed":"ui.speed","goals":"ui.goals","contrast":"ui.contrast","compact":"ui.compact","music":"ui.music","wind":"ui.wind","fx":"ui.fx","shake":"ui.shake"}
+		left(label(line,t(translated.get(key,key)),19)).size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		if key in ["music","fx","wind","speed"]:
+			var v := HSlider.new()
+			line.add_child(v)
+			v.custom_minimum_size = Vector2(231,42)
+			v.min_value = 50 if key=="speed" else 0
+			v.max_value = 200 if key=="speed" else 100
+			v.step = 5
+			v.value = prefs[key]*100 if key=="speed" else prefs[key]
+			var percent = label(line,str(int(v.value))+" %",17,HONEY)
+			percent.custom_minimum_size.x = 62
+			v.value_changed.connect(adjust_level.bind(key,percent))
+		elif key in ["language","layout","size"]:
+			var value = {"language":t("language"),"layout":["WASD","ZQSD","↑ ← ↓ →"][prefs.layout],"size":["85 %","100 %","118 %"][prefs.size]}[key]
+			var select = stack(line,true,3)
+			button(select,"‹",toggle.bind(key,-1),false,41,21)
+			button(select,value,toggle.bind(key),false,146,17)
+			button(select,"›",toggle.bind(key,1),false,41,21)
+		else:
+			var enabled:bool = prefs[key]
+			var switch = tile(line,"check" if enabled else "close",t("on" if enabled else "off"),toggle.bind(key,1),126,42,18,17)
+			switch.set_active(enabled)
+	if section=="ui.input":
+		rule(area)
+		for desc in ["ui.controls","ui.keys","ui.more","ui.drag","ui.save"]:
+			left(label(area,t(desc),17,MINT))
+	if section=="ui.hud":
+		left(label(area,t("ui.short"),16,MINT))
+	var bottom = stack(col,true)
+	left(label(bottom,t("ui.text"),16,MINT))
+	spacer(bottom)
+	button(bottom,t("ui.reset"),reset_section,false,256,17)
+
+func adjust_level(value:float,key:String,readout:Label):
+	readout.text = str(int(value))+" %"
+	if key=="speed":
+		prefs.speed = value/100.
+	else:
+		prefs[key] = int(value)
+	options()
+
+func change_section(id:String):
+	section = id
+	show_page(page)
+
+func reset_section():
+	for k in SETTINGS[section]:
+		prefs[k] = defaults[k]
+	options()
+	show_page(page)
 
 func toggle_right(cap):
 	app.sim.grant(cap,not app.sim.rights.get(cap,false))
 	show_page(page)
 
-func toggle(k):
-	if k=="speed":
-		prefs.speed = .5 if prefs.speed>=2 else prefs.speed+.5
-	elif k=="layout":
-		prefs.layout = (prefs.layout+1)%3
+func toggle(k,direction:=1):
+	if k=="language":
+		language()
+		return
+	if k in ["size","layout"]:
+		prefs[k] = wrapi(prefs[k]+direction,0,3)
 	else:
 		prefs[k] = not prefs[k]
 	options()
@@ -260,7 +366,9 @@ func back():
 		show_page("pause")
 	elif page=="watch.confirm":
 		show_page("watch")
-	elif page in ["pause","admin","watch"]:
+	elif page=="overwrite":
+		show_page("new")
+	elif page in SECTIONS or page in ["pause","admin"]:
 		show_page("game")
 	elif page=="connecting":
 		app.net.close()
@@ -268,44 +376,42 @@ func back():
 	elif page!="menu":
 		show_page("pause" if app.playing else "menu")
 
-func hud():
-	var top = stack(panel(overlay,Vector2(24,18),Vector2(1392,67)),true,22)
-	title = label(top,"",20,HONEY)
-	status = label(top,"",18)
-	status.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	if app.lab:
-		button(top,t("admin"),show_page.bind("admin"),true,120,16)
-	logbook = button(top,t("watch.button"),show_page.bind("watch"),false,163,16)
-	button(top,"Ⅱ",show_page.bind("pause"),false,60)
-	goal = label(panel(overlay,Vector2(286,585),Vector2(868,58)),"",18,MINT)
-	tip = label(overlay,"",18)
-	tip.position = Vector2(20,647)
-	tip.size = Vector2(1400,32)
-	hint = label(overlay,t("nav"),15)
-	hint.position = Vector2(20,774)
-	hint.size = Vector2(1400,28)
-	for l in [tip,hint]:
-		l.add_theme_color_override("font_outline_color",INK)
-		l.add_theme_constant_override("outline_size",7)
-	bar = stack(panel(overlay,Vector2(24,686),Vector2(1392,84)),true,6)
-	for id in book.actions:
-		if id.begins_with("watch:"):
-			continue
-		var a = book.actions[id]
-		var btn = button(bar,a.icon+"  "+t(id),app.choose.bind(id),app.tool==id,127,15)
-		btn.mouse_entered.connect(func():over_tool=id)
-		btn.mouse_exited.connect(func():over_tool="")
-		buttons[id] = btn
-	update()
+func activate_slot(i:int):
+	var id = prefs.slots[i]
+	if id==app.sim.watch.GUIDE and app.sim.s.watch.mode!="active":
+		show_page("watch")
+	elif id in app.sim.s.players[app.actor].known:
+		app.choose(id)
+	else:
+		power = id
+		show_page("powers")
 
-func update():
-	if page!="game":
-		return
+func assign(i:int):
+	var prev = prefs.slots.find(power)
+	if prev!=-1:
+		prefs.slots[prev] = prefs.slots[i]
+	prefs.slots[i] = power
+	save_preferences()
+	ledger.fill()
+	flash(t("ui.slotdone",{n=(i+1)%10,name=t(power)}))
+
+func price(id:String)->String:
+	var a = book.actions[id]
+	return "    ·    "+str(int(a.cost))+" "+t("wood" if a.type=="build" else "e") if a.cost>0 else ""
+
+func requirements(id:String)->String:
+	var s = app.sim.s
+	var req = book.actions[id].need
+	var values := PackedStringArray()
+	for k in req:
+		var current = s.built if k=="built" else (s.watch.won if k=="voyages" else s.players[app.actor][k])
+		values.append(t(k)+" "+str(int(current))+"/"+str(int(req[k])))
+	return "    ·    ".join(values)
+
+func objective_text()->String:
 	var sim = app.sim
 	var s = sim.s
 	var player = s.players[app.actor]
-	title.text = t("test") if app.lab else t(player.title)
-	status.text = t("stats",{r=int(player.r),f=int(player.f),b=int(player.b),e=int(player.e),wood=int(s.wood)})
 	var key := "intro"
 	if player.b>0 or s.time>15:
 		key = "help" if player.b<5 else "goal1"
@@ -315,41 +421,24 @@ func update():
 		key = "goal4" if s.shards<3 else ("goal5" if player.known.size()<book.actions.size() else "goal6")
 	if s.built>=3 and s.shards==3 and s.post.mode in ["hungry","bridge","travel"]:
 		key = "mail."+s.post.mode
-	goal.text = t(key,{n=s.shards,trip=s.post.index+1})
+	var line = t(key,{n=s.shards,trip=s.post.index+1})
 	var w = s.watch
 	if w.mode=="active":
-		logbook.text = t("watch.fuel",{a=w.rescued,b=w.rescued+w.rafts.size(),s=ceili(w.fuel)})+"   [J]"
-		goal.text = t("watch.turn" if w.rafts.is_empty() else "watch.hint")
+		line = t("watch.turn" if w.rafts.is_empty() else "watch.hint")
 		if w.blocked or w.fuel<=0:
-			goal.text = t("watch.blocked" if w.blocked else "watch.dark")
+			line = t("watch.blocked" if w.blocked else "watch.dark")
 	else:
-		logbook.text = t("watch.button")
 		if w.won==0 and s.built>0 and s.post.mode=="asleep":
 			var tower = sim.watch.tower(sim)
 			if not tower and s.built==1:
-				goal.text = t("watch.signal")
+				line = t("watch.signal")
 			elif tower and tower.progress>=1:
-				goal.text = t("watch.ready")
-	highlight(logbook,w.mode=="active" and w.fuel<=8)
-	var id:String = app.tool if over_tool=="" else over_tool
-	var a = book.actions[id]
-	var line:String = t(id+".tip")
-	if a.cost>0:
-		line += "   ·   "+str(int(a.cost))+" "+t("wood" if a.type=="build" else "e")
-	if not id in player.known:
-		for k in a.need:
-			line += "   ·   "+t(k)+" "+str(int(a.need[k]))
-	elif over_tool=="" and app.stage.resident>=0:
-		var m = s.folk[app.stage.resident]
-		line = t("person",{name=book.names[m.id],state=t(m.state),h=int(m.hunger),en=int(m.energy)})
-	elif over_tool=="" and app.stage.hover>=0:
-		var item = sim.item(app.stage.hover)
-		if item:
-			line = t(item.kind)+"    ·    "+line
-	tip.text = line
-	for k in buttons:
-		buttons[k].modulate = Color.WHITE if k in player.known else Color("a6acbf")
-		buttons[k].text = book.actions[k].icon+"  "+t(k) if k in player.known else "◇  "+t(k)
+				line = t("watch.ready")
+	return line
+
+func update():
+	if page=="game":
+		hud.refresh()
 
 func admin(col):
 	var row = stack(col,true)

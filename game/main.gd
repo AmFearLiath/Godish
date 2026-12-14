@@ -68,7 +68,7 @@ func sound(key:String):
 	var player = effects[channel]
 	channel = (channel+1)%effects.size()
 	player.stream = load("res://assets/"+key+".wav")
-	player.volume_db = -10 if key=="earth" else -6
+	player.volume_db = (-10 if key=="earth" else -6)+linear_to_db(ui.prefs.fx/85.)
 	player.pitch_scale = randf_range(.94,1.05)
 	player.play()
 
@@ -305,8 +305,7 @@ func choose(id:String):
 	stage.sailing = tool==sim.watch.GUIDE
 	if not stage.sailing:
 		tracking = false
-	for k in ui.buttons:
-		ui.highlight(ui.buttons[k],k==tool)
+	ui.update()
 
 func cancel():
 	painting = false
@@ -350,7 +349,7 @@ func outcome(e:Dictionary):
 		last_said = e.time
 	elif e.kind=="action":
 		var a = book.actions[e.detail]
-		if a.type=="spell" and ui.prefs.quality:
+		if a.type=="spell" and ui.prefs.shake:
 			stage.kick = .08
 		sound(a.sfx)
 		stage.burst(e.p,Color("d79fff") if "scare" in a.effects else Color("ffdb68"),a.radius)
@@ -392,8 +391,22 @@ func _input(event):
 			else:
 				start_lab()
 			return
-		if event.keycode==KEY_J and ui.page in ["game","watch"]:
-			ui.show_page("watch" if ui.page=="game" else "game")
+		if event.keycode in [KEY_J,KEY_I,KEY_TAB] and (ui.page=="game" or ui.page in ui.SECTIONS):
+			var section = {KEY_J:"watch",KEY_I:"island",KEY_TAB:"powers"}[event.keycode]
+			if section=="powers" and ui.page=="game":
+				ui.power = tool
+			if section=="island" and stage.resident>=0:
+				ui.person = stage.resident
+			ui.show_page("game" if ui.page==section else section)
+			get_viewport().set_input_as_handled()
+			return
+		if event.keycode>=KEY_0 and event.keycode<=KEY_9 and ui.page in ["powers","game"]:
+			var n := (int(event.keycode)-KEY_0+9)%10
+			if ui.page=="powers":
+				ui.assign(n)
+			else:
+				ui.activate_slot(n)
+			get_viewport().set_input_as_handled()
 			return
 		if ui.page!="game":
 			return
@@ -403,6 +416,7 @@ func _input(event):
 			tracking = false
 		if event.keycode==KEY_F2:
 			ui.overlay.visible = not ui.overlay.visible
+			ui.toast.visible = ui.overlay.visible and not ui.toast.text.is_empty()
 		if event.keycode==KEY_F5:
 			save_slot()
 		if event.keycode==KEY_F:
@@ -425,8 +439,7 @@ func _input(event):
 			stage.focus_id = -1
 			stage.aim = Vector2.ZERO
 			stage.distance = 22.
-		if event.keycode>=KEY_1 and event.keycode<=KEY_9:
-			choose(book.actions.keys()[event.keycode-KEY_1])
+
 	if ui.page!="game":
 		return
 	if event is InputEventMouseMotion and turning:

@@ -1,4 +1,272 @@
 {
+	"ui.construction": {
+		"de": "Im Bau   ·   {n} %",
+		"en": "Under construction   ·   {n}%"
+	},
+	"ui.powers": {
+		"de": "Kräfte",
+		"en": "Powers"
+	},
+	"ui.isle": {
+		"de": "Inselvolk",
+		"en": "Islanders"
+	},
+	"ui.build": {
+		"de": "Bauen",
+		"en": "Building"
+	},
+	"ui.tools": {
+		"de": "Hand und Gelände",
+		"en": "Hand and land"
+	},
+	"ui.tide": {
+		"de": "Seefahrt",
+		"en": "Seafaring"
+	},
+	"ui.aim": {
+		"de": "Nächstes Ziel",
+		"en": "Next objective"
+	},
+	"ui.watch": {
+		"de": "Sturmwacht",
+		"en": "Storm Watch"
+	},
+	"ui.choose": {
+		"de": "Ausrüsten",
+		"en": "Equip"
+	},
+	"ui.pin": {
+		"de": "Schnellzugriff",
+		"en": "Quick slots"
+	},
+	"ui.set": {
+		"de": "Platz per Klick oder Ziffer zuweisen",
+		"en": "Assign by clicking a slot or pressing a number"
+	},
+	"ui.level": {
+		"de": "Voraussetzungen",
+		"en": "Requirements"
+	},
+	"ui.trust": {
+		"de": "Bindung",
+		"en": "Bond"
+	},
+	"ui.follow": {
+		"de": "Kamera folgen lassen",
+		"en": "Follow villager"
+	},
+	"ui.memory": {
+		"de": "Letzte Erinnerung",
+		"en": "Last memory"
+	},
+	"ui.energy": {
+		"de": "Kraft",
+		"en": "Stamina"
+	},
+	"ui.day": {
+		"de": "Tag {n}",
+		"en": "Day {n}"
+	},
+	"ui.details": {
+		"de": "Details",
+		"en": "Details"
+	},
+	"ui.shard": {
+		"de": "Sonnenaugen",
+		"en": "Sun eyes"
+	},
+	"ui.letter": {
+		"de": "Briefe",
+		"en": "Letters"
+	},
+	"ui.hud": {
+		"de": "Oberfläche",
+		"en": "Interface"
+	},
+	"ui.input": {
+		"de": "Steuerung",
+		"en": "Controls"
+	},
+	"ui.display": {
+		"de": "Grafik",
+		"en": "Graphics"
+	},
+	"ui.audio": {
+		"de": "Klang",
+		"en": "Audio"
+	},
+	"ui.size": {
+		"de": "Größe der Spielanzeige",
+		"en": "HUD scale"
+	},
+	"ui.compact": {
+		"de": "Nur fünf Schnellplätze zeigen",
+		"en": "Show only five quick slots"
+	},
+	"ui.contrast": {
+		"de": "Erhöhter Kontrast",
+		"en": "Increased contrast"
+	},
+	"ui.goals": {
+		"de": "Ziel auf der Insel zeigen",
+		"en": "Show objective on the island"
+	},
+	"ui.tips": {
+		"de": "Hinweise in der Spielwelt",
+		"en": "In-world hints"
+	},
+	"ui.motion": {
+		"de": "Menüanimationen",
+		"en": "Menu animations"
+	},
+	"ui.shake": {
+		"de": "Kameraerschütterung",
+		"en": "Camera shake"
+	},
+	"ui.music": {
+		"de": "Musik",
+		"en": "Music"
+	},
+	"ui.fx": {
+		"de": "Effekte",
+		"en": "Effects"
+	},
+	"ui.wind": {
+		"de": "Wind auf See",
+		"en": "Offshore wind"
+	},
+	"ui.language": {
+		"de": "Sprache",
+		"en": "Language"
+	},
+	"ui.reset": {
+		"de": "Diese Seite zurücksetzen",
+		"en": "Reset this page"
+	},
+	"ui.revert": {
+		"de": "Standardbelegung",
+		"en": "Default slots"
+	},
+	"ui.speed": {
+		"de": "Kameratempo",
+		"en": "Camera speed"
+	},
+	"ui.text": {
+		"de": "Änderungen werden sofort gespeichert.",
+		"en": "Changes are saved immediately."
+	},
+	"ui.controls": {
+		"de": "Rad   Zoomen      ·      F   Folgen      ·      Pos1   Mitte",
+		"en": "Wheel   Zoom      ·      F   Follow      ·      Home   Centre"
+	},
+	"ui.keys": {
+		"de": "Tab   Kräfte      ·      I   Inselvolk      ·      J   Sturmwacht",
+		"en": "Tab   Powers      ·      I   Islanders      ·      J   Storm Watch"
+	},
+	"ui.more": {
+		"de": "G   Fundort      ·      H   Schiff      ·      F2   Anzeige",
+		"en": "G   Find      ·      H   Ship      ·      F2   HUD"
+	},
+	"ui.single": {
+		"de": "Lokale Welt",
+		"en": "Local world"
+	},
+	"ui.coop": {
+		"de": "Besuch aktiv   ·   Die Zeit läuft weiter",
+		"en": "Hosting   ·   Time keeps running"
+	},
+	"ui.slot": {
+		"de": "Spielstand",
+		"en": "Save slot"
+	},
+	"ui.overwrite": {
+		"de": "Welt {n} wirklich ersetzen?",
+		"en": "Replace world {n}?"
+	},
+	"ui.confirm": {
+		"de": "Die bisherige Welt wird beim Erschaffen überschrieben.",
+		"en": "Creating a new island will overwrite the current world."
+	},
+	"ui.hotkey": {
+		"de": "Schnellplatz {n}",
+		"en": "Quick slot {n}"
+	},
+	"ui.empty": {
+		"de": "Freier Platz",
+		"en": "Empty slot"
+	},
+	"ui.detailslot": {
+		"de": "Insel {seed}   ·   Tag {day}   ·   {built} Bauten",
+		"en": "Island {seed}   ·   Day {day}   ·   {built} builds"
+	},
+	"ui.bind": {
+		"de": "Plätze 1 bis 0 im Buch anpassen",
+		"en": "Assign slots 1 through 0 in the book"
+	},
+	"ui.sea": {
+		"de": "Auf See",
+		"en": "At sea"
+	},
+	"ui.radius": {
+		"de": "Radius",
+		"en": "Radius"
+	},
+	"ui.people": {
+		"de": "Insel {seed}    /    Tag {n}",
+		"en": "Island {seed}    /    Day {n}"
+	},
+	"ui.guest": {
+		"de": "Besuch    ·    Die Zeit läuft weiter",
+		"en": "Visiting    ·    Time keeps running"
+	},
+	"ui.save": {
+		"de": "F5   Speichern     ·     Esc   Pause",
+		"en": "F5   Save     ·     Esc   Pause"
+	},
+	"ui.drag": {
+		"de": "Ziehen zum Greifen    ·    Umschalt + Klick zum Rückbau",
+		"en": "Drag to grab    ·    Shift + click to dismantle"
+	},
+	"ui.info": {
+		"de": "Linksklick für Details",
+		"en": "Click for details"
+	},
+	"ui.vol": {
+		"de": "Gesamtton",
+		"en": "Master sound"
+	},
+	"ui.slotdone": {
+		"de": "Platz {n}   ·   {name}",
+		"en": "Slot {n}   ·   {name}"
+	},
+	"ui.seal": {
+		"de": "Göttliche Kräfte",
+		"en": "Divine powers"
+	},
+	"ui.filter": {
+		"de": "Kräfte durchsuchen",
+		"en": "Search powers"
+	},
+	"ui.none": {
+		"de": "Keine Treffer",
+		"en": "No matches"
+	},
+	"ui.skill": {
+		"de": "Kraft",
+		"en": "Power"
+	},
+	"ui.short": {
+		"de": "Ziffern 1 bis 0 funktionieren weiterhin.",
+		"en": "Keys 1 through 0 remain active."
+	},
+	"ui.report": {
+		"de": "Inselchronik",
+		"en": "Island chronicle"
+	},
+	"ui.right": {
+		"de": "Der Gast erhält nur die hier aktivierten Rechte.",
+		"en": "Your guest receives only the permissions enabled here."
+	},
 	"watch.keeper": {
 		"de": "Feuerwache",
 		"en": "Beacon watch"

@@ -7,6 +7,7 @@ var rain := CPUParticles3D.new()
 var gale := AudioStreamPlayer.new()
 var flash := 0.
 var wind_time := 0.
+var volume := 1.
 var marker:MeshInstance3D
 var passengers := []
 
@@ -104,7 +105,7 @@ func update(stage,sim,dt:float):
 	env.fog_density += wind*.026
 	env.fog_light_color = Color("93a7aa").lerp(Color("73879a"),wind)
 	env.ambient_light_energy += wind*.08+flash*.52
-	gale.volume_db = linear_to_db(maxf(.0001,.76*wind))
+	gale.volume_db = linear_to_db(maxf(.0001,.76*wind*volume))
 	rain.emitting = wind>.17 and env.ssao_enabled
 	if rain.emitting:
 		rain.position = stage.camera.position-stage.camera.global_basis.z*8.+Vector3(-3,9,1)
