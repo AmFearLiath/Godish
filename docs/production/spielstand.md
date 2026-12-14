@@ -1,5 +1,7 @@
 # GODISH · Spielstand und Prüfbericht
 
+**14.12.2026** · [Oberfläche, Steuerung und Bildprüfung](../technical/oberflaeche.md) dokumentiert die Holzrahmen, das Buch und die neue Schnellleiste.
+
 **14.12.2026** · [Die Sturmwacht](sturmwacht.md) ergänzt diesen Grundstand um Seefahrt, eine Feuerwache und drei Rettungsfahrten. Der Küstenstil ist vom Auftraggeber freigegeben.
 
 **Spielbarer Entwicklungsstand 8e29fbe** auf dem Zweig `main`, aufgebaut auf GitHub-Stand `f3ff20c`. Das ist der erste gemeinsam spielbare Inselabschnitt. Ein einstündiger Spieltest mit Menschen und die Freigabe für öffentliche Netzwerke stehen aus.
@@ -19,7 +21,8 @@
 | Rechts ziehen, Rad | Umkreisen, neigen und zoomen |
 | Links klicken oder ziehen | Werkzeug anwenden, Gegenstand greifen und ablegen |
 | Umschalt + Linksklick mit Greifen am Boden eines eigenen Gebäudes | Als Gastgeber rückbauen, halbe Holzkosten abgerundet zurück |
-| 1 bis 9 oder Werkzeugleiste | Greifen, drei Geländeaktionen, drei Gebäude, Fruchtsegen, Donnerwort. Letzte Ernte per Leiste |
+| 1 bis 0 oder Werkzeugleiste | Frei belegbare Plätze. Die Standardbelegung endet mit Letzte Ernte. |
+| Tab, I | Kräfte und Schnellplätze, Inselvolk und Kameraverfolgung |
 | F über einer Person, Pos1, G | Folgen, zurück zur Mitte, nächstes Sonnenauge oder Kurier |
 | J, H | Logbuch und Seekarte öffnen oder schließen, Schiff verfolgen |
 | F2, F3, F5 | Oberfläche umschalten, Werkstatt im Solo-Debugbuild, manuell speichern |
@@ -68,7 +71,7 @@ Für Koop zwei Prozesse auf einem Rechner starten. Der Besitzer öffnet über Es
 | archive.gd | Version 2 mit Übernahme von Version 1, vollständige Höhen, Spielzustand und Zufallsgenerator. Temporäre Datei schreiben, rücklesen, gültigen Vorgänger kopieren, umbenennen |
 | visit.gd | ENet, gemeinsames Aktionsmodell, Rollen, Griffsperre, Sequenzprüfung, Zustand bis zehnmal pro Sekunde, vollständige Höhen bei Änderung |
 
-Die zweite interne Definition `vesper:vespers` nutzt vier bestehende Bausteine einschließlich Zielradius und die Effekte `scare`, `grow` und `plum`. Das Kernpaket ist separat ladbar. Die Daten erlauben Kombinationen der registrierten Effekte. Eine neue Pflanzenart mit eigener Mechanik braucht weiterhin Code. Sprachtexte werden per Schlüssel in `data/words.json` mit benannten Feldern ausgewählt. Die englische Fassung ist der Rückfall. Die Oberfläche verwendet die mit Godot gelieferte Standardschrift. Registrierungs- und Darstellungscode referenzieren keine fremden Modellpakete.
+Die zweite interne Definition `vesper:vespers` nutzt vier bestehende Bausteine einschließlich Zielradius und die Effekte `scare`, `grow` und `plum`. Das Kernpaket ist separat ladbar. Die Daten erlauben Kombinationen der registrierten Effekte. Eine neue Pflanzenart mit eigener Mechanik braucht weiterhin Code. Sprachtexte werden per Schlüssel in `data/words.json` mit benannten Feldern ausgewählt. Die englische Fassung ist der Rückfall. Die Oberfläche verwendet Systemschriften mit Rückfall auf verfügbare Schriften. Registrierungs- und Darstellungscode referenzieren keine fremden Modellpakete.
 
 - `F:\_blender\blender.exe -b --factory-startup --python-exit-code 1 -P tools/kiln.py` baut mit Blender 4.2.3 LTS die editierbare, skriptbasierte Modellbibliothek als GLB neu. Sie enthält sechs Körper, vier Gelenkmodule, drei Nadelbaumvarianten, Gräser, Farn, Fels, Holz, Früchte, Langhütte, Mühle, zwei Altarformen, Siegel, Ring und Postschnecke. Die Bewegungen sind in Godot prozedural erzeugt. Die Materialien nutzen Vertexfarben und eine zur Laufzeit erzeugte nahtlose Rauschtextur für Oberfläche, Licht und Wasser.
 - `python tools/score.py` mit Python 3.10 und NumPy 1.26.2 erzeugt die eigene 48-Sekunden-Komposition mit Rauschbett und acht Klangsignale. Kein Samplepaket oder fremdes Musikstück. Die Hörqualität wurde nicht durch einen unabhängigen Hörtest bestätigt.
