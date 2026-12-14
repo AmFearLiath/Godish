@@ -1,5 +1,7 @@
 # GODISH · Spielstand und Prüfbericht
 
+**14.12.2026** · [Der Inselrat](../game-design/inselrat.md) ergänzt Anliegen, neun Traditionen und drei Feste. Die Veröffentlichung im öffentlichen GitHub-Repository dient nur autorisierten Tests und dem Entwicklungsworkflow. [Proprietäre Bedingungen](../../LICENSE)
+
 **14.12.2026** · [Oberfläche, Steuerung und Bildprüfung](../technical/oberflaeche.md) dokumentiert die Holzrahmen, das Buch und die neue Schnellleiste.
 
 **14.12.2026** · [Die Sturmwacht](sturmwacht.md) ergänzt diesen Grundstand um Seefahrt, eine Feuerwache und drei Rettungsfahrten. Der Küstenstil ist vom Auftraggeber freigegeben.
@@ -24,6 +26,7 @@
 | 1 bis 0 oder Werkzeugleiste | Frei belegbare Plätze. Die Standardbelegung endet mit Letzte Ernte. |
 | Tab, I | Kräfte und Schnellplätze, Inselvolk und Kameraverfolgung |
 | F über einer Person, Pos1, G | Folgen, zurück zur Mitte, nächstes Sonnenauge oder Kurier |
+| R | Inselrat, Anliegen, Traditionen und Feste |
 | J, H | Logbuch und Seekarte öffnen oder schließen, Schiff verfolgen |
 | F2, F3, F5 | Oberfläche umschalten, Werkstatt im Solo-Debugbuild, manuell speichern |
 | Esc | Zurück oder Pause. Beim Hosten läuft die Simulation für den Gast weiter |
@@ -68,7 +71,7 @@ Für Koop zwei Prozesse auf einem Rechner starten. Der Besitzer öffnet über Es
 | watch.gd, chart.gd, logbook.gd, seascape.gd | Schifffahrt, Navigation, Logbuch, Sturm und Feuerwache |
 | stage.gd und Shader | Kamera, Raycasts, Trimesh-Kollision, MultiMesh, Gelenkanimation, Licht, Wasser und Materialschichten |
 | catalog.gd und data | Versionierte JSON-Pakete, Schlüssel, Bedingungen, Effekte und Übersetzungen |
-| archive.gd | Version 2 mit Übernahme von Version 1, vollständige Höhen, Spielzustand und Zufallsgenerator. Temporäre Datei schreiben, rücklesen, gültigen Vorgänger kopieren, umbenennen |
+| archive.gd | Version 3 mit Übernahme der Versionen 1 und 2, vollständige Höhen, Spielzustand und Zufallsgenerator. Temporäre Datei schreiben, rücklesen, gültigen Vorgänger kopieren, umbenennen |
 | visit.gd | ENet, gemeinsames Aktionsmodell, Rollen, Griffsperre, Sequenzprüfung, Zustand bis zehnmal pro Sekunde, vollständige Höhen bei Änderung |
 
 Die zweite interne Definition `vesper:vespers` nutzt vier bestehende Bausteine einschließlich Zielradius und die Effekte `scare`, `grow` und `plum`. Das Kernpaket ist separat ladbar. Die Daten erlauben Kombinationen der registrierten Effekte. Eine neue Pflanzenart mit eigener Mechanik braucht weiterhin Code. Sprachtexte werden per Schlüssel in `data/words.json` mit benannten Feldern ausgewählt. Die englische Fassung ist der Rückfall. Die Oberfläche verwendet Systemschriften mit Rückfall auf verfügbare Schriften. Registrierungs- und Darstellungscode referenzieren keine fremden Modellpakete.

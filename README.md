@@ -16,6 +16,14 @@ GODISH ist ein humorvolles, visuell ausdrucksstarkes 3D-God-Game für Solo und k
 
 Wähle „Neue Insel“ und „Erschaffen“. Ziehe eine Gruppe Äpfel zur winkenden Eydis. Mit dem Mausrad zoomst du, mit gedrückter rechter Maustaste drehst du die Kamera. F3 öffnet im Solospiel eine Testkopie. Der lokale Besuch unterstützt einen Gast auf demselben Rechner.
 
+## Der Inselrat
+
+Drücke **R**, um drei Anliegen deines Dorfes zu sehen. Für jedes erfüllte Anliegen gibt es ein Siegel. Nach zwei kannst du weiterziehen oder das dritte abschließen. Lerne neun Traditionen für Dorf, Glauben und Seefahrt und stelle ihre Wirkung auf deine aktuelle Aufgabe ein. Später stehen drei Feste zur Wahl.
+
+[Freischaltungen, Kosten, Tests und weitere Spielideen](docs/game-design/inselrat.md)
+
+![Inselrat im Spiel](docs/screens/council.png)
+
 ## Oberfläche
 
 **Tab** öffnet die Kräfte mit Bauvorschau und zehn frei belegbaren Schnellplätzen. **I** zeigt das Inselvolk und **J** öffnet die Seekarte. Die Einstellungen bieten eine kompakte Leiste, drei Größen für die Spielanzeige, erhöhten Kontrast und getrennte Lautstärkeregler.

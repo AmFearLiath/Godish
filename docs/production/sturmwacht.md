@@ -61,4 +61,4 @@ Das Feuer hält anfangs 24 Sekunden unter Segeln. Unterhalb von rund zwei Dritte
 
 Schiff und Treibgut verwenden eine vereinfachte Wellenbewegung. Die Flöße bleiben an festen Kartenpositionen. Die Geretteten erscheinen als Passagiere und im Fahrtbericht, die Dorfbevölkerung bleibt bei sechs Personen. Schiffsbesatzung, schmale Durchfahrten und individuelle Animationen beim Übersetzen verdienen eine eigene Überarbeitung. Als Nächstes sollen Spieltests mit Menschen zeigen, wie gut sich die Seekarte entdecken lässt und wie oft Holz oder Blitz gewählt wird. Ein kompletter Koop-Langzeittest und ein unabhängiger Hörtest stehen aus.
 
-Der Stand liegt lokal auf `main`. Die automatische Freigabeprüfung hat den früheren GitHub-Push abgelehnt, weil das externe Ziel nicht als vertrauenswürdig bestätigt war. Die lokalen Commits bleiben erhalten. Es gab keinen erneuten Übertragungsversuch.
+Nach ausdrücklicher Freigabe des Auftraggebers wurde der Quellstand mit Commit `4fbeb35` auf `main` veröffentlicht. Die [proprietären Bedingungen](../../LICENSE) gelten auch für Tests.
