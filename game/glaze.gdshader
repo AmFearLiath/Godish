@@ -1,6 +1,7 @@
 shader_type spatial;
 render_mode cull_disabled;
 uniform bool wind=false;
+uniform bool orchard=false;
 uniform bool canopy=false;
 uniform bool mineral=false;
 uniform bool thatch=false;
@@ -22,7 +23,7 @@ void vertex(){
 	}
 	if(wind){
 		float gust=sin(TIME*1.8+MODEL_MATRIX[3].x*1.17+VERTEX.y)+.4*sin(TIME*3.+MODEL_MATRIX[3].z*.56);
-		VERTEX.x+=(canopy?.012:.19)*VERTEX.y*VERTEX.y*gust;
+		VERTEX.x+=(canopy?.012:(orchard?.006:.19))*VERTEX.y*VERTEX.y*gust;
 	}
 }
 void fragment(){

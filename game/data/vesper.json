@@ -29,7 +29,9 @@
 				"plum"
 			],
 			"asset": "plum",
-			"sfx": "bell"
+			"sfx": "bell",
+			"group": "core:magic",
+			"quick": true
 		}
 	}
 }

@@ -2,6 +2,7 @@ extends RefCounted
 
 var council = preload("res://council.gd").new()
 var actions := {}
+var groups := {}
 var plants := {}
 var tuning := {}
 var versions := {}
@@ -52,8 +53,20 @@ func register(pack:Dictionary)->bool:
 	for dep in pack.requires:
 		if not versions.has(dep):
 			return false
+	# Register parents before children. Build a candidate tree first so a bad
+	# dependency, cycle or untranslated branch cannot partly install a pack.
+	var tree = groups.duplicate()
+	if not pack.get("groups",{}) is Dictionary:
+		return false
+	for id in pack.get("groups",{}):
+		var g = pack.groups[id]
+		if not id is String or not id.begins_with(pack.id+":") or not translated(id) or not g is Dictionary:
+			return false
+		if not g.get("glyph") is String or (g.has("parent") and not tree.has(g.parent)):
+			return false
+		tree[id] = g.duplicate()
 	for id in pack.actions:
-		if not id.begins_with(pack.id+":") or not valid(id,pack.actions[id]):
+		if not id is String or not id.begins_with(pack.id+":") or tree.has(id) or not valid(id,pack.actions[id],tree):
 			return false
 	for id in pack.plants:
 		var plant = pack.plants[id]
@@ -82,11 +95,12 @@ func register(pack:Dictionary)->bool:
 	if pack.id=="core":
 		if not pack.get("names") is Array or pack.names.size()<5 or not pack.get("balance") is Dictionary:
 			return false
-		for k in "respect fear faith cooldown hunger energy walk prayer day timber essence max_objects regrow work cap".split(" "):
+		for k in "respect fear faith cooldown hunger energy walk prayer day timber essence max_objects regrow work cap ripen harvest balance_gap".split(" "):
 			if not number(pack.balance.get(k),.01,1000):
 				return false
 		names = pack.names
 		tuning = pack.balance.duplicate()
+	groups = tree
 	actions.merge(pack.actions.duplicate(true))
 	plants.merge(pack.plants.duplicate(true))
 	versions[pack.id] = pack.version
@@ -96,8 +110,30 @@ func register(pack:Dictionary)->bool:
 func number(v,lo:float,hi:float)->bool:
 	return (v is float or v is int) and is_finite(v) and v>=lo and v<=hi
 
-func valid(id:String,d)->bool:
+func ancestors(id:String)->Array:
+	var branch := []
+	var key = actions[id].group if actions.has(id) else id
+	while groups.has(key):
+		branch.push_front(key)
+		key = groups[key].get("parent","")
+	return branch
+
+func children(parent:String)->Array:
+	var entries := []
+	for id in groups:
+		if groups[id].get("parent","")==parent:
+			entries.append(id)
+	for id in actions:
+		if actions[id].group==parent:
+			entries.append(id)
+	return entries
+
+func valid(id:String,d,tree:Dictionary=groups)->bool:
 	if not d is Dictionary or not translated(id) or not translated(id+".tip") or not assets.has(d.get("asset")):
+		return false
+	if not tree.has(d.get("group")) or not d.get("glyph",id) is String or not d.get("preview",false) is bool or not d.get("quick",false) is bool:
+		return false
+	if d.get("context","") not in ["","ship","course","unique","resident","inspect","plot"]:
 		return false
 	if not d.get("icon") is String or not d.get("sfx") in ["pick","grow","quake","earth","build","bell"]:
 		return false
@@ -106,15 +142,17 @@ func valid(id:String,d)->bool:
 	if not d.get("need") is Dictionary or not d.get("effects") is Array:
 		return false
 	for key in d.need:
-		if key not in ["r","f","b","built","voyages"] or not number(d.need[key],0,100):
+		if key not in ["r","f","b","built","voyages","patron"] or not number(d.need[key],0,100):
 			return false
-	var allowed := {"land":["lift","sink","level"],"build":["rest","produce","pray","signal"],"spell":["grow","fruit","wood","plum","scare","shelter"],"sail":["pilot"],"hand":[]}
+	var allowed := {"grove":["appoint","sow"],"view":["inspect","follow","track"],"land":["lift","sink","level"],"build":["rest","produce","pray","signal"],"spell":["grow","fruit","wood","plum","scare","shelter"],"sail":["pilot"],"hand":[]}
 	if not allowed.has(d.get("type")):
 		return false
 	for effect in d.effects:
 		if effect not in allowed[d.type]:
 			return false
+	if d.type in ["grove","view"] and d.effects.size()!=1:
+		return false
 	return d.type=="hand" or not d.effects.is_empty()
 
 func profile()->String:
-	return JSON.stringify([versions,actions,plants,tuning,watch_rules,voyages,council.data]).sha256_text()
+	return JSON.stringify([versions,groups,actions,plants,tuning,watch_rules,voyages,council.data]).sha256_text()

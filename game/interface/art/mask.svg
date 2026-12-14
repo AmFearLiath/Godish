@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="96" height="96" viewBox="0 0 64 64"><defs>
+<linearGradient id="gold" x2=".3" y2="1"><stop stop-color="#fff3ac"/><stop offset=".48" stop-color="#f0b857"/><stop offset="1" stop-color="#955022"/></linearGradient>
+<linearGradient id="pine" x2=".23" y2="1"><stop stop-color="#bacb7f"/><stop offset="1" stop-color="#296452"/></linearGradient>
+<linearGradient id="rock" x2=".7" y2="1"><stop stop-color="#f9f0cd"/><stop offset="1" stop-color="#65727b"/></linearGradient>
+<linearGradient id="red" x2=".68" y2="1"><stop stop-color="#ffa974"/><stop offset=".46" stop-color="#da482e"/><stop offset="1" stop-color="#6c1a21"/></linearGradient>
+<linearGradient id="gem" x2=".5" y2="1"><stop stop-color="#ceffff"/><stop offset=".4" stop-color="#67e0ce"/><stop offset="1" stop-color="#1b5b69"/></linearGradient>
+<linearGradient id="bark" x2=".2" y2="1"><stop stop-color="#e6a668"/><stop offset=".45" stop-color="#a26539"/><stop offset="1" stop-color="#4c2418"/></linearGradient>
+</defs><g stroke="#21150f" stroke-width="2.6" stroke-linejoin="round" stroke-linecap="round"><path fill="url(#red)" d="M4 57L8 42 21 34H43L56 42 60 57 33 61Z"/><path fill="url(#bark)" d="M11 21L18 9 32 4 46 9 53 21 48 39 32 53 16 39Z"/><path fill="url(#gold)" d="M14 23L32 10 50 23 45 38 32 49 19 38Z"/><path fill="#392122" d="M17 25L29 29 25 33 20 31ZM47 25L35 29 39 33 44 31ZM31 28L34 37 30 37Z"/><path fill="url(#gem)" d="M32 6L38 15 32 23 26 15ZM32 48L37 53 32 59 27 53Z"/><path stroke="#ffcc72" fill="none" d="M9 49L16 43 23 50M55 49L48 43 41 50"/></g></svg>

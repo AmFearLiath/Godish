@@ -4,6 +4,7 @@ const OWNER = "host"
 const GUEST = "guest"
 var land := Land.new()
 var belief = preload("res://belief.gd").new()
+var orchard = preload("res://orchard.gd").new()
 var mind = preload("res://mind.gd").new()
 var book
 var cfg:Dictionary
@@ -24,7 +25,7 @@ func new_world(catalog,number:int):
 	land.generate(number)
 	rng.seed = number
 	watch.configure(book)
-	s = {watch=watch.initial(),schema=3,council=book.council.initial(),gen=1,seed=number,uid=Crypto.new().generate_random_bytes(12).hex_encode(),owner=OWNER,
+	s = {watch=watch.initial(),schema=4,orchard={},council=book.council.initial(),gen=1,seed=number,uid=Crypto.new().generate_random_bytes(12).hex_encode(),owner=OWNER,
 		time=0.,hour=0.,wood=cfg.timber,players={},folk=[],items=[],houses=[],built=0,serial=0,
 		post=mail.initial(),events=[],sequence=0,packages=book.versions.duplicate(),test=false,shards=0,steps=0}
 	locks.clear()
@@ -97,10 +98,14 @@ func act(actor:String,id:String,p:Vector2,target:=-1)->String:
 		return "invalid"
 	var a = effective(book.actions[id])
 	var user = s.players[actor]
+	if a.type=="view":
+		return "invalid"
 	if actor!=OWNER and not rights.get(a.type,false):
 		return "denied"
 	if not id in user.known:
 		return "locked"
+	if a.type=="grove":
+		return orchard.act(self,actor,a,p,target)
 	if a.type=="sail":
 		return watch.pilot(self,actor,p)
 	if a.type=="hand":
@@ -171,6 +176,9 @@ func recycle(actor:String,p:Vector2)->String:
 	return "empty"
 
 func foundation(p:Vector2)->bool:
+	for tree in s.orchard.values():
+		if tree.p.distance_to(p)<2.7:
+			return false
 	if p.length()<2.3 or land.KEYS.any(func(k):return k.distance_to(p)<3.2) or not land.walk(p) or s.houses.any(func(b):return b.p.distance_to(p)<3.35):
 		return false
 	for i in 12:
@@ -199,6 +207,7 @@ func adapt(actor:String,observed:bool):
 			belief.notice(m,actor,"f","blocked")
 	for x in s.items:
 		x.p = land.safe(x.p)
+	orchard.redirect(self)
 
 func hand(actor:String,p:Vector2,target:int,radius:float)->String:
 	if target<0:
@@ -306,6 +315,7 @@ func tick(dt:float):
 	var old:float = s.time
 	s.time += dt
 	s.hour = fposmod(s.hour+dt/cfg.day,1.)
+	orchard.tick(self)
 	mail.tick(self,dt)
 	watch.tick(self,dt)
 	if int(old/cfg.regrow)!=int(s.time/cfg.regrow):

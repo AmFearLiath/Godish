@@ -30,13 +30,14 @@ func _initialize():
 	sim.new_world(book,73)
 	var legacy = Archive.snapshot(sim)
 	legacy.state.schema = 2
+	legacy.state.erase("orchard")
 	legacy.state.erase("council")
 	var migrated = Archive.restore(legacy,book)
-	check(migrated and migrated.s.schema==3 and migrated.s.council.marks==0,"format two migration")
+	check(migrated and migrated.s.schema==4 and migrated.s.council.marks==0,"format two migration")
 	var real = "res://../.run/pre-council.world"
 	if FileAccess.file_exists(real):
 		var old = Archive.read(real,book)
-		check(old and old.s.built==1 and old.s.schema==3,"real v2 save")
+		check(old and old.s.built==1 and old.s.schema==4,"real v2 save")
 	for i in 36000:
 		sim.tick(.1)
 	check(sim.s.council.marks==0,"idle hour earns nothing")

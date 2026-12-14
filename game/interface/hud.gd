@@ -6,7 +6,7 @@ var status:Label
 var council_button:Button
 var goal:Label
 var stats := {}
-var dock := {}
+var bar
 var active:Label
 var logbook:Label
 var day:Label
@@ -17,7 +17,7 @@ var hover := ""
 var hover_at := 0.
 var previous := ""
 var objective:Control
-var previous_tool := ""
+
 
 func t(key:String,params:={})->String:
 	return ui.t(key,params)
@@ -67,7 +67,7 @@ func setup(hud):
 	status = stats.b
 	objective = Control.new()
 	add_child(objective)
-	objective.mouse_filter = MOUSE_FILTER_IGNORE
+	objective.mouse_filter = MOUSE_FILTER_STOP
 	objective.position = Vector2(17,103)
 	objective.size = Vector2(299,95)
 	var wash = ui.panel(objective,0,"inset")
@@ -104,6 +104,7 @@ func setup(hud):
 	info.mouse_entered.connect(func():if hover=="": enter("wood"))
 	info.mouse_exited.connect(enter.bind(""))
 	day = ui.plaque(self,-26,83,1.,15)
+	day.mouse_filter = MOUSE_FILTER_STOP
 	if app.lab:
 		var admin = ui.button(self,t("admin")+"   F3",ui.show_page.bind("admin"),false,204,16)
 		admin.position = Vector2(w-228,117)
@@ -114,23 +115,12 @@ func setup(hud):
 		lab.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
 		lab.add_theme_constant_override("outline_size",6)
 		lab.add_theme_color_override("font_outline_color",ui.INK)
-	var amount := 5 if ui.prefs.compact else 10
-	var width := amount*55.+111
-	var base = ui.panel(self,10,"oak")
-	base.position = Vector2((w-width)*.5,h-101)
-	base.custom_minimum_size = Vector2(width,69)
-	var slots = ui.stack(base,true,4)
-	shortcut(slots,"book","Tab",ui.show_page.bind("powers"),68,"ui.powers")
-	ui.icon(slots,"rule",12)
-	for i in amount:
-		var id = ui.prefs.slots[i]
-		var b = ui.tile(slots,id,str((i+1)%10),ui.activate_slot.bind(i),51,58,35,13,true)
-		b.focus_mode = Control.FOCUS_NONE
-		dock[id] = b
-		b.mouse_entered.connect(enter.bind(id))
-		b.mouse_exited.connect(enter.bind(""))
 	active = ui.plaque(self,0,h-140,.5,16)
+	active.mouse_filter = MOUSE_FILTER_STOP
 	active.add_theme_font_override("font",ui.serif)
+	bar = preload("res://interface/action_bar.gd").new()
+	add_child(bar)
+	bar.setup(self)
 	hint = ui.panel(self,17)
 	hint.mouse_filter = MOUSE_FILTER_IGNORE
 	var lines = ui.stack(hint,false,5)
@@ -157,11 +147,7 @@ func refresh():
 	council_button.position = Vector2(17,objective.position.y+(objective.size.y+3 if objective.visible else 0.))
 	logbook.text = t("ui.watch")+"   J" if w.mode!="active" else "%d/%d    ·    %d s    J"%[w.rescued,w.rescued+w.rafts.size(),ceili(w.fuel)]
 	logbook.add_theme_color_override("font_color",ui.DANGER if w.mode=="active" and w.fuel<8 else ui.CREAM)
-	for id in dock:
-		if previous_tool!=app.tool:
-			dock[id].set_active(id==app.tool)
-		dock[id].set_locked(not id in player.known)
-	previous_tool = app.tool
+	bar.refresh()
 	var text := "   "+t(app.tool)+str(ui.price(app.tool))+"   "
 	if active.text!=text:
 		active.text = text
@@ -173,14 +159,21 @@ func update_hint(sim,player):
 	var line := ""
 	var name_tag := ""
 	var at := get_local_mouse_position()
+	var tree_id := -1
 	if id!="" and Time.get_ticks_msec()-hover_at<130:
 		hint.hide()
 		return
 	if app.book.actions.has(id):
 		name_tag = t(id)+ui.price(id)
-		line = t(id+".tip")
-		if not id in player.known:
-			line += "\n"+ui.requirements(id)
+		line = ui.instructions(id)
+		if id in ui.discoveries:
+			name_tag = t("bar.new")+"   ·   "+name_tag
+	elif app.book.groups.has(id):
+		name_tag = ui.branch_title(id)
+		line = t("bar.open" if not app.book.groups[id].has("parent") else "bar.more")
+	elif id.begins_with("bar."):
+		name_tag = t(id)
+		line = ui.branch_title(bar.current) if bar.current!="" else t("bar.more")
 	elif id!="":
 		name_tag = t(id)
 		match id:
@@ -191,16 +184,24 @@ func update_hint(sim,player):
 			"pause": line = t("ui.save")
 			"watch": line = t("watch.fuel",{a=sim.s.watch.rescued,b=sim.s.watch.rescued+sim.s.watch.rafts.size(),s=ceili(sim.s.watch.fuel)}) if sim.s.watch.mode=="active" else t("watch."+sim.watch.chapter(sim.s.watch).key)
 			"wood": line = stats.wood.text+" "+t("wood")+"    "+stats.e.text+" "+t("e")
-	elif ui.prefs.tips and app.stage.valid and not app.painting and not app.turning and app.held<0 and app.tool=="core:hand":
+	elif ui.prefs.tips and app.stage.valid and not app.painting and not app.turning and app.held<0 and (app.tool=="core:hand" or app.book.actions[app.tool].has("context")):
+		tree_id = app.tree_at(get_viewport().get_mouse_position())
 		if app.stage.resident>=0:
 			var m = sim.s.folk[app.stage.resident]
 			name_tag = app.book.names[m.id]+"   ·   "+t(m.state)
 			line = t("hunger")+" "+str(int(m.hunger))+"    "+t("ui.energy")+" "+str(int(m.energy))+"     [F]"
+			if app.book.actions[app.tool].type=="grove":
+				line = ui.sponsor(m.id) if app.book.actions[app.tool].get("context")=="resident" else ui.sponsor(player.patron)
+			elif sim.s.orchard.has(m.id):
+				line += "\n"+ui.tree_line(m.id)
 		elif app.stage.hover>=0:
 			var item = sim.item(app.stage.hover)
 			if item:
 				name_tag = t(item.kind)
-				line = t("core:hand.tip")
+				line = t(app.item_help(item.kind))
+		elif tree_id>=0:
+			name_tag = t("orch.tree",{name=app.book.names[tree_id]})
+			line = ui.tree_line(tree_id)
 		elif not sim.s.houses.is_empty():
 			for house in sim.s.houses:
 				if house.p.distance_to(app.stage.point)<1.55:
@@ -219,6 +220,9 @@ func update_hint(sim,player):
 	var pos := at+Vector2(33,22)
 	if hover=="":
 		pos.y = at.y-hint.size.y-38
+	if hover!="" and at.y>=bar.base.position.y-105:
+		pos.y = (bar.tray.position.y if bar.tray else bar.base.position.y)-hint.size.y-6
+		pos.x = at.x-hint.size.x*.5
 	if pos.x+hint.size.x>size.x-15:
 		pos.x = at.x-hint.size.x-20
 	if pos.y+hint.size.y>size.y-100:

@@ -74,6 +74,8 @@ func step(m:Dictionary,dt:float):
 		return
 	if m.hunger>=40 and find_item(m,false):
 		return
+	if sim.orchard.tend(sim,m):
+		return
 	for b in sim.s.houses:
 		if b.progress>=1:
 			continue

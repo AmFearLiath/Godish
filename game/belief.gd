@@ -10,7 +10,7 @@ func join(actor:String):
 	var sim = world.get_ref()
 	if sim.s.players.has(actor):
 		return
-	sim.s.players[actor] = {e=cfg.essence,r=0.,f=0.,b=0.,known=[],title="neutral"}
+	sim.s.players[actor] = {patron=-1,e=cfg.essence,r=0.,f=0.,b=0.,known=[],title="neutral"}
 	for m in sim.s.folk:
 		m.links[actor] = {r=0.,f=0.,b=0.,last=-100.,memory="none"}
 	review(actor,false)
@@ -33,6 +33,14 @@ func notice(m:Dictionary,actor:String,axis:String,reason:String):
 	sim.event(reason,m.p,actor,m.id)
 	review(actor)
 
+func value(actor:String,key:String):
+	var sim = world.get_ref()
+	match key:
+		"built": return sim.s.built
+		"voyages": return sim.s.watch.won
+		"patron": return int(sim.s.players[actor].patron>=0)
+	return sim.s.players[actor][key]
+
 func review(actor:String,announce:=true):
 	var sim = world.get_ref()
 	var p = sim.s.players[actor]
@@ -49,7 +57,7 @@ func review(actor:String,announce:=true):
 		var need = sim.book.actions[id].need
 		var ok := true
 		for k in need:
-			if (sim.s.built if k=="built" else (sim.s.watch.won if k=="voyages" else p[k]))<need[k]:
+			if value(actor,k)<need[k]:
 				ok = false
 		if ok:
 			p.known.append(id)

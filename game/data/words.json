@@ -1,4 +1,228 @@
 {
+	"grove": {
+		"de": "Patenschaften",
+		"en": "Sponsorships"
+	},
+	"patron": {
+		"de": "Pate gewählt",
+		"en": "Sponsor chosen"
+	},
+	"core:patron": {
+		"de": "Patenschaft",
+		"en": "Sponsor"
+	},
+	"core:patron.tip": {
+		"de": "Klicke eine Person an, die dich kennt. Sie pflanzt für dich. Respekt bringt Äpfel, Angst Holz, Gleichgewicht Pflaumen.",
+		"en": "Click someone who knows you. They plant for you. Respect yields apples, fear yields timber, a balance yields plums."
+	},
+	"core:plant": {
+		"de": "Kern setzen",
+		"en": "Plant pip"
+	},
+	"core:plant.tip": {
+		"de": "Wähle freien Boden für den Paten. Ein Baum pro Person. Erneutes Pflanzen versetzt ihn.",
+		"en": "Choose clear land for the sponsor. One tree per islander. Plant again to move it."
+	},
+	"orch.unknown": {
+		"de": "Erst etwas schenken oder einen bleibenden Schrecken hinterlassen.",
+		"en": "Give a gift or leave a lasting fright first."
+	},
+	"orch.taken": {
+		"de": "Diese Patenschaft gehört der anderen Gottheit.",
+		"en": "The other deity holds this sponsorship."
+	},
+	"orch.ground": {
+		"de": "Wähle erreichbares Land mit etwas Abstand zu Häusern, Bäumen und dem Ring.",
+		"en": "Choose reachable land clear of buildings, other orchards and the ring."
+	},
+	"orch.pick": {
+		"de": "{name} übernimmt. Jetzt einen Platz für den Kern wählen.",
+		"en": "{name} accepts. Now choose a spot for the pip."
+	},
+	"orch.plan": {
+		"de": "{name} setzt den Kern nach der nächsten Pause.",
+		"en": "{name} will plant after the next break."
+	},
+	"orch.planted": {
+		"de": "{name} hat den Kern eingesetzt.",
+		"en": "{name} has planted the pip."
+	},
+	"orch.fruit": {
+		"de": "{name} erntet Äpfel. Die Hungersnot wird vertagt.",
+		"en": "{name} grows apples. The famine is adjourned."
+	},
+	"orch.wood": {
+		"de": "{name} liefert Brennholz. Der Baum hat alles gestanden.",
+		"en": "{name} delivers firewood. The tree confessed to everything."
+	},
+	"orch.plum": {
+		"de": "{name} erntet Pflaumen. Die Äpfel waren sich nicht sicher.",
+		"en": "{name} grows plums. The apples had doubts."
+	},
+	"orch.tree": {
+		"de": "{name} · Patenbaum",
+		"en": "{name} · Sponsor tree"
+	},
+	"orch.ready": {
+		"de": "{name} · Aussicht auf {crop}",
+		"en": "{name} · Expected yield · {crop}"
+	},
+	"orch.sleep": {
+		"de": "Kein Weg zum Baum. Gelände ändern oder neu pflanzen.",
+		"en": "No path to the tree. Shape the land or replant."
+	},
+	"orch.wait": {
+		"de": "Wartet auf die Pflanzung durch {name}.",
+		"en": "Waiting for {name} to plant."
+	},
+	"orch.next": {
+		"de": "Nächste Ernte in {n} s · {crop}",
+		"en": "Next harvest in {n} s · {crop}"
+	},
+	"orch.clear": {
+		"de": "Platz für die Ernte schaffen · {crop}",
+		"en": "Make room for the harvest · {crop}"
+	},
+	"orch.record": {
+		"de": "Tag {day} · {first} → {now} · {n} Ernten",
+		"en": "Day {day} · {first} → {now} · {n} harvests"
+	},
+	"orch.launch": {
+		"de": "Kernrecht testen",
+		"en": "Test orchard"
+	},
+	"orch.help": {
+		"de": "Wähle unter Bewohner die Patenschaft und klicke eine Person an, die dich kennt.",
+		"en": "Choose Sponsor under Islanders and click someone who knows you."
+	},
+	"orch.hint": {
+		"de": "{name} wartet. Unter Terraformen den Kern auf freien Boden setzen.",
+		"en": "{name} is waiting. Use Plant pip in Terraform on open ground."
+	},
+	"orch.gift": {
+		"de": "{name} bewahrt den Kern auf. Für die nächste Hungersnot.",
+		"en": "{name} keeps the pip. In case the next famine is intentional."
+	},
+	"core:build": {
+		"de": "Bauen",
+		"en": "Build"
+	},
+	"core:terrain": {
+		"de": "Terraformen",
+		"en": "Terraform"
+	},
+	"core:acts": {
+		"de": "Aktionen",
+		"en": "Actions"
+	},
+	"core:magic": {
+		"de": "Zauber",
+		"en": "Spells"
+	},
+	"core:folk": {
+		"de": "Bewohner",
+		"en": "Islanders"
+	},
+	"watch:sea": {
+		"de": "Seefahrt",
+		"en": "Seafaring"
+	},
+	"core:inspect": {
+		"de": "Untersuchen",
+		"en": "Inspect"
+	},
+	"core:inspect.tip": {
+		"de": "Klicke auf eine Person für ihre Geschichte, ein Gebäude für den Bauplan oder den Segler für die Karte. Gegenstände zeigen ihren Nutzen.",
+		"en": "Click a person for their story, a building for its plan or the ship for its chart. Items reveal their use."
+	},
+	"core:follow": {
+		"de": "Folgen",
+		"en": "Follow"
+	},
+	"core:follow.tip": {
+		"de": "Klicke eine Person an, um ihr zu folgen. Bewegung oder Pos1 löst die Kamera.",
+		"en": "Click an islander to follow them. Move or press Home to release the camera."
+	},
+	"watch:track": {
+		"de": "An Bord",
+		"en": "On board"
+	},
+	"watch:track.tip": {
+		"de": "Kamera zum Segler bewegen und ihm folgen. Mit H jederzeit wieder an Bord gehen.",
+		"en": "Move to the ship and follow it. Press H to return aboard."
+	},
+	"bar.new": {
+		"de": "Neu",
+		"en": "New"
+	},
+	"bar.free": {
+		"de": "Kostenlos",
+		"en": "Free"
+	},
+	"bar.choose": {
+		"de": "Auswählen und in die Welt klicken.",
+		"en": "Select and click in the world."
+	},
+	"bar.back": {
+		"de": "Eine Ebene zurück",
+		"en": "Up one level"
+	},
+	"bar.open": {
+		"de": "Öffnen oder schließen",
+		"en": "Open or close"
+	},
+	"bar.more": {
+		"de": "Weitere Werkzeuge",
+		"en": "More tools"
+	},
+	"bar.empty": {
+		"de": "Weitere Kräfte im Buch ansehen",
+		"en": "See more powers in the book"
+	},
+	"bar.target": {
+		"de": "Wähle eine Person auf der Insel.",
+		"en": "Choose an islander."
+	},
+	"bar.object": {
+		"de": "Klicke auf eine Person, einen Gegenstand, ein Haus oder den Segler.",
+		"en": "Click an islander, item, building or ship."
+	},
+	"bar.relic": {
+		"de": "Zum Ring in der Inselmitte ziehen. Drei Augen wecken die Post.",
+		"en": "Drag to the ring at the island centre. Three eyes wake the post."
+	},
+	"bar.wood": {
+		"de": "Zum Ring in der Mitte ziehen. Gibt zwei Holz.",
+		"en": "Drag to the central ring for two timber."
+	},
+	"bar.food": {
+		"de": "Hungrigen schenken oder die Schneckenpost füttern.",
+		"en": "Give to a hungry islander or feed the snail post."
+	},
+	"bar.chart": {
+		"de": "Öffnet bis zum Ablegen die Seekarte.",
+		"en": "Opens the chart until departure."
+	},
+	"bar.need": {
+		"de": "Freigeschaltet durch",
+		"en": "Unlocked by"
+	},
+	"bar.drag": {
+		"de": "Auswählen und in der Welt ziehen.",
+		"en": "Select and drag in the world."
+	},
+	"bar.instant": {
+		"de": "Mit einem Klick ausführen.",
+		"en": "Click to activate."
+	},
+	"bar.prev": {
+		"de": "Vorige Seite",
+		"en": "Previous page"
+	},
+	"bar.next": {
+		"de": "Nächste Seite",
+		"en": "Next page"
+	},
 	"c.harvest": {
 		"de": "Erntefest",
 		"en": "Harvest feast"

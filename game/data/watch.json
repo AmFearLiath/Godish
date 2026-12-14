@@ -21,7 +21,9 @@
 			"effects": [
 				"signal"
 			],
-			"sfx": "build"
+			"sfx": "build",
+			"group": "core:build",
+			"context": "unique"
 		},
 		"watch:guide": {
 			"type": "sail",
@@ -36,7 +38,9 @@
 			"effects": [
 				"pilot"
 			],
-			"sfx": "bell"
+			"sfx": "bell",
+			"group": "watch:sea",
+			"context": "course"
 		},
 		"watch:haven": {
 			"type": "spell",
@@ -51,7 +55,26 @@
 			"effects": [
 				"shelter"
 			],
-			"sfx": "grow"
+			"sfx": "grow",
+			"group": "core:magic"
+		},
+		"watch:track": {
+			"type": "view",
+			"group": "watch:sea",
+			"glyph": "trail",
+			"context": "ship",
+			"asset": "eye",
+			"icon": "◇",
+			"sfx": "pick",
+			"cost": 0,
+			"power": 1,
+			"radius": 0.6,
+			"need": {
+				"built": 1
+			},
+			"effects": [
+				"track"
+			]
 		}
 	},
 	"voyages": [
@@ -91,5 +114,11 @@
 		"logs": 3,
 		"spark": 7,
 		"crew": 6
+	},
+	"groups": {
+		"watch:sea": {
+			"glyph": "watch:guide",
+			"parent": "core:acts"
+		}
 	}
 }

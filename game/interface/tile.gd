@@ -39,6 +39,27 @@ func set_locked(on:bool):
 		glyph.queue_redraw()
 	caption.add_theme_color_override("font_color",style.MINT if on else (style.PALE if highlighted else style.CREAM))
 
+var fresh := false
+var equipped := false
+
+func mark(discovery:bool,selected:bool):
+	if fresh!=discovery or equipped!=selected:
+		fresh = discovery
+		equipped = selected
+		queue_redraw()
+
+func _draw():
+	if equipped:
+		var centre := Vector2(size.x*.5,4)
+		draw_line(centre-Vector2(20,0),centre+Vector2(20,0),style.HONEY,1.3,true)
+		draw_colored_polygon([centre+Vector2(-4,0),centre+Vector2(4,0),centre+Vector2(0,5)],Color("ffefb0"))
+	if fresh:
+		var at := Vector2(11,12)
+		draw_circle(at,10,Color("65ffe32f"),true,-1,true)
+		draw_circle(at,7,Color("151d1d"),true,-1,true)
+		draw_colored_polygon([at+Vector2(0,-7),at+Vector2(5,0),at+Vector2(0,7),at+Vector2(-5,0)],Color("89ffe1"))
+		draw_circle(at,2,Color.WHITE,true,-1,true)
+
 var shine:Tween
 func feedback(on:bool):
 	if not style.prefs.motion:

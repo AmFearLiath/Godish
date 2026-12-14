@@ -65,10 +65,10 @@ func hello(profile:String):
 	received = 0
 	sim.belief.join("guest")
 	revision = sim.land.revision
-	welcome.rpc_id(id,Archive.snapshot(sim),revision)
+	welcome.rpc_id(id,Archive.snapshot(sim),revision,sim.rights)
 
 @rpc("authority","call_remote","reliable")
-func welcome(data:Dictionary,rev:int):
+func welcome(data:Dictionary,rev:int,permissions:Dictionary):
 	if not guest:
 		return
 	var world = Archive.restore(data,sim.book)
@@ -76,6 +76,7 @@ func welcome(data:Dictionary,rev:int):
 		problem.emit("failure")
 		return
 	sim = world
+	sim.rights = permissions
 	revision = rev
 	remote = 1
 	arrived.emit(sim)
@@ -112,7 +113,7 @@ func _process(_dt):
 		if revision!=sim.land.revision:
 			revision = sim.land.revision
 			changes = sim.land.heights
-		frame.rpc_id(remote,sim.s,changes,mouse,sim.locks)
+		frame.rpc_id(remote,sim.s,changes,mouse,sim.locks,sim.rights)
 
 @rpc("any_peer","call_remote","unreliable_ordered")
 func pointer(p:Vector2):
@@ -120,7 +121,7 @@ func pointer(p:Vector2):
 		other = p
 
 @rpc("authority","call_remote","reliable")
-func frame(state:Dictionary,changes:PackedFloat32Array,p:Vector2,held:Dictionary):
+func frame(state:Dictionary,changes:PackedFloat32Array,p:Vector2,held:Dictionary,permissions:Dictionary):
 	if not guest or not remote:
 		return
 	var prev = sim.s.sequence
@@ -128,6 +129,7 @@ func frame(state:Dictionary,changes:PackedFloat32Array,p:Vector2,held:Dictionary
 	other = p
 	sim.s = state
 	sim.locks = held
+	sim.rights = permissions
 	if not changes.is_empty():
 		sim.land.heights = changes
 		removed = true

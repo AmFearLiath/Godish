@@ -128,6 +128,7 @@ func caps(parent,line:String,px:=13,color:=HONEY,tracking:=2):
 
 func icon(parent,key:String,extent:=28,color:=HONEY):
 	var node := Emblem.new()
+	key = book.groups.get(key,book.actions.get(key,{})).get("glyph",key)
 	node.setup(key,extent,color)
 	parent.add_child(node)
 	return node

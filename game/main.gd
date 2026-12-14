@@ -10,6 +10,7 @@ var actor := "host"
 var tool := "core:hand"
 var held := -1
 var turning := false
+var dismiss_click := false
 var painting := false
 var tracking := false
 var playing := false
@@ -21,6 +22,7 @@ var accumulator := 0.
 var since_save := 0.
 var testing := false
 var last_said := -20.
+var closing := false
 var music := AudioStreamPlayer.new()
 var effects := []
 var channel := 0
@@ -65,6 +67,8 @@ func _ready():
 		runner.call_deferred("run",self)
 
 func sound(key:String):
+	if closing:
+		return
 	var player = effects[channel]
 	channel = (channel+1)%effects.size()
 	player.stream = load("res://assets/"+key+".wav")
@@ -90,6 +94,7 @@ func menu():
 func activate(world,who:="host"):
 	sim = world
 	actor = who
+	ui.discoveries.clear()
 	sim.happened.connect(outcome)
 	stage.aim = Vector2(0,1.12)
 	stage.distance = 16.8
@@ -137,16 +142,29 @@ func home():
 	menu()
 
 func exit_game():
+	if closing:
+		return
 	if playing and not net.guest and not lab and not save_slot(false):
 		return
 	net.close()
+	await drain_audio()
 	get_tree().quit()
 
-func _exit_tree():
-	stage.weather.gale.stop()
-	music.stop()
-	for a in effects:
+func drain_audio():
+	closing = true
+	set_process(false)
+	set_process_input(false)
+	set_process_unhandled_input(false)
+	# Stop loop callbacks first. The mixer retires queued playback objects
+	# asynchronously, even when the headless driver produces no audible sound.
+	for a in [stage.weather.gale,music]+effects:
+		if a.finished.is_connected(a.play):
+			a.finished.disconnect(a.play)
 		a.stop()
+		a.stream = null
+	var end = Time.get_ticks_msec()+ (500 if DisplayServer.get_name()=="headless" else 140)
+	while Time.get_ticks_msec()<end:
+		await get_tree().process_frame
 
 func _notification(what):
 	if what==NOTIFICATION_WM_CLOSE_REQUEST:
@@ -217,6 +235,11 @@ func import_draft():
 	var safe = book.actions.duplicate(true)
 	for id in safe:
 		var action_data = draft.actions.get(id)
+		# Drafts from before the command tree contain no presentation fields.
+		if action_data==null and safe[id].type in ["grove","view"]:
+			continue
+		if action_data is Dictionary and not action_data.has("group"):
+			action_data.group = safe[id].group
 		if not book.valid(id,action_data) or action_data.type!=safe[id].type or action_data.effects!=safe[id].effects:
 			ui.flash(book.t("failure"))
 			return
@@ -235,6 +258,29 @@ func export_draft():
 		f.store_string(JSON.stringify({schema=1,packages=book.versions,actions=book.actions},"  "))
 		f.close()
 	ui.flash(book.t("draft" if f else "failure"))
+
+func orchard_lab():
+	if not lab:
+		return
+	var world = Sim.new()
+	world.new_world(book,73)
+	world.s.test = true
+	var m = world.s.folk[0]
+	world.act("host","core:hand",world.item(1).p,1)
+	world.act("host","core:hand",m.p,1)
+	for i in 12:
+		world.tick(.1)
+	activate(world)
+	appoint(m.id)
+
+func appoint(id:int):
+	var m = sim.s.folk[id]
+	if net.guest:
+		net.request("core:patron",m.p,id)
+		return
+	var err = sim.act(actor,"core:patron",m.p,m.id)
+	if err!="":
+		ui.flash(book.t(err))
 
 func watch_lab():
 	if not lab:
@@ -261,7 +307,13 @@ func equip(id:String):
 func follow_ship():
 	if sim.s.watch.mode=="idle":
 		return
-	equip(sim.watch.GUIDE)
+	if not net.guest or sim.rights.get("sail",false):
+		equip(sim.watch.GUIDE)
+	observe_ship()
+
+func observe_ship():
+	if sim.s.watch.mode=="idle":
+		return
 	tracking = true
 	stage.focus_id = -1
 	stage.distance = 13.5
@@ -307,6 +359,52 @@ func choose(id:String):
 		tracking = false
 	ui.update()
 
+func item_help(kind:String)->String:
+	return "bar."+kind if kind in ["wood","relic"] else "bar.food"
+
+func tree_at(mouse:Vector2)->int:
+	for id in sim.s.orchard:
+		var tree = sim.s.orchard[id]
+		var y := 1.36 if tree.planted>=0 else .22
+		if stage.near_screen(sim.land.world(tree.p)+Vector3.UP*y,mouse,1.42)<INF:
+			return id
+	return -1
+
+func look(effect:String,mouse:Vector2):
+	var person = stage.resident
+	if person>=0:
+		ui.person = person
+		if effect=="follow":
+			tracking = false
+			stage.focus_id = person
+			stage.distance = 6.5
+			stage.pitch = .38
+		else:
+			ui.show_page("island")
+		return
+	if effect=="follow":
+		ui.flash(book.t("bar.target"))
+		return
+	var ship = sim.s.watch.ship
+	if sim.s.watch.mode!="idle" and stage.near_screen(Vector3(ship.x,1.,ship.y),mouse,1.8)<INF:
+		ui.show_page("watch")
+		return
+	var item = sim.item(stage.hover)
+	if item:
+		ui.flash(book.t(item.kind)+"   ·   "+book.t(item_help(item.kind)))
+		return
+	var tree_id := tree_at(mouse)
+	if tree_id>=0:
+		ui.person = tree_id
+		ui.show_page("island")
+		return
+	for b in sim.s.houses:
+		if stage.near_screen(sim.land.world(b.p)+Vector3.UP*1.35,mouse,1.65)<INF:
+			ui.power = b.plan
+			ui.show_page("powers")
+			return
+	ui.flash(book.t("bar.object"))
+
 func cancel():
 	painting = false
 	turning = false
@@ -329,6 +427,16 @@ func action(p:Vector2,target:=-1)->bool:
 	return code==""
 
 func outcome(e:Dictionary):
+	if e.kind.begins_with("orch."):
+		if e.kind=="orch.pick" and e.actor==actor and ui.page=="game" and ui.unavailable("core:plant")=="":
+			choose("core:plant")
+		elif e.kind=="orch.plan" and e.actor==actor:
+			choose("core:hand")
+		stage.burst(e.p,Color("d9e991") if e.kind!="orch.wood" else Color("ee9551"),1.4)
+		sound("grow" if e.kind!="orch.pick" else "bell")
+		ui.flash(book.t(e.kind,{name=book.names[e.detail]}))
+		last_said = e.time
+		return
 	if e.kind.begins_with("c."):
 		if e.kind=="c.next":
 			return
@@ -370,6 +478,8 @@ func outcome(e:Dictionary):
 	elif e.kind in ["unlock","done"]:
 		if e.kind=="unlock" and e.actor!=actor:
 			return
+		if e.kind=="unlock":
+			ui.discoveries[e.detail] = Time.get_ticks_msec()+60000
 		ui.flash(book.t(e.kind,{name=book.t(e.detail)}))
 		sound("bell")
 		stage.burst(e.p,Color("87ffd1"),3.)
@@ -385,7 +495,7 @@ func outcome(e:Dictionary):
 	elif e.kind in ["stock","found","gift","poke","lost","panic","home","blocked"]:
 		stage.burst(e.p,Color("95ffe0") if e.kind in ["gift","home","stock","found"] else Color("ffa5da"),1.)
 		if e.time-last_said>6 or e.kind=="found":
-			ui.flash(book.t(e.kind))
+			ui.flash(book.t("orch.gift",{name=book.names[e.detail]}) if e.kind=="gift" else book.t(e.kind))
 			sound("laugh" if e.kind!="found" else "bell")
 			last_said = e.time
 
@@ -427,6 +537,7 @@ func _input(event):
 		if event.keycode in [KEY_G,KEY_F,KEY_HOME]:
 			tracking = false
 		if event.keycode==KEY_F2:
+			ui.hud.bar.close()
 			ui.overlay.visible = not ui.overlay.visible
 			ui.toast.visible = ui.overlay.visible and not ui.toast.text.is_empty()
 		if event.keycode==KEY_F5:
@@ -454,6 +565,12 @@ func _input(event):
 
 	if ui.page!="game":
 		return
+	if event is InputEventMouseButton and event.pressed:
+		# Let a different HUD control receive the click, but never pass this
+		# dismissal to the world, even if the last hover target was stale.
+		dismiss_click = ui.hud.bar.current!="" and not ui.hud.bar.blocks(event.position) and event.button_index in [MOUSE_BUTTON_LEFT,MOUSE_BUTTON_RIGHT]
+		if dismiss_click:
+			ui.hud.bar.close()
 	if event is InputEventMouseMotion and turning:
 		stage.yaw -= event.relative.x*.006*ui.prefs.speed
 		stage.pitch += event.relative.y*.005*ui.prefs.speed
@@ -464,7 +581,7 @@ func _input(event):
 			painting = false
 			if held>=0:
 				stage.pick(event.position)
-				if stage.valid and not get_viewport().gui_get_hovered_control():
+				if stage.valid and not ui.hud.bar.blocks(event.position) and not get_viewport().gui_get_hovered_control():
 					var drop = stage.point
 					if sim.s.post.mode=="hungry" and stage.near_screen(sim.land.world(sim.s.post.p)+Vector3.UP, event.position,1.3)<INF:
 						drop = sim.s.post.p
@@ -476,6 +593,8 @@ func _input(event):
 func _unhandled_input(event):
 	if not sim or ui.page!="game" or not event is InputEventMouseButton or not event.pressed:
 		return
+	if dismiss_click or ui.hud.bar.blocks(event.position):
+		return
 	if event.button_index==MOUSE_BUTTON_WHEEL_UP:
 		stage.distance *= .86
 	elif event.button_index==MOUSE_BUTTON_WHEEL_DOWN:
@@ -485,6 +604,16 @@ func _unhandled_input(event):
 	elif event.button_index==(MOUSE_BUTTON_RIGHT if ui.prefs.swap else MOUSE_BUTTON_LEFT):
 		stage.pick(event.position)
 		stage.update_hover(sim,event.position)
+		var selected = book.actions[tool]
+		if selected.type=="grove" and "appoint" in selected.effects:
+			if stage.resident<0:
+				ui.flash(book.t("bar.target"))
+			else:
+				appoint(stage.resident)
+			return
+		if selected.type=="view":
+			look(selected.effects[0],event.position)
+			return
 		if stage.sailing:
 			for p in sim.s.watch.rafts:
 				if stage.near_screen(Vector3(p.x,1.,p.y),event.position,1.3)<INF:
@@ -524,9 +653,11 @@ func _process(dt:float):
 		stage.pick(mouse)
 		stage.update_hover(sim,mouse)
 		net.mouse = stage.point
-		var over:bool = get_viewport().gui_get_hovered_control()!=null
+		var over:bool = get_viewport().gui_get_hovered_control()!=null or ui.hud.bar.blocks(mouse) or ui.hud.bar.current!=""
 		Input.mouse_mode = Input.MOUSE_MODE_HIDDEN if not over and stage.valid else Input.MOUSE_MODE_VISIBLE
 		stage.valid = stage.valid and not over
+		if over:
+			painting = false
 		ui_interval += dt
 		if ui_interval>.1:
 			ui_interval = 0

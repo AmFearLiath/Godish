@@ -11,7 +11,7 @@ func check(ok,label:String):
 		print("PASS ",label)
 
 func snap(key:String):
-	if shots and key!="council" and not ("ui" in OS.get_cmdline_user_args() and key.begins_with("ui-")) and not ("watch" in OS.get_cmdline_user_args() and key.begins_with("watch")) and not "full" in OS.get_cmdline_user_args():
+	if shots and not key.begins_with("bar-") and key not in ["oath","ui-powers","ui-compact","ui-hud","ui-island"] and not ("council" in OS.get_cmdline_user_args() and key=="council") and not ("ui" in OS.get_cmdline_user_args() and key.begins_with("ui-")) and not ("watch" in OS.get_cmdline_user_args() and key.begins_with("watch")) and not "full" in OS.get_cmdline_user_args():
 		await get_tree().create_timer(.08).timeout
 		return
 	await get_tree().create_timer(.34 if shots else .06).timeout
@@ -58,6 +58,10 @@ func layout_checks(app):
 				if not screen.encloses(bounds) or bounds.end.x>screen.end.x-8:
 					edge_ok = false
 					printerr("OFFSCREEN ",lang,scale_index,limited,bounds)
+				ui.hud.bar.open("core:terrain")
+				await get_tree().process_frame
+				if not screen.encloses(ui.hud.bar.base.get_global_rect()) or not screen.encloses(ui.hud.bar.tray.get_global_rect()):
+					controls_ok = false
 				for button in ui.overlay.find_children("*","Button",true,false):
 					if button.is_visible_in_tree() and not screen.encloses(button.get_global_rect()):
 						controls_ok = false
@@ -108,6 +112,8 @@ func check_window_sizes(app):
 		get_window().size = extent
 		for i in 6:
 			await get_tree().process_frame
+		app.ui.hud.bar.open("core:terrain")
+		await get_tree().create_timer(.2).timeout
 		var bar = app.ui.hud.get_node("Supplies")
 		# Compare the coordinates of the canvas and the framebuffer in pixel units.
 		await RenderingServer.frame_post_draw
@@ -117,7 +123,89 @@ func check_window_sizes(app):
 		var local_edge:Vector2 = bar.get_global_rect().end*ratio
 		if DirAccess.dir_exists_absolute("res://../.run"):
 			pic.save_png("res://../.run/layout-"+str(extent.x)+"-"+str(extent.y)+".png")
+		var dock = app.ui.hud.bar
+		var screen = get_viewport().get_visible_rect()
+		check(screen.encloses(dock.base.get_global_rect()) and screen.encloses(dock.tray.get_global_rect()),"popup inside "+str(extent))
+		dock.close()
 		check(actual==extent and local_edge.x<extent.x-7 and local_edge.x>extent.x-65,"right HUD "+str(extent)+" edge="+str(local_edge))
+
+func tap(b):
+	await get_tree().process_frame
+	await get_tree().process_frame
+	var p = b.get_global_rect().get_center()
+	click(p,true)
+	click(p,false)
+
+func inspect_bar(app):
+	var ui = app.ui
+	var bar = ui.hud.bar
+	check(ui.prefs.slots[9]=="vesper:vespers","preserved default slots")
+	check(bar.roots.keys()==["core:build","core:terrain","core:acts","core:magic","core:folk"],"five permanent categories")
+	if not shots:
+		# Populate more than two pages, then remove the synthetic entries.
+		var known = app.sim.s.players.host.known
+		for i in 20:
+			var id = "qa:"+str(i)
+			app.book.actions[id] = app.book.actions["core:up"].duplicate()
+			app.book.words[id] = app.book.words["core:up"]
+			known.append(id)
+		bar.open("core:terrain")
+		bar.flip(-1)
+		await get_tree().process_frame
+		check(bar.entries.has("qa:19") and bar.page==2 and get_viewport().get_visible_rect().encloses(bar.tray.get_global_rect()),"overflow pages and wrap")
+		bar.close()
+		for i in 20:
+			var id = "qa:"+str(i)
+			app.book.actions.erase(id)
+			app.book.words.erase(id)
+			known.erase(id)
+	await tap(bar.roots["core:acts"])
+	check(bar.current=="core:acts" and not "watch:sea" in bar.entries,"hidden branch")
+	await tap(bar.roots["core:magic"])
+	check(bar.entries.has("core:boo") and bar.entries["core:boo"].glyph.locked and not "watch:haven" in bar.entries,"curated previews")
+	await tap(bar.roots["core:magic"])
+	check(bar.current=="","toggle popup")
+	if not shots:
+		ui.prefs.motion = false
+		bar.open("core:magic")
+		ui.hud.enter("core:boo")
+		ui.hud.hover_at -= 200
+		ui.update()
+		check(ui.hud.hint.visible and ui.requirements("core:boo") in ui.hud.hint_text.text and ui.price("core:boo") in ui.hud.hint_title.text,"preview explains price and requirements")
+		await tap(bar.entries["core:boo"])
+		check(ui.page=="powers" and ui.power=="core:boo","locked preview opens details")
+		ui.show_page("game")
+		bar = ui.hud.bar
+		bar.open("core:folk")
+		var known = app.sim.s.players.host.known
+		known.append("core:patron")
+		ui.discoveries["core:patron"] = Time.get_ticks_msec()+10000
+		ui.update()
+		check(bar.entries.has("core:patron") and bar.entries["core:patron"].fresh and bar.tray.modulate.a==1.,"live update without movement")
+		ui.discoveries["core:patron"] = 0
+		ui.update()
+		check(not bar.entries["core:patron"].fresh,"discovery expires")
+		known.erase("core:patron")
+		bar.close()
+		ui.prefs.motion = true
+	await tap(bar.roots["core:terrain"])
+	await snap("bar-terrain")
+	await tap(bar.entries["core:up"])
+	check(bar.current=="" and app.tool=="core:up" and bar.pins[app.tool].highlighted,"equip through tray")
+	await tap(bar.roots["core:build"])
+	var p = app.stage.camera.unproject_position(app.sim.land.world(Vector2(4,2)))
+	click(p,true)
+	click(p,false)
+	check(bar.current=="" and app.sim.s.steps==0 and not app.painting,"outside click consumed")
+	await tap(bar.roots["core:folk"])
+	await tap(bar.entries["core:inspect"])
+	var m = app.sim.s.folk[0]
+	p = app.stage.camera.unproject_position(app.sim.land.world(m.p)+Vector3.UP*1.04)
+	click(p,true)
+	click(p,false)
+	check(ui.page=="island" and ui.person==0 and app.sim.s.players.host.f==0,"inspect without a poke")
+	ui.show_page("game")
+	app.choose("core:hand")
 
 func inspect_ui(app):
 	var ui = app.ui
@@ -125,6 +213,7 @@ func inspect_ui(app):
 	check(ui.page=="powers","powers shortcut")
 	ui.ledger.choose("core:hut")
 	await snap("ui-powers")
+	check(not ui.ledger.catalogue.get_v_scroll_bar().visible,"all five current groups visible in book")
 	press_key(KEY_2)
 	check(ui.prefs.slots[1]=="core:hut" and ui.prefs.slots[4]=="core:up","quick slot swap")
 	press_key(KEY_TAB)
@@ -146,7 +235,7 @@ func inspect_ui(app):
 	ui.back()
 	ui.back()
 	await get_tree().process_frame
-	check(ui.hud.dock.size()==5 and ui.overlay.scale.x>1,"compact and large scale")
+	check(ui.hud.bar.pins.size()==5 and ui.overlay.scale.x>1,"compact and large scale")
 	await snap("ui-compact")
 	ui.show_page("settings")
 	ui.reset_section()
@@ -178,14 +267,32 @@ func run(app):
 		await layout_checks(app)
 	else:
 		await check_window_sizes(app)
+	await inspect_bar(app)
 	await inspect_ui(app)
+	# Screen capture time must not give a hungry islander a head start.
+	app.create_world()
+	await get_tree().create_timer(.25).timeout
 	var sim = app.sim
 	var apple = stage.camera.unproject_position(sim.land.world(sim.item(1).p)+Vector3.UP*.4)
+	click(apple,true)
+	click(ui.hud.bar.base.get_global_rect().get_center(),false)
+	check(app.held==-1 and sim.locks.is_empty() and sim.item(1).p==Vector2(-2,1.3),"release over wood cancels grab")
 	click(apple,true)
 	check(app.held==1,"mouse grab")
 	click(stage.camera.unproject_position(sim.land.world(Vector2(.42,.24))),false)
 	await get_tree().create_timer(.68).timeout
 	check(app.held==-1 and sim.s.players.host.r>0,"mouse drop and eat")
+	await tap(ui.hud.bar.roots["core:folk"])
+	check(ui.hud.bar.entries.has("core:patron") and ui.hud.bar.entries["core:patron"].fresh,"personal unlock from first gift")
+	await tap(ui.hud.bar.entries["core:patron"])
+	var person = stage.camera.unproject_position(sim.land.world(sim.s.folk[0].p)+Vector3.UP*1.04)
+	click(person,true)
+	click(person,false)
+	check(app.tool=="core:plant" and sim.s.players.host.patron==0,"select sponsor by click")
+	var plot = stage.camera.unproject_position(sim.land.world(Vector2(-3,1)))
+	click(plot,true)
+	click(plot,false)
+	check(sim.s.orchard.has(0) and app.tool=="core:hand","plant through mouse")
 	stage.distance = 5.2
 	stage.yaw = -.345
 	stage.aim = sim.s.folk[0].p
@@ -232,6 +339,15 @@ func run(app):
 		for j in 290:
 			sim.tick(.1)
 		check(sim.s.houses.back().progress>=1,"construction")
+	var bar = ui.hud.bar
+	await tap(bar.roots["core:acts"])
+	check(bar.entries.has("watch:sea") and bar.entries["watch:sea"].fresh,"branch from unlocked tool")
+	await tap(bar.entries["watch:sea"])
+	check(bar.entries.has("watch:guide") and not bar.entries.has("watch:track"),"ship contextual")
+	press_key(KEY_ESCAPE)
+	check(bar.current=="core:acts","back one level")
+	press_key(KEY_ESCAPE)
+	check(ui.page=="game" and bar.current=="","escape before pause")
 	app.choose("core:feast")
 	app.adjust(0,"hour")
 	stage.yaw = .25
@@ -240,6 +356,10 @@ func run(app):
 	await get_tree().create_timer(.6).timeout
 	app.action(Vector2(-2,1))
 	await snap("sun")
+	ui.hud.bar.open("core:build")
+	ui.toast.hide()
+	await snap("bar-build")
+	ui.hud.bar.close()
 	ui.overlay.hide()
 	ui.toast.hide()
 	stage.distance = 13.
@@ -295,6 +415,28 @@ func run(app):
 	check(app.book.actions["core:hut"].cost==5,"draft roundtrip")
 	app.end_lab()
 	check(app.sim.s.players.host.f==0 and app.sim.s.built==0,"test isolation")
+	for i in 190:
+		app.sim.tick(.1)
+	check(app.sim.s.orchard.has(0) and app.sim.s.orchard[0].count==1,"first physical harvest")
+	stage.aim = Vector2(-2.8,1.)
+	stage.distance = 9.3
+	stage.pitch = .36
+	stage.yaw = .72
+	ui.hud.bar.open("core:folk")
+	ui.toast.hide()
+	await get_tree().create_timer(.59).timeout
+	await snap("oath")
+	ui.show_page("island")
+	await get_tree().process_frame
+	await get_tree().process_frame
+	check(ui.ledger.history.visible and ui.ledger.appoint.visible and get_viewport().get_visible_rect().encloses(ui.ledger.appoint.get_global_rect()),"sponsor history and direct command")
+	await tap(ui.ledger.appoint)
+	check(ui.page=="game" and app.tool=="core:plant","choose sponsor via ledger")
+	ui.hud.bar.close()
+	app.start_lab()
+	app.orchard_lab()
+	check(app.tool=="core:plant" and app.sim.s.test and not app.save_slot(false),"orchard lab isolated")
+	app.end_lab()
 	ui.seed_value = 9103
 	app.create_world()
 	stage.distance = 50
@@ -312,6 +454,9 @@ func run(app):
 	if w.mode!="active":
 		get_tree().quit(1)
 		return
+	ui.hud.bar.open("watch:sea")
+	check(ui.hud.bar.entries.has("watch:track") and ui.unavailable("watch:beacon")=="watch.unique","ship and tower context")
+	ui.hud.bar.close()
 	for j in 35:
 		sim.tick(.1)
 	app.adjust(23,"hour")
@@ -395,10 +540,6 @@ func run(app):
 		var final = get_viewport().get_texture().get_image().get_size()
 		check(initial==final and initial==Vector2i(1920,1080),"pixel size")
 		print("BENCH ",initial, " to ",final," fps=",300e6/(t-start)," mean=",(t-start)/300000.," p95=",values[284]," max=",values[-1]," static MiB=",OS.get_static_memory_usage()/1048576.," calls=",Performance.get_monitor(Performance.RENDER_TOTAL_DRAW_CALLS_IN_FRAME)," VRAM MiB=",Performance.get_monitor(Performance.RENDER_VIDEO_MEM_USED)/1048576.)
-	stage.weather.gale.stop()
-	app.music.stop()
-	for a in app.effects:
-		a.stop()
-	await get_tree().create_timer(.2).timeout
+	await app.drain_audio()
 	print("RESULT ",failures)
 	get_tree().quit(failures)

@@ -35,7 +35,7 @@ func begin():
 		if phase==0:
 			phase = 1
 			link.request("core:up",point,-1)
-		elif phase==4 and sim.land.height(point)>old+.4 and not sim.s.watch.course.is_empty():
+		elif phase==4 and sim.s.orchard.has(0) and sim.rights.is_empty() and sim.land.height(point)>old+.4 and not sim.s.watch.course.is_empty():
 			print("PASS rejoin")
 			phase = 5
 			link.request("watch:guide",sim.s.watch.port,-1))
@@ -61,6 +61,8 @@ func _process(_dt):
 		if link.received==1 and phase==0:
 			sim.grant("land",true)
 			sim.grant("sail",true)
+			sim.grant("hand",true)
+			sim.grant("grove",true)
 			phase = 1
 		if phase==1 and sim.land.height(point)>old+.4:
 			print("PASS host confirmed terrain")
@@ -72,11 +74,22 @@ func _process(_dt):
 		if phase==4 and not link.remote:
 			print("PASS host disconnect")
 			quit()
-	elif phase==2:
+	elif phase==2 and sim.rights.get("land",false) and sim.rights.get("sail",false):
+		print("PASS guest sees permissions")
 		phase = 3
 		link.request("core:up",point,-1)
 	elif phase==3 and sim.land.height(point)>old+.4:
 		print("PASS terrain replicated")
+		phase = 9
+		link.request("core:hand",sim.s.folk[0].p,-1)
+	elif phase==9 and "core:patron" in sim.s.players.guest.known:
+		phase = 10
+		link.request("core:patron",sim.s.folk[0].p,0)
+	elif phase==10 and sim.s.players.guest.patron==0:
+		phase = 11
+		link.request("core:plant",Vector2(3,2),-1)
+	elif phase==11 and sim.s.orchard.has(0):
+		print("PASS guest sponsorship and planting")
 		phase = 6
 		link.request("watch.start",Vector2.ZERO,-1)
 	elif phase==6 and sim.s.watch.mode=="active":

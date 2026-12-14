@@ -3,11 +3,15 @@ const Portrait = preload("res://interface/portrait.gd")
 var ui
 var app
 var list
+var catalogue:ScrollContainer
 var side
 var details
 var rows := {}
 var vitals := {}
 var ratings := {}
+var history:Label
+var appoint:Button
+var last_status := ""
 var memory:Label
 var age := 0.
 
@@ -33,26 +37,34 @@ func setup(hud):
 func powers():
 	var user = app.sim.s.players[app.actor]
 	var scroll := ScrollContainer.new()
+	catalogue = scroll
 	list.add_child(scroll)
 	scroll.custom_minimum_size = Vector2(535,458)
 	scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
 	scroll.follow_focus = true
-	var col = ui.stack(scroll,false,7)
-	for pair in [["ui.tools",["hand","land"]],["ui.build",["build"]],["spell",["spell"]],["ui.tide",["sail"]]]:
-		ui.left(ui.caps(col,t(pair[0]),14))
+	var col = ui.stack(scroll,false,5)
+	for root in app.book.children(""):
+		ui.left(ui.caps(col,t(root),14))
 		var grid := GridContainer.new()
 		grid.columns = 4
 		grid.add_theme_constant_override("h_separation",6)
 		grid.add_theme_constant_override("v_separation",6)
 		col.add_child(grid)
 		for id in app.book.actions:
-			if not app.book.actions[id].type in pair[1]:
+			if app.book.ancestors(id)[0]!=root:
 				continue
-			var b = ui.tile(grid,id,t(id),choose.bind(id),125,78,40,16,true)
+			var b = ui.tile(grid,id,t(id),choose.bind(id),125,60,32,15,true)
 			b.set_locked(not id in user.known)
 			rows[id] = b
+	if rows.has(ui.power):
+		reveal.call_deferred(ui.power)
 	var reset = ui.button(list,t("ui.revert"),reset_slots,false,160,16)
 	reset.size_flags_horizontal = SIZE_SHRINK_BEGIN
+
+func reveal(id:String):
+	await get_tree().process_frame
+	if is_visible_in_tree() and ui.power==id:
+		catalogue.ensure_control_visible(rows[id])
 
 func reset_slots():
 	ui.prefs.slots = ui.default_slots()
@@ -118,11 +130,14 @@ func power_details():
 	if action.type in ["spell","land"]:
 		ui.label(details,t("ui.radius")+"   "+str(action.radius)+" m",16,ui.MINT)
 	if unlocked:
-		var sailing:bool = action.type=="sail" and app.sim.s.watch.mode!="active"
-		if sailing:
+		var reason = ui.unavailable(id)
+		last_status = reason
+		if reason!="":
+			ui.paragraph(details,t(reason)+ui.price(id),378,16,ui.DANGER)
+		elif action.get("context")=="course" and app.sim.s.watch.mode!="active":
 			ui.button(details,t("watch"),ui.show_page.bind("watch"),true)
 		else:
-			ui.button(details,t("ui.choose")+ui.price(id),app.equip.bind(id),true)
+			ui.button(details,t("ui.choose")+ui.price(id),ui.use.bind(id),true)
 	else:
 		ui.label(details,t("locked")+ui.price(id),18,ui.HONEY)
 		ui.label(details,ui.requirements(id),16,ui.MINT)
@@ -151,10 +166,37 @@ func person_details():
 		ratings[axis] = ui.label(bonds,t(axis)+" "+str(int(link[axis])),16)
 	ui.rule(details)
 	ui.caps(details,t("ui.memory"))
-	var note = ui.paragraph(details,t(link.memory),378,16,ui.CREAM)
+	var note = ui.paragraph(details,memory_text(m),378,16,ui.CREAM)
 	memory = note
 	note.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	ui.button(details,t("ui.follow"),follow.bind(m.id),true)
+	history = ui.label(details,ui.tree_line(m.id,true) if app.sim.s.orchard.has(m.id) else "",15,ui.HONEY)
+	history.visible = history.text!=""
+	var commands = ui.stack(details,true,7)
+	ui.button(commands,t("core:follow"),follow.bind(m.id),true,156,16)
+	appoint = ui.tile(commands,"pip",t("core:patron"),sponsor.bind(m.id),200,42,26,16)
+	refresh_patron(m)
+
+func memory_text(m)->String:
+	var key = m.links[app.actor].memory
+	return t("orch.gift",{name=app.book.names[m.id]}) if key=="gift" else t(key)
+
+func refresh_patron(m):
+	var reason = ui.unavailable("core:patron")
+	if reason=="":
+		reason = app.sim.orchard.candidate(app.sim,app.actor,m.id)
+	appoint.visible = reason!="locked"
+	appoint.set_locked(reason!="")
+	appoint.tooltip_text = ui.sponsor(m.id) if reason=="" else t(reason)
+
+func sponsor(id:int):
+	var reason = ui.unavailable("core:patron")
+	if reason=="":
+		reason = app.sim.orchard.candidate(app.sim,app.actor,id)
+	if reason!="":
+		ui.flash(t(reason))
+		return
+	ui.show_page("game")
+	app.appoint(id)
 
 func follow(id:int):
 	ui.show_page("game")
@@ -180,8 +222,14 @@ func _process(dt):
 			vitals[k][1].value = m[k]
 		for axis in ratings:
 			ratings[axis].text = t(axis)+" "+str(int(link[axis]))
-		memory.text = t(link.memory)
+		memory.text = memory_text(m)
+		refresh_patron(m)
+		history.visible = app.sim.s.orchard.has(m.id)
+		if history.visible:
+			history.text = ui.tree_line(m.id,true)
 	else:
+		if ui.power in app.sim.s.players[app.actor].known and last_status!=ui.unavailable(ui.power):
+			fill()
 		for id in rows:
 			var glyph = rows[id].glyph
 			var locked:bool = not id in app.sim.s.players[app.actor].known

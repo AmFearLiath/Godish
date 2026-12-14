@@ -11,7 +11,7 @@ static func valid(data,book)->bool:
 	if not data is Dictionary or not data.get("state") is Dictionary or not data.get("heights") is PackedFloat32Array or not data.get("rng") is int:
 		return false
 	var s = data.state
-	if s.get("schema")!=3 or s.get("gen")!=1 or s.get("packages")!=book.versions or data.heights.size()!=97*97:
+	if s.get("schema")!=4 or s.get("gen")!=1 or s.get("packages")!=book.versions or data.heights.size()!=97*97:
 		return false
 	if not s.get("seed") is int or not s.get("uid") is String or s.get("owner")!="host" or not s.get("test") is bool:
 		return false
@@ -45,6 +45,8 @@ static func valid(data,book)->bool:
 		for id in u.known:
 			if not book.actions.has(id):
 				return false
+	if not preload("res://orchard.gd").new().valid(s,book):
+		return false
 	for e in s.events:
 		if not e is Dictionary or not e.get("kind") is String or not s.players.has(e.get("actor")) or not e.get("id") is int or not e.get("p") is Vector2 or not e.has("detail") or not book.number(e.get("time"),0,s.time):
 			return false
@@ -129,6 +131,16 @@ static func restore(data,book):
 		data = data.duplicate(true)
 		data.state.schema = 3
 		data.state.council = book.council.initial()
+	if data is Dictionary and data.get("state") is Dictionary and data.state.get("schema")==3:
+		if data.state.has("orchard") or not data.state.get("players") is Dictionary:
+			return null
+		data = data.duplicate(true)
+		data.state.schema = 4
+		data.state.orchard = {}
+		for u in data.state.players.values():
+			if not u is Dictionary:
+				return null
+			u.patron = -1
 	if not valid(data,book):
 		return null
 	var sim = Sim.new()
@@ -138,9 +150,8 @@ static func restore(data,book):
 	sim.land.refresh()
 	sim.obstacles()
 	sim.rng.state = data.rng
-	if legacy:
-		for actor in sim.s.players:
-			sim.belief.review(actor,false)
+	for actor in sim.s.players:
+		sim.belief.review(actor,false)
 	return sim
 
 static func write(sim,path:String)->bool:

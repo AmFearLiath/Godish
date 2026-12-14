@@ -57,6 +57,13 @@ func negative_cases(catalog,sim):
 	check(base.start(catalog.assets,["core"]) and not base.actions.has("vesper:vespers"),"base alone")
 	var pack = catalog.packages[1].duplicate(true)
 	var a = pack.actions["vesper:vespers"]
+	pack.groups = {"vesper:bad":{"glyph":"pin","parent":"vesper:bad"}}
+	base.words["vesper:bad"] = base.words["core:up"]
+	check(not base.register(pack) and not base.groups.has("vesper:bad"),"reject cyclic branch atomically")
+	pack.groups["vesper:bad"].parent = "core:magic"
+	a.group = "absent"
+	check(not base.register(pack) and not base.groups.has("vesper:bad"),"reject missing branch")
+	a.group = "vesper:bad"
 	a.asset = "absent"
 	check(not base.register(pack),"missing mesh")
 	a.asset = "plum"
@@ -71,9 +78,9 @@ func negative_cases(catalog,sim):
 	check(not catalog.register(pack),"duplicate package")
 	var snap = Archive.snapshot(sim)
 	check(not Archive.valid(snap,base),"missing package")
-	snap.state.schema = 4
+	snap.state.schema = 5
 	check(not Archive.valid(snap,catalog),"future version")
-	snap.state.schema = 3
+	snap.state.schema = 4
 	snap.heights[0] = NAN
 	check(not Archive.valid(snap,catalog),"corrupt terrain")
 	var file := FileAccess.open("user://broken.world",FileAccess.WRITE)

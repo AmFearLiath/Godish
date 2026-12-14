@@ -53,7 +53,13 @@ func configure(game):
 	toast.hide()
 
 func default_slots()->Array:
-	return book.actions.keys().slice(0,10)
+	var ids = book.actions.keys().filter(func(id):return book.actions[id].get("quick",false))
+	for id in book.actions:
+		if ids.size()>=10:
+			break
+		if not id in ids:
+			ids.append(id)
+	return ids.slice(0,10)
 
 func options():
 	book.language = prefs.language
@@ -242,7 +248,7 @@ func front(key:String):
 					row_button(col,"back",t("menu" if app.net.guest else "saveexit"),app.home)
 			"rights":
 				paragraph(col,t("ui.right"),355)
-				for cap in ["land","build","hand","spell","sail"]:
+				for cap in ["land","build","hand","spell","sail","grove"]:
 					var on:bool = app.sim.rights.get(cap,false)
 					row_button(col,"check" if on else "lock",t("ui.build" if cap=="build" else cap)+"   ·   "+t("on" if on else "off"),toggle_right.bind(cap),on)
 		if key!="pause":
@@ -367,6 +373,8 @@ func change_slot(n):
 
 func back():
 	if page=="game":
+		if hud.bar.back():
+			return
 		show_page("pause")
 	elif page=="watch.confirm":
 		show_page("watch")
@@ -380,15 +388,87 @@ func back():
 	elif page!="menu":
 		show_page("pause" if app.playing else "menu")
 
+var discoveries := {}
+
+func branch_title(id:String)->String:
+	var names := PackedStringArray()
+	for group in book.ancestors(id):
+		names.append(t(group))
+	return "   ›   ".join(names)
+
+func unavailable(id:String)->String:
+	var sim = app.sim
+	var a = book.actions[id]
+	var player = sim.s.players[app.actor]
+	if not id in player.known:
+		return "locked"
+	if a.type!="view" and app.net.guest and not sim.rights.get(a.type,false):
+		return "denied"
+	match a.get("context"):
+		"unique":
+			if sim.watch.tower(sim):
+				return "watch.unique"
+		"ship":
+			if sim.s.watch.mode=="idle":
+				return "watch.inactive"
+	if a.type=="build" and sim.s.wood<sim.effective(a).cost:
+		return "poor"
+	if a.get("context")=="plot":
+		var reason = sim.orchard.candidate(sim,app.actor,player.patron)
+		if reason!="":
+			return reason
+	if a.type in ["spell","grove"] and player.e<a.cost:
+		return "tired"
+	return ""
+
+func instructions(id:String)->String:
+	var a = book.actions[id]
+	var lines := PackedStringArray([t(id+".tip")])
+	var reason := unavailable(id)
+	if reason!="":
+		lines.append(t(reason))
+	if reason=="locked":
+		lines.append(t("bar.need")+"\n"+requirements(id))
+	elif a.get("context")=="course" and app.sim.s.watch.mode!="active":
+		lines.append(t("bar.chart"))
+	elif a.get("context")=="ship":
+		lines.append(t("bar.instant"))
+	elif a.type!="view":
+		lines.append(t("bar.drag" if a.type in ["land","hand"] else "bar.choose"))
+	if a.get("context")=="plot":
+		var id_number = app.sim.s.players[app.actor].patron
+		if id_number>=0:
+			lines.append(sponsor(id_number))
+	if reason=="" and a.need.size()>0:
+		lines.append(t("bar.need")+"   ·   "+requirements(id))
+	if a.cost==0:
+		lines.append(t("bar.free"))
+	return "\n".join(lines)
+
 func activate_slot(i:int):
-	var id = prefs.slots[i]
-	if id==app.sim.watch.GUIDE and app.sim.s.watch.mode!="active":
-		show_page("watch")
-	elif id in app.sim.s.players[app.actor].known:
-		app.choose(id)
-	else:
+	use(prefs.slots[i])
+
+func use(id:String):
+	var reason := unavailable(id)
+	if reason=="locked":
 		power = id
 		show_page("powers")
+		return
+	if reason!="":
+		flash(t(reason))
+		return
+	discoveries.erase(id)
+	var a = book.actions[id]
+	if a.get("context")=="course" and app.sim.s.watch.mode!="active":
+		show_page("watch")
+		return
+	if page!="game":
+		show_page("game")
+	hud.bar.close()
+	if "track" in a.effects:
+		app.observe_ship()
+	else:
+		app.choose(id)
 
 func assign(i:int):
 	var prev = prefs.slots.find(power)
@@ -404,13 +484,31 @@ func price(id:String)->String:
 	return "    ·    "+str(int(a.cost))+" "+t("wood" if a.type=="build" else "e") if a.cost>0 else ""
 
 func requirements(id:String)->String:
-	var s = app.sim.s
 	var req = book.actions[id].need
 	var values := PackedStringArray()
 	for k in req:
-		var current = s.built if k=="built" else (s.watch.won if k=="voyages" else s.players[app.actor][k])
+		var current = app.sim.belief.value(app.actor,k)
 		values.append(t(k)+" "+str(int(current))+"/"+str(int(req[k])))
 	return "    ·    ".join(values)
+
+func sponsor(id:int)->String:
+	var m = app.sim.s.folk[id]
+	var reason = app.sim.orchard.candidate(app.sim,app.actor,id)
+	if reason!="":
+		return t(reason)
+	return t("orch.ready",{name=book.names[id],crop=t(app.sim.orchard.crop(app.sim,m,app.actor))})
+
+func tree_line(id:int,history:=false)->String:
+	var sim = app.sim
+	var tree = sim.s.orchard[id]
+	var crop = t(sim.orchard.crop(sim,sim.s.folk[id],tree.actor))
+	if history and tree.count>0:
+		return t("orch.record",{day=1+int(tree.since/sim.cfg.day),first=t(tree.first),now=t(tree.kind),n=tree.count})
+	if tree.blocked:
+		return t("orch.sleep")
+	if tree.planted<0:
+		return t("orch.wait",{name=book.names[id]})
+	return t("orch.clear" if tree.next<=sim.s.time else "orch.next",{n=ceili(tree.next-sim.s.time),crop=crop})
 
 func objective_text()->String:
 	var sim = app.sim
@@ -438,6 +536,13 @@ func objective_text()->String:
 				line = t("watch.signal")
 			elif tower and tower.progress>=1:
 				line = t("watch.ready")
+	if w.mode!="active":
+		if player.patron>=0 and not s.orchard.has(player.patron):
+			line = t("orch.hint",{name=book.names[player.patron]})
+		elif "core:patron" in discoveries and player.patron<0 and s.built==0:
+			line = t("orch.help")
+	if player.patron>=0 and w.mode!="active" and s.orchard.has(player.patron) and s.orchard[player.patron].count==0:
+		line = tree_line(player.patron)
 	return line
 
 func update():
@@ -464,7 +569,8 @@ func admin(col):
 		var extra = stack(col,true)
 		for k in ["fruit","plum","undo"]:
 			button(extra,t(k),app.adjust.bind(0,k),false,190)
-		button(extra,t("watch.launch"),app.watch_lab,false,215)
+		button(extra,t("watch.launch"),app.watch_lab,false,190)
+		button(extra,t("orch.launch"),app.orchard_lab,false,181)
 	elif admin_tab==1:
 		var select := OptionButton.new()
 		col.add_child(select)
@@ -474,10 +580,11 @@ func admin(col):
 		select.select(keys.find(selection))
 		select.item_selected.connect(func(i):selection=keys[i];show_page("admin"))
 		var a = book.actions[selection]
-		label(col,t(selection+".tip"))
+		label(col,branch_title(selection),16,HONEY)
+		paragraph(col,t(selection+".tip"),880,17)
 		var fields := {}
 		var line = stack(col,true)
-		var editable = {"land":["radius","power"],"spell":["cost","radius","power"],"hand":["radius"],"build":["cost"],"sail":[]}
+		var editable = {"land":["radius","power"],"spell":["cost","radius","power"],"hand":["radius"],"build":["cost"],"sail":[],"view":[],"grove":["cost"] if "sow" in a.effects else ["radius"]}
 		for k in editable[a.type]:
 			var step_size := .01 if k=="power" and a.type=="land" else (.1 if k in ["power","radius"] else 1.)
 			var minimum := 0. if k=="cost" else (.4 if k=="radius" else (.1 if a.type=="land" else 1.))
@@ -515,7 +622,10 @@ func show_log(value:String):
 	events.reverse()
 	for e in events:
 		if value in e.kind and lines.size()<10:
-			lines.append("%d s   ·   %s   ·   %s   ·   %s   ·   %s" % [int(e.time),e.actor,t(e.kind),str(e.detail),str(e.p.snapped(Vector2.ONE*.1))])
+			var desc = t(e.kind)
+			if e.kind.begins_with("orch.") and e.detail is int and e.detail>=0 and e.detail<book.names.size():
+				desc = t(e.kind,{name=book.names[e.detail]})
+			lines.append("%d s   ·   %s   ·   %s   ·   %s   ·   %s" % [int(e.time),e.actor,desc,str(e.detail),str(e.p.snapped(Vector2.ONE*.1))])
 	report.text = "\n".join(lines)
 
 func tab(index:int):

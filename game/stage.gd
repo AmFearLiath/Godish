@@ -23,6 +23,7 @@ var pitch := .69
 var time := 0.0
 var kick := 0.
 var last_count := -1
+var last_sites := []
 
 func _ready():
 	var noise := FastNoiseLite.new()
@@ -48,6 +49,11 @@ func _ready():
 		obj.mesh.surface_set_material(0,mat)
 		meshes[str(obj.name)] = obj.mesh
 	library.free()
+	var leaves = meshes.tuft.surface_get_material(0).duplicate()
+	leaves.set_shader_parameter("orchard",true)
+	var tree = preload("res://pip_tree.gd").new()
+	for kind in ["fruit","plum","wood"]:
+		meshes["orch."+kind] = tree.grow(kind,leaves)
 	soil.shader = preload("res://earth.gdshader")
 	sea.shader = preload("res://sea.gdshader")
 	soil.set_shader_parameter("grain",grain)
@@ -306,8 +312,11 @@ func show_world(sim,dt:float,actor:String,tool:String,held:int,playing:bool,net)
 	lighting(sim.s.hour)
 	weather.update(self,sim,dt)
 	beacon_at = sim.watch.tower(sim).get("p",Vector2.INF)
-	if not land.dirty.is_empty() or sim.s.houses.size()!=last_count:
-		rebuild(sim.s.houses)
+	var plots = sim.s.orchard.values()
+	var sites = plots.map(func(tree):return tree.p)
+	if not land.dirty.is_empty() or sim.s.houses.size()+plots.size()!=last_count or sites!=last_sites:
+		last_sites = sites
+		rebuild(sim.s.houses+plots)
 	if not centre:
 		ghost = model("hut")
 		ghost_glass.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
@@ -333,9 +342,10 @@ func show_world(sim,dt:float,actor:String,tool:String,held:int,playing:bool,net)
 	var a = sim.effective(sim.book.actions[tool])
 	ring.visible = playing and valid
 	eye.visible = ring.visible
-	ghost.visible = ring.visible and a.type=="build"
+	var planting:bool = a.get("context")=="plot"
+	ghost.visible = ring.visible and (a.type=="build" or planting)
 	if ring.visible:
-		var ground := land.world(point)
+		var ground := land.world(sim.s.folk[resident].p if resident>=0 and a.get("context")=="resident" else point)
 		ground.y = maxf(ground.y,0)
 		ring.position = ground+Vector3.UP*.114
 		ring.scale = Vector3.ONE*(a.radius if a.type!="hand" else .46)
@@ -344,16 +354,36 @@ func show_world(sim,dt:float,actor:String,tool:String,held:int,playing:bool,net)
 		eye.scale = Vector3.ONE*clampf(distance/18.,.55,2.4)*(1+profile.b*.002)
 		lamp.light_energy = 4. if hover>=0 or resident>=0 else 1.8
 		if ghost.visible:
-			var allowed:bool = sim.s.wood>=a.cost and sim.foundation(point)
+			var allowed:bool = sim.orchard.clear_site(sim,profile.patron,point) if planting else sim.s.wood>=a.cost and sim.foundation(point)
 			if allowed and tool==sim.watch.TOWER:
 				allowed = point.length()>=8 and sim.watch.tower(sim).is_empty()
-			ghost.mesh = meshes[a.asset]
+			var crop := "fruit"
+			if planting and profile.patron>=0:
+				crop = sim.orchard.crop(sim,sim.s.folk[profile.patron],actor)
+			ghost.mesh = meshes["orch."+crop if planting else a.asset]
+			ghost.scale = Vector3.ONE*(.45 if planting else 1.)
 			ghost.position = ground
 			ghost_glass.albedo_color = Color("77ffe74a") if allowed else Color("ff534449")
 			if not allowed:
 				lamp.light_color = Color("ff4233")
 	show_courier(sim.s.post,dt)
 	var keep := {}
+	for id in sim.s.orchard:
+		var tree = sim.s.orchard[id]
+		var key = "tree"+str(id)
+		keep[key] = true
+		if not dolls.has(key):
+			dolls[key] = model("orbit")
+		var plant = dolls[key]
+		var age = sim.s.time-tree.planted
+		var kind = tree.kind if tree.kind!="" else sim.orchard.crop(sim,sim.s.folk[id],tree.actor)
+		plant.mesh = meshes["orbit" if tree.planted<0 else "orch."+kind]
+		plant.position = land.world(tree.p)
+		plant.rotation.y = float(id)*1.73
+		plant.scale = Vector3.ONE*(.72 if tree.planted<0 else lerpf(.15,1.,smoothstep(0.,sim.cfg.ripen,age)))
+		if tree.planted<0:
+			plant.position.y += .14
+			plant.rotation.y += time*.7
 	for m in sim.s.folk:
 		var key = -m.id-1
 		keep[key] = true
@@ -361,6 +391,13 @@ func show_world(sim,dt:float,actor:String,tool:String,held:int,playing:bool,net)
 			dolls[key] = puppet(m.id)
 			dolls[key].position = land.world(m.p)
 		var d = dolls[key]
+		var mark:bool = playing and a.get("context")=="resident" and a.type=="grove" and sim.orchard.candidate(sim,actor,m.id)==""
+		if mark and d.get_child_count()==1:
+			var halo := model("orbit",d)
+			halo.position.y = .12
+			halo.scale = Vector3.ONE*.53
+		if d.get_child_count()>1:
+			d.get_child(1).visible = mark
 		d.position = d.position.lerp(land.world(m.p),minf(1,dt*14))
 		animate(d,m,dt)
 	for x in sim.s.items:

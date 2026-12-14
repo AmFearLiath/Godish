@@ -12,6 +12,10 @@ const STROKES = {
 	"back":[[14,6,4,16,14,26],[5,16,28,16]]
 }
 const ART = {
+	"pip":preload("res://interface/art/pip.svg"),
+	"seed":preload("res://interface/art/seed.svg"),
+	"mask":preload("res://interface/art/mask.svg"),
+	"trail":preload("res://interface/art/trail.svg"),
 	"core:hand":preload("res://interface/art/hand.svg"),
 	"core:hut":preload("res://interface/art/hut.svg"),
 	"core:mill":preload("res://interface/art/mill.svg"),

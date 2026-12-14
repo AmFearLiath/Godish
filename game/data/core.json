@@ -19,7 +19,10 @@
 		"max_objects": 64,
 		"regrow": 12,
 		"work": 16,
-		"cap": 100
+		"cap": 100,
+		"ripen": 12,
+		"harvest": 48,
+		"balance_gap": 6
 	},
 	"names": [
 		"Eydis",
@@ -45,7 +48,9 @@
 			"need": {},
 			"effects": [],
 			"asset": "eye",
-			"sfx": "pick"
+			"sfx": "pick",
+			"group": "core:acts",
+			"quick": true
 		},
 		"core:up": {
 			"type": "land",
@@ -58,7 +63,9 @@
 				"lift"
 			],
 			"asset": "orbit",
-			"sfx": "earth"
+			"sfx": "earth",
+			"group": "core:terrain",
+			"quick": true
 		},
 		"core:down": {
 			"type": "land",
@@ -71,7 +78,9 @@
 				"sink"
 			],
 			"asset": "orbit",
-			"sfx": "earth"
+			"sfx": "earth",
+			"group": "core:terrain",
+			"quick": true
 		},
 		"core:flat": {
 			"type": "land",
@@ -84,7 +93,9 @@
 				"level"
 			],
 			"asset": "orbit",
-			"sfx": "earth"
+			"sfx": "earth",
+			"group": "core:terrain",
+			"quick": true
 		},
 		"core:hut": {
 			"type": "build",
@@ -97,7 +108,9 @@
 				"rest"
 			],
 			"asset": "hut",
-			"sfx": "build"
+			"sfx": "build",
+			"group": "core:build",
+			"quick": true
 		},
 		"core:mill": {
 			"type": "build",
@@ -112,7 +125,10 @@
 				"produce"
 			],
 			"asset": "mill",
-			"sfx": "build"
+			"sfx": "build",
+			"group": "core:build",
+			"preview": true,
+			"quick": true
 		},
 		"core:shrine": {
 			"type": "build",
@@ -128,7 +144,9 @@
 				"pray"
 			],
 			"asset": "sun",
-			"sfx": "build"
+			"sfx": "build",
+			"group": "core:build",
+			"quick": true
 		},
 		"core:feast": {
 			"type": "spell",
@@ -145,7 +163,10 @@
 				"fruit"
 			],
 			"asset": "fruit",
-			"sfx": "grow"
+			"sfx": "grow",
+			"group": "core:magic",
+			"preview": true,
+			"quick": true
 		},
 		"core:boo": {
 			"type": "spell",
@@ -162,7 +183,95 @@
 				"wood"
 			],
 			"asset": "moon",
-			"sfx": "quake"
+			"sfx": "quake",
+			"group": "core:magic",
+			"preview": true,
+			"quick": true
+		},
+		"core:inspect": {
+			"type": "view",
+			"group": "core:folk",
+			"glyph": "seal",
+			"context": "inspect",
+			"asset": "eye",
+			"icon": "◇",
+			"sfx": "pick",
+			"cost": 0,
+			"power": 1,
+			"radius": 0.6,
+			"need": {},
+			"effects": [
+				"inspect"
+			]
+		},
+		"core:follow": {
+			"type": "view",
+			"group": "core:folk",
+			"glyph": "trail",
+			"context": "resident",
+			"asset": "eye",
+			"icon": "◇",
+			"sfx": "pick",
+			"cost": 0,
+			"power": 1,
+			"radius": 0.6,
+			"need": {},
+			"effects": [
+				"follow"
+			]
+		},
+		"core:patron": {
+			"type": "grove",
+			"group": "core:folk",
+			"glyph": "pip",
+			"context": "resident",
+			"asset": "fruit",
+			"icon": "◇",
+			"sfx": "grow",
+			"cost": 0,
+			"power": 1,
+			"radius": 1.2,
+			"need": {
+				"b": 1
+			},
+			"effects": [
+				"appoint"
+			]
+		},
+		"core:plant": {
+			"type": "grove",
+			"group": "core:terrain",
+			"glyph": "seed",
+			"context": "plot",
+			"asset": "fruit",
+			"icon": "◇",
+			"sfx": "grow",
+			"cost": 4,
+			"power": 1,
+			"radius": 1.2,
+			"need": {
+				"patron": 1
+			},
+			"effects": [
+				"sow"
+			]
+		}
+	},
+	"groups": {
+		"core:build": {
+			"glyph": "core:hut"
+		},
+		"core:terrain": {
+			"glyph": "core:up"
+		},
+		"core:acts": {
+			"glyph": "core:hand"
+		},
+		"core:magic": {
+			"glyph": "vesper:vespers"
+		},
+		"core:folk": {
+			"glyph": "mask"
 		}
 	}
 }
