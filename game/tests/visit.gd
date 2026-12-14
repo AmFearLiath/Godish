@@ -42,6 +42,10 @@ func begin():
 	link.result.connect(func(code):
 		print("reply ",code)
 		if phase==1 and code=="denied":
+			phase = 8
+			link.request("council.guild",Vector2.ZERO,-1)
+		elif phase==8 and code=="denied" and sim.s.council.marks==1:
+			print("PASS shared council and host-only spending")
 			phase = 2
 		elif phase==5 and code=="denied":
 			print("PASS guest read-only after rejoin")

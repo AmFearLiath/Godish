@@ -11,7 +11,7 @@ func check(ok,label:String):
 		print("PASS ",label)
 
 func snap(key:String):
-	if shots and not key.begins_with("ui-") and not ("watch" in OS.get_cmdline_user_args() and key.begins_with("watch")) and not "full" in OS.get_cmdline_user_args():
+	if shots and key!="council" and not ("ui" in OS.get_cmdline_user_args() and key.begins_with("ui-")) and not ("watch" in OS.get_cmdline_user_args() and key.begins_with("watch")) and not "full" in OS.get_cmdline_user_args():
 		await get_tree().create_timer(.08).timeout
 		return
 	await get_tree().create_timer(.34 if shots else .06).timeout
@@ -38,6 +38,7 @@ func layout_checks(app):
 	var screen := get_viewport().get_visible_rect().grow(.5)
 	var edge_ok := true
 	var controls_ok := true
+	var history = app.sim.s.council
 	for lang in ["de","en"]:
 		ui.prefs.language = lang
 		ui.options()
@@ -61,7 +62,7 @@ func layout_checks(app):
 					if button.is_visible_in_tree() and not screen.encloses(button.get_global_rect()):
 						controls_ok = false
 						printerr("CONTROL ",lang,button.name,button.get_global_rect())
-		for key in ["menu","new","overwrite","settings","pause","rights","island","powers","watch","admin"]:
+		for key in ["menu","new","overwrite","settings","pause","rights","island","powers","council","watch","admin"]:
 			ui.show_page(key)
 			await get_tree().process_frame
 			await get_tree().process_frame
@@ -69,6 +70,16 @@ func layout_checks(app):
 				if button.is_visible_in_tree() and not screen.encloses(button.get_global_rect()):
 					controls_ok = false
 					printerr("PAGE ",lang,key,button.text,button.get_global_rect())
+		app.sim.s.council = app.book.council.initial()
+		for path in app.book.council.data.paths:
+			for level in path.levels:
+				app.sim.s.council.owned.append(level.id)
+		app.sim.s.council.round = 13
+		ui.show_page("council")
+		await get_tree().process_frame
+		await get_tree().process_frame
+		check(screen.encloses(ui.overlay.get_child(1).get_child(0).get_global_rect()),"festival layout "+lang)
+		app.sim.s.council = history
 		ui.show_page("settings")
 		for tab in ui.SETTINGS:
 			ui.change_section(tab)
@@ -119,6 +130,8 @@ func inspect_ui(app):
 	press_key(KEY_TAB)
 	press_key(KEY_2)
 	check(app.tool=="core:hut","custom shortcut")
+	press_key(KEY_R)
+	check(ui.page=="council","council shortcut")
 	press_key(KEY_I)
 	check(ui.page=="island","island shortcut")
 	await snap("ui-island")
@@ -290,6 +303,9 @@ func run(app):
 	await snap("arch")
 	app.start_lab()
 	app.watch_lab()
+	ui.show_page("council")
+	await snap("council")
+	ui.back()
 	sim = app.sim
 	var w = sim.s.watch
 	check(w.mode=="active" and app.tracking,"storm watch lab")

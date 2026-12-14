@@ -1,6 +1,6 @@
 extends "res://interface/skin.gd"
 
-const SECTIONS = ["powers","island","watch"]
+const SECTIONS = ["powers","island","council","watch"]
 const SETTINGS = {
 	"ui.hud":["language","size","compact","goals","tips","contrast","motion"],
 	"ui.input":["layout","swap","speed"],
@@ -139,14 +139,18 @@ func show_page(key:String):
 	var col = stack(margin,false,12)
 	if key in SECTIONS:
 		var nav = stack(col,true,12)
-		for entry in [["powers","book","ui.powers","Tab"],["island","seal","ui.isle","I"],["watch","watch:guide","watch","J"]]:
-			row_button(nav,entry[1],t(entry[2])+"     "+entry[3],show_page.bind(entry[0]),key==entry[0],285)
+		for entry in [["powers","book","ui.powers","Tab"],["island","seal","ui.isle","I"],["council","seal","c.title","R"],["watch","watch:guide","watch","J"]]:
+			tile(nav,entry[1],t(entry[2])+"    "+entry[3],show_page.bind(entry[0]),207,49,26,17).set_active(key==entry[0])
 		spacer(nav)
 		button(nav,t("skip")+"   Esc",back,false,134,16)
 		rule(col)
 		var content = stack(col,true)
 		content.size_flags_vertical = Control.SIZE_EXPAND_FILL
-		if key=="watch":
+		if key=="council":
+			var council = preload("res://interface/council_page.gd").new()
+			content.add_child(council)
+			council.setup(self)
+		elif key=="watch":
 			var journal = preload("res://logbook.gd").new()
 			content.add_child(journal)
 			journal.setup(self)
@@ -396,7 +400,7 @@ func assign(i:int):
 	flash(t("ui.slotdone",{n=(i+1)%10,name=t(power)}))
 
 func price(id:String)->String:
-	var a = book.actions[id]
+	var a = app.sim.effective(book.actions[id])
 	return "    ·    "+str(int(a.cost))+" "+t("wood" if a.type=="build" else "e") if a.cost>0 else ""
 
 func requirements(id:String)->String:

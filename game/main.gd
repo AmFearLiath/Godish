@@ -329,6 +329,18 @@ func action(p:Vector2,target:=-1)->bool:
 	return code==""
 
 func outcome(e:Dictionary):
+	if e.kind.begins_with("c."):
+		if e.kind=="c.next":
+			return
+		if e.kind=="c.festival":
+			for m in sim.s.folk:
+				stage.burst(m.p,Color("ffd58e"),2.4)
+		if e.kind=="c.adopt":
+			ui.flash(book.t(e.kind,{name=book.t("c."+e.detail)}))
+		else:
+			ui.flash(book.t("c."+e.detail if e.kind=="c.festival" else e.kind))
+		sound("bell")
+		return
 	if e.kind.begins_with("watch."):
 		if e.kind in ["watch.shock","watch.return","watch.calm"]:
 			return
@@ -348,7 +360,7 @@ func outcome(e:Dictionary):
 		ui.flash(book.t("watch.turn" if e.kind=="watch.saved" and sim.s.watch.rafts.is_empty() else e.kind))
 		last_said = e.time
 	elif e.kind=="action":
-		var a = book.actions[e.detail]
+		var a = sim.effective(book.actions[e.detail])
 		if a.type=="spell" and ui.prefs.shake:
 			stage.kick = .08
 		sound(a.sfx)
@@ -391,8 +403,8 @@ func _input(event):
 			else:
 				start_lab()
 			return
-		if event.keycode in [KEY_J,KEY_I,KEY_TAB] and (ui.page=="game" or ui.page in ui.SECTIONS):
-			var section = {KEY_J:"watch",KEY_I:"island",KEY_TAB:"powers"}[event.keycode]
+		if event.keycode in [KEY_J,KEY_I,KEY_TAB,KEY_R] and (ui.page=="game" or ui.page in ui.SECTIONS):
+			var section = {KEY_J:"watch",KEY_I:"island",KEY_TAB:"powers",KEY_R:"council"}[event.keycode]
 			if section=="powers" and ui.page=="game":
 				ui.power = tool
 			if section=="island" and stage.resident>=0:

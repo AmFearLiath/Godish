@@ -24,7 +24,7 @@ func new_world(catalog,number:int):
 	land.generate(number)
 	rng.seed = number
 	watch.configure(book)
-	s = {watch=watch.initial(),schema=2,gen=1,seed=number,uid=Crypto.new().generate_random_bytes(12).hex_encode(),owner=OWNER,
+	s = {watch=watch.initial(),schema=3,council=book.council.initial(),gen=1,seed=number,uid=Crypto.new().generate_random_bytes(12).hex_encode(),owner=OWNER,
 		time=0.,hour=0.,wood=cfg.timber,players={},folk=[],items=[],houses=[],built=0,serial=0,
 		post=mail.initial(),events=[],sequence=0,packages=book.versions.duplicate(),test=false,shards=0,steps=0}
 	locks.clear()
@@ -59,6 +59,7 @@ func event(kind:String,p:Vector2,actor:String=OWNER,detail=null):
 	if s.events.size()>48:
 		s.events.pop_front()
 	happened.emit(e)
+	book.council.observe(self,e)
 
 func react(m:Dictionary,state:String,seconds:float):
 	m.state = state
@@ -87,12 +88,14 @@ func grant(cap:String,enabled:bool):
 func act(actor:String,id:String,p:Vector2,target:=-1)->String:
 	if not s.players.has(actor) or not p.is_finite():
 		return "invalid"
+	if id.begins_with("council."):
+		return book.council.order(self,actor,id)
 	if id in watch.ORDERS:
 		return watch.order(self,actor,id)
 	var limit := 27 if id==watch.GUIDE else 22
 	if not book.actions.has(id) or absf(p.x)>limit or absf(p.y)>limit:
 		return "invalid"
-	var a = book.actions[id]
+	var a = effective(book.actions[id])
 	var user = s.players[actor]
 	if actor!=OWNER and not rights.get(a.type,false):
 		return "denied"
@@ -138,6 +141,10 @@ func act(actor:String,id:String,p:Vector2,target:=-1)->String:
 		if not cast(actor,p,a):
 			return "empty"
 		user.e -= a.cost
+		if tradition("divine","echo"):
+			s.council.echo[actor] = (s.council.echo[actor]+1)%3
+			if s.council.echo[actor]==0:
+				user.e += a.cost*.5
 	last[actor] = s.time
 	event("action",p,actor,id)
 	return ""
@@ -244,6 +251,23 @@ func hand(actor:String,p:Vector2,target:int,radius:float)->String:
 	event("drop",p,actor,target)
 	return ""
 
+func tradition(path:String,id:String)->bool:
+	return s.council.active.get(path)==id
+
+func celebrating(id:String)->bool:
+	return s.council.until>s.time and s.council.festival==id
+
+func effective(action:Dictionary)->Dictionary:
+	if action.type=="build" and celebrating("harvest"):
+		var plan = action.duplicate()
+		plan.cost = roundf(action.cost*.8)
+		return plan
+	if action.type=="spell" and tradition("divine","circle"):
+		var boosted = action.duplicate()
+		boosted.radius *= 1.25
+		return boosted
+	return action
+
 func cast(actor:String,p:Vector2,a:Dictionary)->bool:
 	var hit := false
 	for effect in a.effects:
@@ -296,6 +320,13 @@ func tick(dt:float):
 			b.clock = 0.
 			if "produce" in book.actions[b.plan].effects:
 				s.wood += 2
+				if tradition("village","table"):
+					var hungry = s.folk[0]
+					for m in s.folk:
+						if m.hunger>hungry.hunger:
+							hungry = m
+					if hungry.hunger>=65:
+						hungry.hunger -= 24.
 				if not s.items.any(func(x):return x.kind=="fruit" and x.p.distance_to(b.p)<3):
 					spawn("fruit",b.p+Vector2(0,2))
 			if "pray" in book.actions[b.plan].effects:

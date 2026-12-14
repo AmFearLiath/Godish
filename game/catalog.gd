@@ -1,5 +1,6 @@
 extends RefCounted
 
+var council = preload("res://council.gd").new()
 var actions := {}
 var plants := {}
 var tuning := {}
@@ -17,6 +18,8 @@ const LANGS = ["de","en"]
 func start(meshes:Dictionary,files:=["core","vesper","watch"])->bool:
 	assets = meshes
 	words = JSON.parse_string(FileAccess.get_file_as_string("res://data/words.json"))
+	if not council.load_data(self):
+		return false
 	for id in files:
 		var pack = JSON.parse_string(FileAccess.get_file_as_string("res://data/"+id+".json"))
 		if not pack is Dictionary or not register(pack):
@@ -114,4 +117,4 @@ func valid(id:String,d)->bool:
 	return d.type=="hand" or not d.effects.is_empty()
 
 func profile()->String:
-	return JSON.stringify([versions,actions,plants,tuning,watch_rules,voyages]).sha256_text()
+	return JSON.stringify([versions,actions,plants,tuning,watch_rules,voyages,council.data]).sha256_text()

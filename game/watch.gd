@@ -225,9 +225,10 @@ func tick(sim,dt:float):
 	if w.course.is_empty() or w.fuel<=0:
 		return
 	# Consumption follows time under sail only. Waiting to make a plan is free.
-	var step := minf(w.fuel,dt)
-	w.fuel = maxf(0.,w.fuel-step)
-	var budget:float = step*rules.speed*(1.25 if w.won>=2 else 1.)*(1.-w.wind*.22)
+	var rate := .82 if sim.tradition("sea","oil") else 1.
+	var step := minf(w.fuel/rate,dt)
+	w.fuel = maxf(0.,w.fuel-step*rate)
+	var budget:float = step*rules.speed*(1.25 if w.won>=2 else 1.)*(1. if sim.celebrating("tide") else 1.-w.wind*.22)
 	while budget>0 and not w.course.is_empty():
 		var target:Vector2 = w.course[0]
 		var d:Vector2 = target-w.ship
@@ -246,6 +247,11 @@ func tick(sim,dt:float):
 			w.manifest.append(survivor)
 			w.rescued += 1
 			sim.event("watch.saved",w.ship,w.captain,w.rescued)
+			if sim.tradition("sea","pilot"):
+				w.course = route(w.ship,next_target(w))
+				w.blocked = w.course.is_empty()
+				if w.blocked:
+					sim.event("watch.blocked",w.ship,w.captain)
 	if w.rafts.is_empty() and w.ship.distance_to(w.port)<.85:
 		arrive(sim)
 	elif w.fuel<=0:
@@ -262,6 +268,9 @@ func arrive(sim):
 	if w.won>=chapters.size() and (w.record<=0. or w.elapsed<w.record):
 		w.record = w.elapsed
 	sim.s.wood += reward.wood
+	if sim.tradition("sea","mercy") and w.sparks==0:
+		var user = sim.s.players[w.captain]
+		user.e = minf(sim.cfg.cap,user.e+6*w.rescued)
 	for m in sim.s.folk:
 		if m.p.distance_to(b.p)<rules.crew or m.p.length()<3.:
 			sim.belief.notice(m,w.captain,"r","watch.return")

@@ -1,0 +1,135 @@
+{
+	"schema": 1,
+	"paths": [
+		{
+			"key": "village",
+			"icon": "core:hut",
+			"levels": [
+				{
+					"id": "guild",
+					"icon": "core:hut",
+					"cost": 1,
+					"gate": "built",
+					"need": 0
+				},
+				{
+					"id": "hearth",
+					"icon": "core:mill",
+					"cost": 3,
+					"gate": "built",
+					"need": 2
+				},
+				{
+					"id": "table",
+					"icon": "core:feast",
+					"cost": 5,
+					"gate": "post",
+					"need": 2
+				}
+			]
+		},
+		{
+			"key": "divine",
+			"icon": "core:shrine",
+			"levels": [
+				{
+					"id": "prayer",
+					"icon": "core:shrine",
+					"cost": 2,
+					"gate": "shards",
+					"need": 1
+				},
+				{
+					"id": "circle",
+					"icon": "e",
+					"cost": 3,
+					"gate": "shards",
+					"need": 2
+				},
+				{
+					"id": "echo",
+					"icon": "vesper:vespers",
+					"cost": 5,
+					"gate": "post",
+					"need": 3
+				}
+			]
+		},
+		{
+			"key": "sea",
+			"icon": "watch:guide",
+			"levels": [
+				{
+					"id": "oil",
+					"icon": "watch:beacon",
+					"cost": 2,
+					"gate": "built",
+					"need": 1
+				},
+				{
+					"id": "pilot",
+					"icon": "watch:guide",
+					"cost": 3,
+					"gate": "voyages",
+					"need": 1
+				},
+				{
+					"id": "mercy",
+					"icon": "watch:haven",
+					"cost": 6,
+					"gate": "voyages",
+					"need": 3
+				}
+			]
+		}
+	],
+	"intro": [
+		{
+			"gift": 1,
+			"stock": 2,
+			"done": 1
+		},
+		{
+			"witness": 3,
+			"found": 1,
+			"stock": 3
+		},
+		{
+			"done": 1,
+			"ritual": 2,
+			"returning": 1
+		}
+	],
+	"rounds": [
+		{
+			"gift": 2,
+			"stock": 4,
+			"quiet": 1
+		},
+		{
+			"witness": 4,
+			"construction": 2,
+			"ritual": 3
+		},
+		{
+			"stock": 5,
+			"ritual": 3,
+			"dry": 1
+		},
+		{
+			"gift": 3,
+			"construction": 2,
+			"returning": 1
+		},
+		{
+			"witness": 5,
+			"stock": 4,
+			"quiet": 1
+		},
+		{
+			"ritual": 4,
+			"gift": 2,
+			"dry": 1
+		}
+	]
+}

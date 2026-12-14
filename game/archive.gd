@@ -11,7 +11,7 @@ static func valid(data,book)->bool:
 	if not data is Dictionary or not data.get("state") is Dictionary or not data.get("heights") is PackedFloat32Array or not data.get("rng") is int:
 		return false
 	var s = data.state
-	if s.get("schema")!=2 or s.get("gen")!=1 or s.get("packages")!=book.versions or data.heights.size()!=97*97:
+	if s.get("schema")!=3 or s.get("gen")!=1 or s.get("packages")!=book.versions or data.heights.size()!=97*97:
 		return false
 	if not s.get("seed") is int or not s.get("uid") is String or s.get("owner")!="host" or not s.get("test") is bool:
 		return false
@@ -76,7 +76,7 @@ static func valid(data,book)->bool:
 	for b in s.houses:
 		if not book.actions.has(b.get("plan")) or book.actions[b.plan].type!="build" or not s.players.has(b.get("actor")) or not book.number(b.get("progress"),0,1) or not book.number(b.get("clock"),0,100):
 			return false
-	return watch_valid(s,book)
+	return watch_valid(s,book) and book.council.valid(s,book)
 
 static func watch_valid(s,book)->bool:
 	var w = s.get("watch")
@@ -123,6 +123,12 @@ static func restore(data,book):
 		data.state.schema = 2
 		data.state.watch = Watch.initial()
 		data.state.packages = book.versions.duplicate()
+	if data is Dictionary and data.get("state") is Dictionary and data.state.get("schema")==2:
+		if data.state.has("council"):
+			return null
+		data = data.duplicate(true)
+		data.state.schema = 3
+		data.state.council = book.council.initial()
 	if not valid(data,book):
 		return null
 	var sim = Sim.new()

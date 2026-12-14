@@ -3,6 +3,7 @@ var ui
 var app
 var title:Label
 var status:Label
+var council_button:Button
 var goal:Label
 var stats := {}
 var dock := {}
@@ -81,6 +82,8 @@ func setup(hud):
 	ui.icon(sub,"pin",15)
 	ui.caps(sub,t("ui.aim"),12)
 	goal = ui.paragraph(task,"",267,16,ui.CREAM)
+	council_button = ui.button(self,"",ui.show_page.bind("council"),false,157,15)
+	council_button.focus_mode = Control.FOCUS_NONE
 	var info = ui.panel(self,10)
 	var top = ui.stack(info,true,8)
 	ui.spacer(top,4)
@@ -149,15 +152,19 @@ func refresh():
 	goal.text = ui.objective_text()
 	objective.visible = ui.prefs.goals or (w.mode=="active" and (w.blocked or w.fuel<=0))
 	objective.size.y = maxf(76,goal.get_combined_minimum_size().y+54)
+	council_button.visible = s.council.marks>0 or app.book.council.completed(s.council)>=2
+	council_button.text = t("c.prompt",{n=s.council.marks})
+	council_button.position = Vector2(17,objective.position.y+(objective.size.y+3 if objective.visible else 0.))
 	logbook.text = t("ui.watch")+"   J" if w.mode!="active" else "%d/%d    ·    %d s    J"%[w.rescued,w.rescued+w.rafts.size(),ceili(w.fuel)]
 	logbook.add_theme_color_override("font_color",ui.DANGER if w.mode=="active" and w.fuel<8 else ui.CREAM)
 	for id in dock:
 		if previous_tool!=app.tool:
 			dock[id].set_active(id==app.tool)
 		dock[id].set_locked(not id in player.known)
-	if previous_tool!=app.tool:
-		previous_tool = app.tool
-		active.text = "   "+t(app.tool)+ui.price(app.tool)+"   "
+	previous_tool = app.tool
+	var text := "   "+t(app.tool)+str(ui.price(app.tool))+"   "
+	if active.text!=text:
+		active.text = text
 		active.reset_size()
 	update_hint(sim,player)
 

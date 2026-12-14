@@ -1,4 +1,248 @@
 {
+	"c.harvest": {
+		"de": "Erntefest",
+		"en": "Harvest feast"
+	},
+	"c.tide": {
+		"de": "Flutwende",
+		"en": "Turning tide"
+	},
+	"c.harvest.tip": {
+		"de": "Sättigt alle um 35. Bauen kostet einen Inseltag lang 20 % weniger Holz, auf ganze Bündel gerundet.",
+		"en": "Reduces everyone's hunger by 35. Buildings cost 20% less timber for one island day, rounded to whole bundles."
+	},
+	"c.tide.tip": {
+		"de": "Den ganzen Inseltag bremst der Sturm den Segler nicht. Auch für die laufende Fahrt.",
+		"en": "Ignore storm slowdown for one island day, including the current voyage."
+	},
+	"c.plan": {
+		"de": "{name} feiern    ·    3 Siegel",
+		"en": "Celebrate {name}    ·    3 seals"
+	},
+	"c.duration": {
+		"de": "{name}    ·    noch {n} s",
+		"en": "{name}    ·    {n} s left"
+	},
+	"c.firstgift": {
+		"de": "Eine Person isst dein Geschenk",
+		"en": "A villager eats your gift"
+	},
+	"c.title": {
+		"de": "Inselrat",
+		"en": "Island council"
+	},
+	"c.round": {
+		"de": "Rat {n}   ·   {m} Siegel",
+		"en": "Council {n}   ·   {m} seals"
+	},
+	"c.two": {
+		"de": "Erfülle zwei Anliegen für die nächste Runde. Jedes bringt ein Siegel.",
+		"en": "Meet two requests to advance. Each earns one seal."
+	},
+	"c.next": {
+		"de": "Nächste Runde",
+		"en": "Next round"
+	},
+	"c.skip": {
+		"de": "Drittes Anliegen auslassen",
+		"en": "Skip third request"
+	},
+	"c.seal": {
+		"de": "Ein Siegel für den Inselrat   ·   R",
+		"en": "A seal for the island council   ·   R"
+	},
+	"c.adopt": {
+		"de": "Tradition aktiv   ·   {name}",
+		"en": "Tradition active   ·   {name}"
+	},
+	"c.active": {
+		"de": "Aktiv",
+		"en": "Active"
+	},
+	"c.choose": {
+		"de": "Aktivieren",
+		"en": "Activate"
+	},
+	"c.learn": {
+		"de": "Lernen und aktivieren   ·   {n} Siegel",
+		"en": "Learn and activate   ·   {n} seals"
+	},
+	"c.previous": {
+		"de": "Lerne zuerst die vorherige Tradition.",
+		"en": "Learn the previous tradition first."
+	},
+	"c.need": {
+		"de": "Meilenstein ausstehend",
+		"en": "Milestone required"
+	},
+	"c.insufficient": {
+		"de": "Zu wenige Siegel.",
+		"en": "Not enough seals."
+	},
+	"c.docked": {
+		"de": "Seefahrt nur im Hafen ändern.",
+		"en": "Change seafaring traditions in port."
+	},
+	"c.village": {
+		"de": "Dorf",
+		"en": "Village"
+	},
+	"c.divine": {
+		"de": "Glaube",
+		"en": "Belief"
+	},
+	"c.sea": {
+		"de": "Seefahrt",
+		"en": "Seafaring"
+	},
+	"c.switch": {
+		"de": "Eine Tradition je Weg ist aktiv. Gelernte Traditionen kannst du kostenlos wechseln.",
+		"en": "One active tradition per path. Switch learned traditions for free."
+	},
+	"c.guest": {
+		"de": "Ihr erfüllt die Anliegen gemeinsam. Der Gastgeber trifft die Entscheidungen.",
+		"en": "Requests are shared. The host chooses traditions."
+	},
+	"c.guild": {
+		"de": "Zimmerleute",
+		"en": "Carpenters"
+	},
+	"c.guild.tip": {
+		"de": "Jeder Arbeitsschritt bringt 25 % mehr Baufortschritt.",
+		"en": "Each construction step contributes 25% more progress."
+	},
+	"c.hearth": {
+		"de": "Feuerstelle",
+		"en": "Hearth"
+	},
+	"c.hearth.tip": {
+		"de": "Im Schlaf erholen sich die Bewohner 35 % schneller.",
+		"en": "Villagers recover 35% faster while asleep."
+	},
+	"c.table": {
+		"de": "Lange Tafel",
+		"en": "Long table"
+	},
+	"c.table.tip": {
+		"de": "Jede Mühle versorgt bei der Produktion zusätzlich die hungrigste Person ab 65 Hunger mit einer Mahlzeit.",
+		"en": "At each production cycle, mills also feed the hungriest villager at 65 hunger or more."
+	},
+	"c.prayer": {
+		"de": "Morgengesang",
+		"en": "Morning song"
+	},
+	"c.prayer.tip": {
+		"de": "Das persönliche Gebet eines Bewohners bringt eine zusätzliche Essenz.",
+		"en": "A villager’s personal prayer grants one extra essence."
+	},
+	"c.circle": {
+		"de": "Runenkreis",
+		"en": "Rune circle"
+	},
+	"c.circle.tip": {
+		"de": "Alle Wunder wirken in einem 25 % größeren Radius. Auch Donnerwort erreicht mehr Menschen.",
+		"en": "All miracle radii grow by 25%. Thunder also reaches more people."
+	},
+	"c.echo": {
+		"de": "Widerhall",
+		"en": "Echo"
+	},
+	"c.echo.tip": {
+		"de": "Jedes dritte erfolgreiche Wunder gibt dir die Hälfte seiner Essenzkosten zurück.",
+		"en": "Every third successful miracle refunds half its essence cost."
+	},
+	"c.oil": {
+		"de": "Lampenöl",
+		"en": "Lamp oil"
+	},
+	"c.oil.tip": {
+		"de": "Unter Segeln verbraucht das Leuchtfeuer 18 % weniger Brennstoff.",
+		"en": "The beacon burns 18% less fuel while under sail."
+	},
+	"c.pilot": {
+		"de": "Lotsengilde",
+		"en": "Pilots’ guild"
+	},
+	"c.pilot.tip": {
+		"de": "Nach jeder Rettung setzt der Segler selbst Kurs zum nächsten Floß oder nach Hause. Du kannst jederzeit umlenken.",
+		"en": "After each rescue the crew heads to the next raft or home. You may redirect the ship at any time."
+	},
+	"c.mercy": {
+		"de": "Stille See",
+		"en": "Still waters"
+	},
+	"c.mercy.tip": {
+		"de": "Bei Heimkehr ohne Blitz erhält die letzte steuernde Gottheit sechs Essenz pro geretteter Person.",
+		"en": "Returning without lightning grants the last pilot six essence per rescued person."
+	},
+	"c.festival": {
+		"de": "Lichterfest",
+		"en": "Festival of lights"
+	},
+	"c.feast": {
+		"de": "Lichterfest   ·   3 Siegel",
+		"en": "Festival of lights   ·   3 seals"
+	},
+	"c.festtip": {
+		"de": "Alle essen und erholen sich. Einen Inseltag lang geben Gebete eine Essenz mehr.",
+		"en": "Everyone eats and rests. Prayers give one more essence for one island day."
+	},
+	"c.remaining": {
+		"de": "Lichterfest   ·   noch {n} s",
+		"en": "Festival of lights   ·   {n} s left"
+	},
+	"c.prompt": {
+		"de": "R   ·   {n} Siegel",
+		"en": "R   ·   {n} seals"
+	},
+	"c.learned": {
+		"de": "Gelernt",
+		"en": "Learned"
+	},
+	"c.cost": {
+		"de": "{n} Siegel",
+		"en": "{n} seals"
+	},
+	"task.gift": {
+		"de": "Verschiedene Bewohner essen deine Geschenke",
+		"en": "Different villagers eat your gifts"
+	},
+	"task.stock": {
+		"de": "Holzbündel von Hand ins Zentrum bringen",
+		"en": "Drag timber bundles to the centre"
+	},
+	"task.witness": {
+		"de": "Verschiedene Zeugen durch Gaben oder Schrecken prägen",
+		"en": "Affect different witnesses with gifts or scares"
+	},
+	"task.found": {
+		"de": "Ein Sonnenauge im Zentrum sichern",
+		"en": "Secure a sun eye at the centre"
+	},
+	"task.done": {
+		"de": "Ein Gebäude fertigstellen",
+		"en": "Finish a building"
+	},
+	"task.construction": {
+		"de": "Verschiedene Gebäudearten fertigstellen",
+		"en": "Complete different types of buildings"
+	},
+	"task.ritual": {
+		"de": "Wunder mit mindestens 5 m Abstand wirken",
+		"en": "Cast miracles at least 5 m apart"
+	},
+	"task.returning": {
+		"de": "Eine Rettungsfahrt vollenden",
+		"en": "Finish a rescue voyage"
+	},
+	"task.quiet": {
+		"de": "Ohne Blitz heimkehren",
+		"en": "Return without lightning"
+	},
+	"task.dry": {
+		"de": "Ohne Nachlegen von Holz heimkehren",
+		"en": "Return without adding timber"
+	},
 	"ui.construction": {
 		"de": "Im Bau   ·   {n} %",
 		"en": "Under construction   ·   {n}%"

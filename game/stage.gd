@@ -330,7 +330,7 @@ func show_world(sim,dt:float,actor:String,tool:String,held:int,playing:bool,net)
 	var profile = sim.s.players[actor]
 	var color:Color = {"kind":Color("ffb838"),"dread":Color("be59ff"),"both":Color("ff6c92"),"neutral":Color("78ffe0")}[profile.title]
 	lamp.light_color = lamp.light_color.lerp(color,dt*4)
-	var a = sim.book.actions[tool]
+	var a = sim.effective(sim.book.actions[tool])
 	ring.visible = playing and valid
 	eye.visible = ring.visible
 	ghost.visible = ring.visible and a.type=="build"

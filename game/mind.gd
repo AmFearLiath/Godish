@@ -29,7 +29,7 @@ func step(m:Dictionary,dt:float):
 		if m.state=="flee" and m.path.is_empty():
 			route(m,m.p+Vector2.RIGHT.rotated(m.id+sim.s.time)*3.,"flee")
 		elif m.state=="sleep":
-			m.energy = minf(100,m.energy+dt*14)
+			m.energy = minf(100,m.energy+dt*(18.9 if sim.tradition("village","hearth") else 14.))
 		if m.state!="flee":
 			return
 	if not m.path.is_empty():
@@ -82,7 +82,7 @@ func step(m:Dictionary,dt:float):
 				return
 			continue
 		sim.react(m,"build",1.3)
-		b.progress = minf(1,b.progress+1./cfg.work)
+		b.progress = minf(1,b.progress+(1.25 if sim.tradition("village","guild") else 1.)/cfg.work)
 		if b.progress>=1:
 			sim.s.built += 1
 			for other in sim.s.folk:
@@ -97,7 +97,7 @@ func step(m:Dictionary,dt:float):
 			var bond = m.links[actor]
 			if bond.b>0:
 				var player = sim.s.players[actor]
-				player.e = minf(cfg.cap,player.e+cfg.prayer)
+				player.e = minf(cfg.cap,player.e+cfg.prayer+int(sim.tradition("divine","prayer"))+int(sim.celebrating("festival")))
 				m.prayer = 0.
 				sim.react(m,"pray",2.5)
 				return

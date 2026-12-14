@@ -101,7 +101,7 @@ func fill():
 
 func power_details():
 	var id = ui.power
-	var action = app.book.actions[id]
+	var action = app.sim.effective(app.book.actions[id])
 	var user = app.sim.s.players[app.actor]
 	var unlocked:bool = id in user.known
 	var pos = ui.prefs.slots.find(id)

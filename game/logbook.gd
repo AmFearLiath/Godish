@@ -97,7 +97,7 @@ func fill(b:Dictionary):
 	if not b:
 		if s.built>0:
 			line(t("watch:beacon.tip"),ui.MINT,16)
-			ui.button(side,t("watch.build",{n=int(app.book.actions[sim.watch.TOWER].cost)}),app.equip.bind(sim.watch.TOWER),true)
+			ui.button(side,t("watch.build",{n=int(sim.effective(app.book.actions[sim.watch.TOWER]).cost)}),app.equip.bind(sim.watch.TOWER),true)
 	elif b.progress<1.:
 		line(t("watch.raise",{n=int(b.progress*100)}),ui.HONEY)
 	elif sim.watch.available(sim):
