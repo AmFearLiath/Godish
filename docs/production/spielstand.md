@@ -1,12 +1,32 @@
 # GODISH · Spielstand und Prüfbericht
 
+**14.12.2026** · [Das Kernrecht](../game-design/kernrecht.md) bringt persönliche Patenschaften, wandelbare Obstbäume und Spielstandformat 4. Die [Popup-Leiste](../technical/oberflaeche.md) ordnet Werkzeuge nach den fünf Hauptkategorien. Die unten aufgeführten Messungen des Grundstands bleiben als Vergleich erhalten.
+
+### Abnahme von Popup-Leiste und Kernrecht
+
+Der [getestete Spielcode 081031b](https://github.com/AmFearLiath/Godish/commit/081031b) basiert auf `34943e1` auf `main` im [Testrepository](https://github.com/AmFearLiath/Godish). Vier neue, selbst gezeichnete Symbole kennzeichnen Bewohner, Folgen, Patenschaft und Pflanzung. Die Kacheln verwenden die bestehenden Holzflächen. Ein Wechsel der Auswahl blendet das neue Fach in 140 ms ein und hebt es in 160 ms an. Das Schließen dauert 100 ms. Die drei Baumvarianten entstehen aus demselben verzweigten Stamm mit gefalteten Blättern, variierter Belaubung und gegebenenfalls Früchten. Das Wachstum, die Windbewegung, der Weg zum markierten Ort und die Pflanzgeste sind im Spiel sichtbar.
+
+[Erste Ernte](../screens/oath.png) · [Bauauswahl](../screens/bar-build.png) · [Kräftebuch](../screens/ui-powers.png) · [Kompaktansicht](../screens/ui-compact.png)
+
+| Prüfung am 14.12.2026 | Ergebnis |
+| --- | --- |
+| `tools/check.ps1` | 57 Logikprüfungen, 62 zur Sturmwacht, 84 zum Rat und 79 zum Kernrecht. 61 Prüfungen im Szenenlauf. Neustart sowie lokaler Gastgeber und Gast bestanden. |
+| Spielstände | Alte Welten aus den Formaten 1 bis 3 eingelesen. Im neuen Format bleiben die Patenschaft, der Ort und die bisherige Ernte erhalten. Ein ungültiger Standort wird abgelehnt. |
+| Lokaler Besuch | Rechte werden im Gastfenster aktualisiert. Der Gast konnte nach Erlaubnis pflanzen. Der Baum blieb beim Wiederbeitritt erhalten und der Gast begann wieder ohne Änderungsrechte. |
+| Grafik | 64 erfolgreiche Prüfungen mit `GODISH.cmd --resolution 1920x1080 --disable-vsync --quit-after 1500 -- capture`. Popup und rechte Tafel bei 1280 × 720, 1280 × 960, 1600 × 720 und 1920 × 1080 im Bild. |
+| Kamerafahrt | 300 Bilder mit sichtbarem HUD bei 1920 × 1080 und Vulkan Forward+ auf der RTX 3060 Laptop. 137,65 FPS im Mittel, 7,26 ms je Bild, 8,89 ms beim 95. Perzentil, maximal 9,72 ms. Am Ende 330 Zeichenaufrufe und rund 297 MiB gemeldeter Grafikspeicher. |
+
+Die Kamerafahrt misst die Rückkehr auf See. Es fehlt eine Langzeitmessung mit sechs Bäumen, vielen Gebäuden und zwei aktiven Spielern. Die Erfahrung mit der Erntefolge und die Spielzeit bis zur letzten Freischaltung brauchen Spieltests mit Menschen. Der nächste Entwurf verbindet die erste Postlieferung mit Veredelung. Dieser Teil ist noch offen.
+
+### Frühere Entwicklungsstände
+
 **14.12.2026** · [Der Inselrat](../game-design/inselrat.md) ergänzt Anliegen, neun Traditionen und drei Feste. Die Veröffentlichung im öffentlichen GitHub-Repository dient nur autorisierten Tests und dem Entwicklungsworkflow. [Proprietäre Bedingungen](../../LICENSE)
 
 **14.12.2026** · [Oberfläche, Steuerung und Bildprüfung](../technical/oberflaeche.md) dokumentiert die Holzrahmen, das Buch und die neue Schnellleiste.
 
 **14.12.2026** · [Die Sturmwacht](sturmwacht.md) ergänzt diesen Grundstand um Seefahrt, eine Feuerwache und drei Rettungsfahrten. Der Küstenstil ist vom Auftraggeber freigegeben.
 
-**Spielbarer Entwicklungsstand 8e29fbe** auf dem Zweig `main`, aufgebaut auf GitHub-Stand `f3ff20c`. Das ist der erste gemeinsam spielbare Inselabschnitt. Ein einstündiger Spieltest mit Menschen und die Freigabe für öffentliche Netzwerke stehen aus.
+**Historischer Grundstand 8e29fbe** auf dem Zweig `main`, aufgebaut auf GitHub-Stand `f3ff20c`. Das ist der erste gemeinsam spielbare Inselabschnitt. Ein einstündiger Spieltest mit Menschen und die Freigabe für öffentliche Netzwerke stehen aus.
 
 ![Eydis vor dem Kiefernwald](../screens/pip.png)
 
@@ -23,7 +43,9 @@
 | Rechts ziehen, Rad | Umkreisen, neigen und zoomen |
 | Links klicken oder ziehen | Werkzeug anwenden, Gegenstand greifen und ablegen |
 | Umschalt + Linksklick mit Greifen am Boden eines eigenen Gebäudes | Als Gastgeber rückbauen, halbe Holzkosten abgerundet zurück |
-| 1 bis 0 oder Werkzeugleiste | Frei belegbare Plätze. Die Standardbelegung endet mit Letzte Ernte. |
+| Kategorie anklicken | Zweite Leiste öffnen, wechseln oder schließen. Esc geht eine Ebene zurück. |
+| Bewohner → Patenschaft | Eine bekannte Person wählen und den Pflanzort bestimmen. Die Personenseite im Buch bietet dieselbe Auswahl. |
+| 1 bis 0 oder Schnellplatz anklicken | Frei belegbare Plätze. Die Standardbelegung endet mit Letzte Ernte. |
 | Tab, I | Kräfte und Schnellplätze, Inselvolk und Kameraverfolgung |
 | F über einer Person, Pos1, G | Folgen, zurück zur Mitte, nächstes Sonnenauge oder Kurier |
 | R | Inselrat, Anliegen, Traditionen und Feste |
@@ -55,11 +77,11 @@ Das sind Zielzeiten. Im automatisierten Test lassen sich die Ziele deutlich schn
 
 ## Werkstatt und lokaler Besuch
 
-F3 kopiert die laufende Solowelt. Die Kopie ist klar gekennzeichnet und kann keine regulären Welten speichern. Bewohnerzustände, letzte Erinnerung, Uhrzeit, Lager, Hunger, Beziehungen, Essenz, Simulationsgeschwindigkeit und Performance lassen sich prüfen. Eingriffe in die Beziehungen betreffen die ganze Gruppe. Zehn Geländeoperationen sind bis zur nächsten Bauänderung rücknehmbar. Der Ereignisverlauf umfasst 48 Einträge und lässt sich nach Ereignis-ID filtern. Das Protokoll enthält technische IDs.
+F3 kopiert die laufende Solowelt. „Kernrecht testen“ bereitet Eydis und den ersten Kern vor. Im Reiter Inhalte stehen die Kategorien der Werkzeuge, die Reichweite der Patenschaft, die Kosten der Pflanzung und die Freischaltbedingungen. Im Protokoll lassen sich Pflanzungen und Erntewechsel mit `orch.` finden. Die Kopie ist klar gekennzeichnet und kann keine regulären Welten speichern. Bewohnerzustände, letzte Erinnerung, Uhrzeit, Lager, Hunger, Beziehungen, Essenz, Simulationsgeschwindigkeit und Performance lassen sich prüfen. Eingriffe in die Beziehungen betreffen die ganze Gruppe. Zehn Geländeoperationen sind bis zur nächsten Bauänderung rücknehmbar. Der Ereignisverlauf umfasst 48 Einträge und lässt sich nach Ereignis-ID filtern. Das Protokoll enthält technische IDs.
 
 Im Reiter Inhalte ein Werkzeug, einen Bauplan oder ein Wunder auswählen. Passende Parameter und vorhandene Schwellen ändern, übernehmen und direkt ausprobieren. „Entwurf exportieren“ schreibt die Aktionsdefinitionen nach `user://draft.json`. Laden prüft Schema, Paketstand, Typ, Effekte und Werte. Test verwerfen stellt die ursprünglichen Definitionen und die Solowelt wieder her. Kein allgemeiner Asset- oder Übersetzungseditor. Bestehende Freischaltungen bleiben auch bei angehobenen Schwellen erhalten.
 
-Für Koop zwei Prozesse auf einem Rechner starten. Der Besitzer öffnet über Esc einen lokalen Besuch, die andere Instanz wählt „Lokal besuchen“. ENet ist an 127.0.0.1, Port 35462 gebunden. Der Gast startet lesend. Der Host gibt Greifen samt Antippen, Bauen, Gelände, Wunder sowie Schiff und Leuchtfeuer einzeln frei. Entzug beendet einen laufenden Griff. Ein Wiederbeitritt erhält die Welt und die Beziehung der einzelnen Gastrolle ohne die vorherigen Rechte. Der Host speichert. Keine Konten, LAN-Freigabe, Einladungscodes oder öffentliche Dienste.
+Für Koop zwei Prozesse auf einem Rechner starten. Der Besitzer öffnet über Esc einen lokalen Besuch, die andere Instanz wählt „Lokal besuchen“. ENet ist an 127.0.0.1, Port 35462 gebunden. Der Gast startet lesend. Der Host gibt Greifen samt Antippen, Bauen, Gelände, Wunder, Patenschaften sowie Schiff und Leuchtfeuer einzeln frei. Entzug beendet einen laufenden Griff. Ein Wiederbeitritt erhält die Welt und die Beziehung der einzelnen Gastrolle ohne die vorherigen Rechte. Der Host speichert. Keine Konten, LAN-Freigabe, Einladungscodes oder öffentliche Dienste.
 
 ## Quellstand und Produktion
 
@@ -71,7 +93,9 @@ Für Koop zwei Prozesse auf einem Rechner starten. Der Besitzer öffnet über Es
 | watch.gd, chart.gd, logbook.gd, seascape.gd | Schifffahrt, Navigation, Logbuch, Sturm und Feuerwache |
 | stage.gd und Shader | Kamera, Raycasts, Trimesh-Kollision, MultiMesh, Gelenkanimation, Licht, Wasser und Materialschichten |
 | catalog.gd und data | Versionierte JSON-Pakete, Schlüssel, Bedingungen, Effekte und Übersetzungen |
-| archive.gd | Version 3 mit Übernahme der Versionen 1 und 2, vollständige Höhen, Spielzustand und Zufallsgenerator. Temporäre Datei schreiben, rücklesen, gültigen Vorgänger kopieren, umbenennen |
+| interface/action_bar.gd | Kategoriebaum, Untermenüs, Seitenwechsel, Markierungen, Mausflächen und Schnellplätze |
+| orchard.gd, pip_tree.gd | Patenschaften, Wegprüfung, Erntegeschichte, drei eigene Baumvarianten mit Blattwerk und Früchten |
+| archive.gd | Version 4 mit Übernahme der Versionen 1 bis 3, vollständige Höhen, Spielzustand und Zufallsgenerator. Temporäre Datei schreiben, rücklesen, gültigen Vorgänger kopieren, umbenennen |
 | visit.gd | ENet, gemeinsames Aktionsmodell, Rollen, Griffsperre, Sequenzprüfung, Zustand bis zehnmal pro Sekunde, vollständige Höhen bei Änderung |
 
 Die zweite interne Definition `vesper:vespers` nutzt vier bestehende Bausteine einschließlich Zielradius und die Effekte `scare`, `grow` und `plum`. Das Kernpaket ist separat ladbar. Die Daten erlauben Kombinationen der registrierten Effekte. Eine neue Pflanzenart mit eigener Mechanik braucht weiterhin Code. Sprachtexte werden per Schlüssel in `data/words.json` mit benannten Feldern ausgewählt. Die englische Fassung ist der Rückfall. Die Oberfläche verwendet Systemschriften mit Rückfall auf verfügbare Schriften. Registrierungs- und Darstellungscode referenzieren keine fremden Modellpakete.
@@ -83,7 +107,7 @@ Die zweite interne Definition `vesper:vespers` nutzt vier bestehende Bausteine e
 
 ## Prüfungen und Messungen des Grundstands vom 13.12.2026
 
-`.\tools\check.ps1` aus PowerShell im Projektordner führt Import, Logik, Prozessneustart, Spielablauf und ENet aus. Logs liegen in `.run`. Der Starter wurde zudem mit `GODISH.cmd --headless --quit-after 2000 -- smoke` ausgeführt. Die Testwelt nutzt eigene Dateinamen.
+`.\tools\check.ps1` aus PowerShell im Projektordner führt Import, Logik, Sturmwacht, Inselrat, Kernrecht, Prozessneustart, Spielablauf und ENet aus. Logs liegen in `.run`. Der Starter wurde zudem mit `GODISH.cmd --headless --quit-after 2000 -- smoke` ausgeführt. Die Testwelt nutzt eigene Dateinamen.
 
 | Prüfung | Beobachtung |
 | --- | --- |
@@ -95,7 +119,7 @@ Die zweite interne Definition `vesper:vespers` nutzt vier bestehende Bausteine e
 | Langlauf | 36.000 Schritte zu 0,1 Sekunden nach den Briefen. Zustand blieb validierbar, Personen auf begehbarem Grund. Beschleunigter Logiktest ohne Rendering oder menschliche Spielbewertung. |
 | Einschränkung der Umgebung | Beim Headless-Start im eingeschränkten Windows-Konto meldete Godot fehlenden Zugriff auf den Systemzertifikatsspeicher. Lokale Tests liefen durch. Beim grafischen Lauf außerhalb der Sandbox trat die Meldung nicht auf. |
 
-**Grafiklauf** mit `GODISH.cmd --resolution 1920x1080 --disable-vsync --quit-after 1500 -- capture`. Der Test überschreibt die Referenzbilder in `docs/screens`. Maschine mit i7-12700H, 31,7 GiB RAM und RTX 3060 Laptop mit 6144 MiB VRAM. Windows, Godot 4.7.2 stable ed1daf0bf, Vulkan Forward+, Schatten, SSAO, 2× MSAA. Vor und nach der Messung per Bildpuffer exakt 1920 × 1080 geprüft. Bei 300 Frames eines Kameraschwenks über Seed 9103 nach Aufwärmen ergaben sich **97,51 FPS** im Mittel, **10,26 ms** mittlere Framezeit, **11,72 ms** beim 95. Perzentil und **12,78 ms** als Maximum. Am Messende 203 Zeichenaufrufe, 110,15 MiB statischer Godot-Speicher und 313,14 MiB vom Renderer gemeldeter Grafikspeicher. Die Messung schließt Import, Speichern, Screenshot-Auslesen und dauerndes Formen des Bodens aus.
+**Grafiklauf des Grundstands** mit `GODISH.cmd --resolution 1920x1080 --disable-vsync --quit-after 1500 -- capture`. Der Test überschreibt die Referenzbilder in `docs/screens`. Maschine mit i7-12700H, 31,7 GiB RAM und RTX 3060 Laptop mit 6144 MiB VRAM. Windows, Godot 4.7.2 stable ed1daf0bf, Vulkan Forward+, Schatten, SSAO, 2× MSAA. Vor und nach der Messung per Bildpuffer exakt 1920 × 1080 geprüft. Bei 300 Frames eines Kameraschwenks über Seed 9103 nach Aufwärmen ergaben sich **97,51 FPS** im Mittel, **10,26 ms** mittlere Framezeit, **11,72 ms** beim 95. Perzentil und **12,78 ms** als Maximum. Am Messende 203 Zeichenaufrufe, 110,15 MiB statischer Godot-Speicher und 313,14 MiB vom Renderer gemeldeter Grafikspeicher. Die Messung schließt Import, Speichern, Screenshot-Auslesen und dauerndes Formen des Bodens aus.
 
 Ergänzende Stichprobe im vorherigen Grafiklauf mit derselben Modellbibliothek vor dem letzten Kamerafeinschliff. In der Lastphase 5,8 bis 6,7 % Prozess-CPU über alle logischen Prozessoren, 914 bis 921 MiB Arbeitssatz und 98 % Auslastung der gesamten NVIDIA-GPU über nvidia-smi. Keine isolierte GPU-Zeit pro Frame. Ein zweiter Rechner, 50/100 Bewohner und längere Lastspitzen sind noch nicht vermessen.
 

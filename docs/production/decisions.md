@@ -66,3 +66,9 @@ Siehe [Beautiful Madness – Creative Identity](../game-design/creative-identity
 ## 14.12.2026 · Sturmwacht
 
 Der Auftraggeber hat die zweite Fassung des Küstenstils bestätigt. Die [Art Bible](../game-design/art-bible.md) gilt für neue Inhalte. Die Sturmwacht erweitert die bestehende Insel. Landbrücken verändern auch die schiffbaren Wege. Hilfe auf See kommt als dauerhafte Verbesserung ins Dorf zurück. Die Entscheidung zwischen Lagerholz und einem Blitz hat über die Feuerwache einen persönlichen Zeugen. Das dritte interne Paket führt eine gemeinsame Fahrt und das eigene Gastrecht für Schiff und Feuer ein. [Spielanleitung und Prüfbericht](sturmwacht.md)
+
+## 14.12.2026 · Werkzeuge und persönliche Bindungen
+
+Die fünf Hauptgruppen und die Werkzeuge stammen aus den Paketen. Ein zweiter, animierter Holzrahmen trägt genau eine Ebene des Baums. Der Platz über der Insel bleibt frei, wenn niemand die Auswahl braucht. Das Buch bleibt der Ort für die gesamte Sammlung und die zehn Tastenzuordnungen. [Umsetzung und Bedienung](../technical/oberflaeche.md)
+
+Die erste zusätzliche Rolle erhält eine Person, die eine prägende Begegnung mit der Gottheit hatte. Der Apfelkern aus der [Humor Bible](../game-design/humor-bible.md) wird zur sichtbaren Erinnerung. Die [Patenschaft](../game-design/kernrecht.md) verwendet die vorhandenen Wege, Essenz, Nahrungsmittel, das Holzlager und die persönlichen Beziehungen. Ein neuer Berufsbildschirm würde die Entscheidung vom Ort der Handlung entfernen. Die nächste Erweiterung soll deshalb eine Folge der Ernte sein.

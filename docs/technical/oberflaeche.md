@@ -2,7 +2,17 @@
 
 Stand 14.12.2026 · [Start](../../README.md) · [Küstenstil](../game-design/art-bible.md)
 
-![Spielansicht mit Schnellleiste und Vorräten](../screens/ui-hud.png)
+![Bauauswahl über den Kategorien und eigenen Schnellplätzen](../screens/bar-build.png)
+
+## Popup-Leiste
+
+**Bauen, Terraformen, Aktionen, Zauber und Bewohner** bleiben unten an derselben Stelle. Ein Klick öffnet die Auswahl darüber. Ein weiterer Klick wechselt die Kategorie oder schließt sie. Das rote Holz zeigt die geöffnete Kategorie, die kleine goldene Spitze die Kategorie des ausgerüsteten Werkzeugs. Im geschlossenen Zustand steht der Werkzeugname über der Leiste. Ein Schloss verweist auf fehlende Freigaben, Mittel oder Voraussetzungen. Der Hinweis nennt den konkreten Grund. Ein Klick auf eine noch unbekannte Kraft zeigt ihre Bedingungen im Buch.
+
+Eine türkise Raute markiert neue Werkzeuge und ihre übergeordneten Kategorien bis zur Auswahl oder für höchstens eine Minute. Unter **Aktionen → Seefahrt** erscheint nach dem ersten Bau die Navigation. „An Bord“ folgt dem Segler, sobald er da ist. **Bewohner → Untersuchen** führt von Personen und Patenbäumen zur jeweiligen Biografie, von Bauten zum Bauplan und vom Schiff zur Seekarte. Bei Gegenständen erscheint ein Hinweis zur Verwendung. „Folgen“ richtet die Kamera auf eine angeklickte Person. „Patenschaft“ öffnet nach der ersten persönlichen Bindung das [Kernrecht](../game-design/kernrecht.md).
+
+**Esc** oder der Rückpfeil geht eine Ebene zurück. Ein Klick in die Welt schließt das Popup und verbraucht diesen Klick. Beim Ablegen über der Leiste bleibt der Gegenstand am Ausgangsort. Bei vielen Einträgen blätterst du mit Pfeilen. Die Menüanimationen lassen sich in den Einstellungen abschalten.
+
+[Grundansicht](../screens/ui-hud.png) · [Gelände](../screens/bar-terrain.png) · [Patenschaft](../screens/oath.png)
 
 ## Bedienung
 
@@ -10,7 +20,7 @@ Die linke Tafel trägt das Augensiegel und zeigt Glaube, Respekt und Angst. Rech
 
 | Eingang | Funktion |
 | --- | --- |
-| Buch oder Tab | Kräfte nach Hand und Gelände, Bauen, Wundern und Seefahrt. Eintrag wählen, Bedingungen und Kosten lesen und ausrüsten. |
+| Buch oder Tab | Kräfte nach den fünf Kategorien der Leiste. Eintrag wählen, Bedingungen und Kosten lesen und ausrüsten. |
 | Ziffern 1 bis 0 im Buch | Die ausgewählte Kraft einem Platz zuordnen. Belegt sie bereits einen Platz, tauschen die beiden Plätze. Eine neue Kraft ersetzt die bisherige Belegung. Alle Kräfte bleiben im Buch verfügbar. |
 | Ziffern 1 bis 0 auf der Insel | Zugewiesene Kraft verwenden. Eine gesperrte Kraft öffnet ihre Bedingungen. Die Standardbelegung lässt sich im Buch wiederherstellen. |
 | Siegel oder I | Inselvolk mit Dorfstand, Erinnerung, Hunger, Kraft und Bindungen. Eine Person auswählen und ihr mit der Kamera folgen. |
@@ -41,17 +51,38 @@ ui.row_button(column, "watch:guide", ui.t("ui.watch"), ui.show_page.bind("watch"
 | `skin.gd` | Theme, Schriften, Rahmen, Schilder, Beschriftungen, Balken, Schaltflächen, Zeilen und Kacheln. `tile` verbindet ein Symbol mit einer Beschriftung und einem Befehl. |
 | `tile.gd` | Horizontale und vertikale Kacheln mit Fokus, Mausreaktion, Auswahl und Sperrsymbol. `set_locked` ist ein sichtbarer Hinweis. Die Simulation prüft die tatsächliche Berechtigung. |
 | `timber.gd`, `wood/` | Zehn vorberechnete Holzflächen. Godots StyleBoxTexture teilt sie in neun Bereiche. Die Ecken bleiben erhalten. Kanten und Flächen kacheln mit Anpassung. Der Cache teilt Ressourcen nach Stil, Innenabstand und Kontrast. |
-| `art/`, `emblem.gd` | 17 eigene SVG-Symbole sowie gezeichnetes Siegel, Statuszeichen und Linien. Für neue Aktions-IDs einen Eintrag in ART oder STROKES ergänzen. |
+| `art/`, `emblem.gd` | 21 eigene SVG-Symbole sowie gezeichnetes Siegel, Statuszeichen und Linien. Für neue Aktions-IDs einen Eintrag in ART oder STROKES ergänzen. |
 | `portrait.gd`, `engraving.gd` | Eigenes SubViewport mit Modell aus der Spielbibliothek, Licht und Kompassgravur. Bei reduzierter Bewegung wird das Modell einmalig gerendert. |
+| `action_bar.gd` | Liest den Kategoriebaum, filtert leere Zweige, baut die jeweilige Seite und verwaltet Eingabeflächen, Markierungen und Übergänge. |
 | `hud.gd`, `ledger.gd`, `logbook.gd` im Spielordner | Spielanzeige und Buchseiten. Die ersten beiden Dateien liegen unter `interface/`. Die Seekarte bleibt eine eigenständige Eingabefläche. |
 
 Die Oberfläche verwendet installierte Systemschriften über Godots SystemFont. Unter Windows sind Georgia und Segoe UI die erste Wahl. Es werden keine Schriftdateien verteilt. Deutsche und englische Texte stehen in `game/data/words.json`. Die gezeichneten Quellen stammen aus dem Projekt. Die Holzflächen lassen sich aus dem Projektstamm mit `_engine\Godot_v4.7.2-stable_win64_console.exe --headless --path game --script F:/Godish/tools/timber.gd` neu erzeugen. Danach Godot importieren. Bei einem anderen Projektpfad den absoluten Skriptpfad anpassen.
+
+## Inhaltspakete erweitern
+
+Das Paket meldet Gruppen in `groups` an. Schlüssel tragen den Paketnamen als Präfix. Eine Gruppe ohne `parent` ist eine Hauptkategorie. Eltern zuerst deklarieren oder als Abhängigkeit laden. Ein Eintrag in `actions` verweist mit `group` auf genau eine Gruppe. So bindet die Sturmwacht ihre Unterkategorie ein.
+
+```json
+"groups": {
+  "watch:sea": { "glyph": "watch:guide", "parent": "core:acts" }
+}
+```
+
+| Feld am Werkzeug | Verhalten |
+| --- | --- |
+| `group`, optional `glyph` | Elternkategorie und gemeinsames Symbol. Ohne Symbol greift die Aktions-ID. Das Buch ordnet nach der obersten Kategorie. |
+| `need` | Mindestwerte für Respekt, Angst, Glaube, fertige Gebäude, Heimkehrten oder ausgewählte Patenschaft. Die Prüfung in `belief.gd` gilt für alle Zugänge. |
+| `preview`, `quick` | Vor Entdeckung im Popup sichtbar beziehungsweise Teil der Standardbelegung. Gespeicherte persönliche Plätze haben Vorrang. |
+| `context` | `resident` und `inspect` betreffen Weltziele. `plot` prüft die Patenschaft, `unique` den bestehenden Turm, `course` die Navigation und `ship` den Segler. |
+| `type`, `effects` | Lokale Ansichten laufen über `view`. Weltänderungen prüft der Gastgeber anhand von Aktion, Recht, Ziel, Kosten und Freischaltung. Die Anzeige erhält Rechte mit dem Weltzustand. |
+
+Gruppen und Werkzeuge benötigen deutsche und englische Namen in `data/words.json`. Werkzeuge brauchen zusätzlich `.tip`. Neue Kombinationen bekannter Effekte können die Daten nutzen. Ein neuer Effekttyp braucht eine Prüfung in `catalog.gd`, die Ausführung und einen Test. Die Werkstatt zeigt den Gruppenpfad zur ausgewählten Aktion. Der Profilabgleich beim Besuch umfasst die Gruppen. Ältere Werkzeugentwürfe behalten beim Einlesen die neuen Gruppenzuordnungen.
 
 ## Prüfung und Grenzen
 
 Die frühere Vorratsleiste begann rechts nahe der Fensterkante und wuchs nach außen. Der Rahmen ist nun rechts verankert und wächst nach links. Das Fenster erweitert bei abweichenden Seitenverhältnissen die nutzbare Fläche. Der Maßstab der Spielanzeige bleibt von den Menüs unabhängig.
 
-- `tools/check.ps1` prüft Spielablauf, Simulation, Neustart und lokalen Besuch. In 31 Szenenprüfungen sind die Grenzen der Schaltflächen, Schnellplatztausch, Sprachwechsel, Kameraverfolgung, Testwelt und Mausklicks auf Logbuch sowie Karte enthalten. Die rechte Leiste wurde in zwölf Kombinationen aus Sprache, Größe und Platzanzahl geprüft.
-- Der Grafiklauf über `GODISH.cmd --resolution 1920x1080 --disable-vsync --quit-after 1500 -- capture ui` schreibt sieben UI-Ansichten in `docs/screens/`. Die zusätzlichen Aufnahmen bei 1280 × 720, 1280 × 960, 1600 × 720 und 1920 × 1080 liegen lokal in `.run`. Am rechten Rand blieben bei Standardgröße rund 17 bis 25 Pixel frei. Die vier Bildpuffer wurden visuell kontrolliert. `capture watch` erneuert zusätzlich die Aufnahmen der Seefahrt und `capture full` die gesamte Serie.
-- Die letzte Kamerafahrt über 300 Bilder auf See erreichte bei 1920 × 1080 mit RTX 3060 Laptop und Vulkan Forward+ im Mittel 140,19 FPS. Die mittlere Bildzeit lag bei 7,13 ms, das 95. Perzentil bei 8,50 ms und das Maximum bei 9,41 ms. Das ist eine kurze Messung im Spiel mit sichtbarem HUD. Offene Modellvorschauen und der Bildexport waren außerhalb des Messintervalls.
+- `tools/check.ps1` prüft Spielablauf, Simulation, Neustart und lokalen Besuch. Die Szenenprüfungen umfassen die Grenzen der Schaltflächen, Schnellplatztausch, Sprachwechsel, Kameraverfolgung, Testwelt und Mausklicks auf Logbuch und Karte. Hinzu kommen dynamische Freischaltungen bei offenem Popup, auslaufende Markierungen, die Vorschau, 20 zusätzliche Testwerkzeuge, Abbruch beim Ablegen über der Leiste und die Patenschaft per Maus. Die rechte Leiste wurde in zwölf Kombinationen aus Sprache, Größe und Platzanzahl geprüft.
+- Der Grafiklauf über `GODISH.cmd --resolution 1920x1080 --disable-vsync --quit-after 1500 -- capture ui` schreibt sieben UI-Ansichten in `docs/screens/`. Die zusätzlichen Aufnahmen bei 1280 × 720, 1280 × 960, 1600 × 720 und 1920 × 1080 liegen lokal in `.run`. Am rechten Rand blieben bei Standardgröße rund 17 bis 25 Pixel frei. Die vier Bildpuffer wurden visuell kontrolliert. `capture council` erneuert den Rat, `capture watch` zusätzlich die Aufnahmen der Seefahrt und `capture full` die gesamte Serie.
+- Die letzte Kamerafahrt über 300 Bilder auf See erreichte bei 1920 × 1080 mit RTX 3060 Laptop und Vulkan Forward+ im Mittel 137,65 FPS. Die mittlere Bildzeit lag bei 7,26 ms, das 95. Perzentil bei 8,89 ms und das Maximum bei 9,72 ms. Das ist eine kurze Messung im Spiel mit sichtbarem HUD. Offene Modellvorschauen und der Bildexport waren außerhalb des Messintervalls.
 - Noch offen sind vollständige Controllerbedienung, ein unabhängiger Lesbarkeitstest, alternative Systemschriften und zusätzliche Sprachen. Die Oberfläche bleibt auf Maus und Tastatur ausgelegt. Zahlenfelder und Auswahllisten nutzen weiterhin die Godot-Eingabelogik.

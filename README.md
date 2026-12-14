@@ -16,6 +16,14 @@ GODISH ist ein humorvolles, visuell ausdrucksstarkes 3D-God-Game für Solo und k
 
 Wähle „Neue Insel“ und „Erschaffen“. Ziehe eine Gruppe Äpfel zur winkenden Eydis. Mit dem Mausrad zoomst du, mit gedrückter rechter Maustaste drehst du die Kamera. F3 öffnet im Solospiel eine Testkopie. Der lokale Besuch unterstützt einen Gast auf demselben Rechner.
 
+## Das Kernrecht
+
+![Patenschaft und erster Apfelbaum](docs/screens/oath.png)
+
+Sobald Eydis den Apfel gegessen hat, wähle **Bewohner → Patenschaft** und klicke sie an. Jetzt bestimmst du mit einem Klick auf freien Boden, wo sie den Kern pflanzt. Schau später wieder vorbei. Was am Baum wächst, hängt davon ab, wie Eydis über dich denkt.
+
+Im Solospiel bringt dich **F3 → Kernrecht testen** direkt zur Standortwahl in einer Testkopie. [Ernten, Beziehungen und die nächsten Entwicklungsschritte](docs/game-design/kernrecht.md)
+
 ## Der Inselrat
 
 Drücke **R**, um drei Anliegen deines Dorfes zu sehen. Für jedes erfüllte Anliegen gibt es ein Siegel. Nach zwei kannst du weiterziehen oder das dritte abschließen. Lerne neun Traditionen für Dorf, Glauben und Seefahrt und stelle ihre Wirkung auf deine aktuelle Aufgabe ein. Später stehen drei Feste zur Wahl.
@@ -25,6 +33,10 @@ Drücke **R**, um drei Anliegen deines Dorfes zu sehen. Für jedes erfüllte Anl
 ![Inselrat im Spiel](docs/screens/council.png)
 
 ## Oberfläche
+
+![Bauauswahl über der Hauptleiste](docs/screens/bar-build.png)
+
+**Bauen, Terraformen, Aktionen, Zauber und Bewohner** öffnen über der Leiste die passende Auswahl. Ein zweiter Klick schließt sie. **Esc** führt eine Ebene zurück. Unter **Aktionen → Seefahrt** erscheint nach dem ersten Gebäude die Navigation.
 
 **Tab** öffnet die Kräfte mit Bauvorschau und zehn frei belegbaren Schnellplätzen. **I** zeigt das Inselvolk und **J** öffnet die Seekarte. Die Einstellungen bieten eine kompakte Leiste, drei Größen für die Spielanzeige, erhöhten Kontrast und getrennte Lautstärkeregler.
 

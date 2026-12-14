@@ -36,7 +36,7 @@ Nach dem Lernen aller neun Traditionen lassen sich drei weitere Siegel für ein 
 - Beim **Lichterfest** erhalten alle 30 Kraft und verlieren 25 Hunger. Persönliche Gebete bringen eine zusätzliche Essenz.
 - Zur **Flutwende** entfällt die Geschwindigkeitsstrafe des Sturms. Brennstoff und Untiefen bleiben wichtig.
 
-Im Koop tragen beide Spieler bei. Der Gastgeber gibt Siegel aus, wechselt Traditionen und schließt Runden ab. Die Testkopie im Solospiel bleibt separat. Ein Spielstand im Format 3 enthält Siegel, erfüllte Anliegen, gelernte und aktive Traditionen, Wunderzähler und Festdauer. Vorhandene Inseln aus Format 1 und 2 starten mit der ersten Ratsrunde. Erreichte Meilensteine bleiben gültig.
+Im Koop tragen beide Spieler bei. Der Gastgeber gibt Siegel aus, wechselt Traditionen und schließt Runden ab. Die Testkopie im Solospiel bleibt separat. Seit Format 3 enthält ein Spielstand Siegel, erfüllte Anliegen, gelernte und aktive Traditionen, Wunderzähler und Festdauer. Vorhandene Inseln aus Format 1 und 2 starten mit der ersten Ratsrunde. Erreichte Meilensteine bleiben gültig.
 
 ## Wie die Balance geprüft wurde
 
@@ -55,7 +55,7 @@ Das misst die Siegelverteilung. Die tatsächliche Dauer, Spielermotivation und S
 
 ## Nächste Spielmechaniken und Testziele
 
-1. **Nach dem ersten Brief** könnte die Schneckenpost eine Entscheidung zwischen Saatgut und einem Küstenplan anbieten. Saatgut eröffnet einen Obstgarten mit Standortwahl. Der Plan zeigt natürliche Ankerplätze, an denen ein Handelspartner anlegen kann. Beide Angebote kehren wieder, damit eine frühe Entscheidung den anderen Weg offenlässt.
+1. Die Standortwahl für Obstbäume ist bereits ab der ersten persönlichen Bindung im [Kernrecht](kernrecht.md) spielbar. Nach dem ersten Brief könnte die Post ein Reis für eine Veredelung bringen. Gegenstände aus dem Garten zählen für bestehende Anliegen erst durch die passenden Handlungen, etwa wenn jemand eine geschenkte Frucht isst.
 2. **Nach der zweiten Heimkehr** könnten Nachbarinseln Tauschangebote machen. Eine Lieferung bindet den einzigen Segler. Im Notfall darf er umkehren. Die Ware kommt zurück, der Handelsgewinn entfällt. Das gibt der Wahl des Abfahrtszeitpunkts Gewicht.
 3. **Nach drei Briefen und drei Heimkehrten** könnte ein gemeinsamer Hafen in Etappen entstehen. Eine Werft schafft Platz für ein zweites Schiff, ein Archiv speichert eine alternative Landschaftsplanung. Beide Etappen sollen neue Handlungen eröffnen und das Sammeln weiterer Prozentboni begrenzen.
 4. **Langzeitprobe** mit hilfsbereitem, furchtorientiertem und gemischtem Spielstil. Zielwerte für die nächste Abstimmung sind eine erste bewusste Wahl innerhalb von fünf Minuten und danach eine neue Wahl oder ein sichtbarer Teilerfolg innerhalb von zehn Minuten aktiver Spielzeit. Bei langen Lücken zuerst die Ziele und ihre Verständlichkeit prüfen. Wenn eine Tradition bei fast allen Testpersonen dauerhaft aktiv bleibt, die Alternativen im gleichen Spielabschnitt gegeneinander messen. Die Zielwerte sind noch nicht durch Spieltests mit Menschen belegt.
