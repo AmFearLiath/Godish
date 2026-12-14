@@ -11,6 +11,9 @@ func check(ok,label:String):
 		print("PASS ",label)
 
 func snap(key:String):
+	if shots and not key.begins_with("watch") and not "full" in OS.get_cmdline_user_args():
+		await get_tree().create_timer(.08).timeout
+		return
 	await get_tree().create_timer(.34 if shots else .06).timeout
 	if shots:
 		await RenderingServer.frame_post_draw
@@ -160,6 +163,76 @@ func run(app):
 	stage.pitch = .98
 	await get_tree().create_timer(.6).timeout
 	await snap("arch")
+	app.start_lab()
+	app.watch_lab()
+	sim = app.sim
+	var w = sim.s.watch
+	check(w.mode=="active" and app.tracking,"storm watch lab")
+	if w.mode!="active":
+		get_tree().quit(1)
+		return
+	for j in 35:
+		sim.tick(.1)
+	app.adjust(23,"hour")
+	stage.yaw = .72
+	stage.pitch = .36
+	stage.distance = 11.6
+	ui.overlay.hide()
+	ui.toast.hide()
+	await get_tree().create_timer(.68).timeout
+	await snap("watch-ship")
+	app.tracking = false
+	stage.aim = Vector2(0,10)
+	app.adjust(31,"hour")
+	stage.yaw = -.78
+	stage.pitch = .35
+	stage.distance = 13.4
+	await get_tree().create_timer(.64).timeout
+	await snap("watch-beacon")
+	ui.overlay.show()
+	ui.toast.show()
+	ui.show_page("watch")
+	await snap("watch-chart")
+	var chart = ui.overlay.find_children("*","Control",true,false).filter(func(x):return x.get_script()==preload("res://chart.gd"))[0]
+	var point = chart.global_position+chart.to_map(w.rafts[0])
+	click(point,true)
+	click(point,false)
+	await get_tree().process_frame
+	check(not w.course.is_empty() and ui.page=="game","chart click")
+	app.tracking = false
+	var goal = w.rafts[0]
+	app.adjust(17,"hour")
+	stage.distance = 10.
+	stage.pitch = .36
+	stage.yaw = .25
+	ui.overlay.hide()
+	ui.toast.hide()
+	while w.ship.distance_to(goal)>6.4 and not w.course.is_empty():
+		sim.tick(.1)
+	stage.aim = goal.lerp(w.ship,.34)
+	await get_tree().create_timer(.64).timeout
+	await snap("watch-rescue")
+	ui.overlay.show()
+	ui.toast.show()
+	for j in 50:
+		sim.tick(.1)
+	app.follow_ship()
+	app.plot(w.port)
+	await get_tree().create_timer(.64).timeout
+	await snap("watch-return")
+	check(w.rescued==1 and not w.course.is_empty(),"return course")
+	if not shots:
+		for i in 200:
+			sim.tick(.1)
+		check(w.mode=="home","arrived in game")
+		ui.show_page("watch")
+		ui.language()
+		await get_tree().process_frame
+		check(ui.overlay.get_child(1).size.y<730,"English report fits")
+		ui.back()
+		app.end_lab()
+		check(app.sim.s.seed==9103 and app.sim.s.watch.won==0,"voyage isolated")
+	check(app.book.missing.is_empty(),"translated keys")
 	if shots:
 		stage.distance = 24
 		stage.pitch = .72
@@ -180,6 +253,7 @@ func run(app):
 		var final = get_viewport().get_texture().get_image().get_size()
 		check(initial==final and initial==Vector2i(1920,1080),"pixel size")
 		print("BENCH ",initial, " to ",final," fps=",300e6/(t-start)," mean=",(t-start)/300000.," p95=",values[284]," max=",values[-1]," static MiB=",OS.get_static_memory_usage()/1048576.," calls=",Performance.get_monitor(Performance.RENDER_TOTAL_DRAW_CALLS_IN_FRAME)," VRAM MiB=",Performance.get_monitor(Performance.RENDER_VIDEO_MEM_USED)/1048576.)
+	stage.weather.gale.stop()
 	app.music.stop()
 	for a in app.effects:
 		a.stop()

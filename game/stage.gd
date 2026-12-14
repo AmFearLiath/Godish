@@ -14,6 +14,7 @@ var eye: MeshInstance3D
 var ring: MeshInstance3D
 var lamp := OmniLight3D.new()
 var soil := ShaderMaterial.new()
+var weather = preload("res://seascape.gd").new()
 var sea := ShaderMaterial.new()
 var aim := Vector2.ZERO
 var distance := 19.0
@@ -36,7 +37,7 @@ func _ready():
 		var mat := ShaderMaterial.new()
 		mat.shader = preload("res://glaze.gdshader")
 		mat.set_shader_parameter("grain",grain)
-		mat.set_shader_parameter("mineral",obj.name in ["stone","sun","moon"])
+		mat.set_shader_parameter("mineral",obj.name in ["stone","sun","moon","beacon"])
 		mat.set_shader_parameter("thatch",obj.name in ["hut","mill","wood"])
 		if obj.name.begins_with("tree"):
 			mat.set_shader_parameter("canopy",true)
@@ -54,6 +55,8 @@ func _ready():
 	var ocean := MeshInstance3D.new()
 	var plane := PlaneMesh.new()
 	plane.size = Vector2(700,700)
+	plane.subdivide_width = 191
+	plane.subdivide_depth = 191
 	ocean.mesh = plane
 	ocean.material_override = sea
 	ocean.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
@@ -94,6 +97,8 @@ func _ready():
 	eye.add_child(lamp)
 	lamp.omni_range = 4
 	lamp.light_energy = 2.4
+	add_child(weather)
+	weather.setup(self,grain)
 
 func model(id:String,parent:Node=self)->MeshInstance3D:
 	var m := MeshInstance3D.new()
@@ -103,6 +108,8 @@ func model(id:String,parent:Node=self)->MeshInstance3D:
 
 func start(terrain:Land):
 	land = terrain
+	beacon_at = Vector2.INF
+	look_height = .64
 	for m in dolls.values():
 		m.queue_free()
 	dolls.clear()
@@ -152,11 +159,14 @@ func rebuild(houses:Array):
 	last_count = houses.size()
 
 func orbit(delta:float):
-	aim = aim.limit_length(22.5)
+	aim = aim.limit_length(39.)
 	distance = clampf(distance,4.2,63)
 	pitch = clampf(pitch,.34,1.34)
 	var target := land.world(aim)
-	target.y = maxf(target.y,.1)+.64
+	var height := 1.93 if sailing else .64
+	height = lerpf(height,2.52,1.-smoothstep(.2,4.2,beacon_at.distance_to(aim)))
+	look_height = lerpf(look_height,height,1.-exp(-delta*8))
+	target.y = maxf(target.y,.1)+look_height
 	var pos := target+Vector3(sin(yaw)*cos(pitch),sin(pitch),cos(yaw)*cos(pitch))*distance
 	pos.y = maxf(pos.y,land.height(Vector2(pos.x,pos.z))+1.1)
 	for i in range(1,13):
@@ -239,6 +249,9 @@ func animate(node:Node3D,m:Dictionary,dt:float):
 
 var visitor:MeshInstance3D
 var centre:MeshInstance3D
+var sailing := false
+var look_height := .64
+var beacon_at := Vector2.INF
 var focus_id := -1
 var point := Vector2.ZERO
 var hover := -1
@@ -261,7 +274,8 @@ func pick(mouse:Vector2):
 		at = Plane(Vector3.UP,0).intersects_ray(start_ray,ray)
 	if at:
 		point = Vector2(at.x,at.z)
-	valid = at!=null and absf(point.x)<22 and absf(point.y)<22
+	var edge := 27. if sailing else 22.
+	valid = at!=null and absf(point.x)<=edge and absf(point.y)<=edge
 
 func near_screen(pos:Vector3,mouse:Vector2,radius:float)->float:
 	if camera.is_position_behind(pos):
@@ -290,6 +304,8 @@ func update_hover(sim,mouse:Vector2):
 func show_world(sim,dt:float,actor:String,tool:String,held:int,playing:bool,net):
 	time += dt
 	lighting(sim.s.hour)
+	weather.update(self,sim,dt)
+	beacon_at = sim.watch.tower(sim).get("p",Vector2.INF)
 	if not land.dirty.is_empty() or sim.s.houses.size()!=last_count:
 		rebuild(sim.s.houses)
 	if not centre:
@@ -329,6 +345,8 @@ func show_world(sim,dt:float,actor:String,tool:String,held:int,playing:bool,net)
 		lamp.light_energy = 4. if hover>=0 or resident>=0 else 1.8
 		if ghost.visible:
 			var allowed:bool = sim.s.wood>=a.cost and sim.foundation(point)
+			if allowed and tool==sim.watch.TOWER:
+				allowed = point.length()>=8 and sim.watch.tower(sim).is_empty()
 			ghost.mesh = meshes[a.asset]
 			ghost.position = ground
 			ghost_glass.albedo_color = Color("77ffe74a") if allowed else Color("ff534449")

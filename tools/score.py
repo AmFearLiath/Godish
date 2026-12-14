@@ -36,3 +36,15 @@ for name,notes in dict(pick=[76,83],grow=[69,73,76,83],quake=[43,38,31],earth=[4
     if name in ['earth','quake','build']:
         mix+=np.convolve(rng.normal(size=len(mix)),np.ones(13)/13,'same')*.36*np.exp(-np.arange(len(mix))/sr*7)
     save(name,mix)
+
+# Circular filtered noise beds for a continuous offshore gale.
+t=np.arange(12*sr)/sr
+def surf(width):
+    raw=rng.normal(size=len(t))
+    return np.convolve(np.r_[raw[1-width:],raw],np.ones(width)/width,'valid')
+swell=.73+.18*np.sin(t*np.pi/3)+.09*np.sin(t*np.pi*7/6)
+save('gale',(surf(91)*.96+surf(26)*.23+surf(4)*.053)*swell+surf(7)*.035)
+mix=np.zeros(4*sr)
+for start,key in [(0,38),(.12,45),(1.21,50)]:
+    note(mix,start,key,2.1,.23,attack=.13)
+save('horn',mix)

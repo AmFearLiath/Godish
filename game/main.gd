@@ -11,6 +11,7 @@ var tool := "core:hand"
 var held := -1
 var turning := false
 var painting := false
+var tracking := false
 var playing := false
 var lab := false
 var original
@@ -96,6 +97,8 @@ func activate(world,who:="host"):
 	stage.pitch = .68
 	stage.focus_id = -1
 	stage.start(sim.land)
+	tracking = false
+	stage.sailing = false
 	tool = "core:hand"
 	last_said = -20.
 	since_save = 0.
@@ -140,6 +143,7 @@ func exit_game():
 	get_tree().quit()
 
 func _exit_tree():
+	stage.weather.gale.stop()
 	music.stop()
 	for a in effects:
 		a.stop()
@@ -232,12 +236,75 @@ func export_draft():
 		f.close()
 	ui.flash(book.t("draft" if f else "failure"))
 
+func watch_lab():
+	if not lab:
+		return
+	var world = Sim.new()
+	world.new_world(book,73)
+	world.admin("host","wood",100)
+	for pair in [["core:hut",Vector2(-4,-3)],[world.watch.TOWER,Vector2(0,10)]]:
+		if world.act("host",pair[0],pair[1])!="":
+			ui.flash(book.t("invalid"))
+			return
+		for i in 450:
+			world.tick(.1)
+			if world.s.houses.back().progress>=1:
+				break
+	world.s.hour = .15
+	activate(world)
+	order("watch.start")
+
+func equip(id:String):
+	ui.show_page("game")
+	choose(id)
+
+func follow_ship():
+	if sim.s.watch.mode=="idle":
+		return
+	equip(sim.watch.GUIDE)
+	tracking = true
+	stage.focus_id = -1
+	stage.distance = 13.5
+	stage.pitch = .43
+	stage.aim = sim.s.watch.ship
+	stage.yaw = sim.s.watch.angle+.86
+
+func order(id:String):
+	if net.guest:
+		net.request(id,Vector2.ZERO,-1)
+		ui.show_page("game")
+		return
+	var err = sim.act(actor,id,Vector2.ZERO)
+	if err!="":
+		ui.flash(book.t(err))
+	elif id=="watch.start":
+		follow_ship()
+		ui.flash(book.t("watch.depart"))
+	elif id=="watch.abort":
+		equip("core:hand")
+	else:
+		ui.show_page("game")
+		ui.flash(book.t(id))
+
+func plot(p:Vector2):
+	if net.guest:
+		net.request(sim.watch.GUIDE,p,-1)
+	else:
+		var err = sim.act(actor,sim.watch.GUIDE,p)
+		if err!="":
+			ui.flash(book.t(err))
+			return
+	follow_ship()
+
 func choose(id:String):
 	if not id in sim.s.players[actor].known:
 		ui.flash(book.t("locked"))
 		return
 	cancel()
 	tool = id
+	stage.sailing = tool==sim.watch.GUIDE
+	if not stage.sailing:
+		tracking = false
 	for k in ui.buttons:
 		ui.highlight(ui.buttons[k],k==tool)
 
@@ -263,7 +330,25 @@ func action(p:Vector2,target:=-1)->bool:
 	return code==""
 
 func outcome(e:Dictionary):
-	if e.kind=="action":
+	if e.kind.begins_with("watch."):
+		if e.kind in ["watch.shock","watch.return","watch.calm"]:
+			return
+		if e.kind=="watch.depart" and net.guest and e.actor==actor:
+			follow_ship()
+		if e.kind=="watch.course":
+			sound("pick")
+			return
+		if e.kind in ["watch.arrive","watch.aborted"]:
+			choose("core:hand")
+		if e.kind=="watch.spark":
+			stage.weather.flash = 1.
+		if e.kind in ["watch.depart","watch.arrive"]:
+			sound("horn")
+		else:
+			sound("quake" if e.kind=="watch.spark" else ("no" if e.kind in ["watch.dark","watch.blocked"] else "bell"))
+		ui.flash(book.t("watch.turn" if e.kind=="watch.saved" and sim.s.watch.rafts.is_empty() else e.kind))
+		last_said = e.time
+	elif e.kind=="action":
 		var a = book.actions[e.detail]
 		if a.type=="spell" and ui.prefs.quality:
 			stage.kick = .08
@@ -307,8 +392,15 @@ func _input(event):
 			else:
 				start_lab()
 			return
+		if event.keycode==KEY_J and ui.page in ["game","watch"]:
+			ui.show_page("watch" if ui.page=="game" else "game")
+			return
 		if ui.page!="game":
 			return
+		if event.keycode==KEY_H:
+			follow_ship()
+		if event.keycode in [KEY_G,KEY_F,KEY_HOME]:
+			tracking = false
 		if event.keycode==KEY_F2:
 			ui.overlay.visible = not ui.overlay.visible
 		if event.keycode==KEY_F5:
@@ -368,6 +460,11 @@ func _unhandled_input(event):
 	elif event.button_index==(MOUSE_BUTTON_RIGHT if ui.prefs.swap else MOUSE_BUTTON_LEFT):
 		stage.pick(event.position)
 		stage.update_hover(sim,event.position)
+		if stage.sailing:
+			for p in sim.s.watch.rafts:
+				if stage.near_screen(Vector3(p.x,1.,p.y),event.position,1.3)<INF:
+					action(p)
+					return
 		if tool=="core:hand" and event.shift_pressed and not net.guest:
 			var code = sim.recycle(actor,stage.point)
 			if not code.is_empty():
@@ -389,7 +486,10 @@ func _process(dt:float):
 	if active:
 		var keys = [[KEY_W,KEY_A,KEY_S,KEY_D],[KEY_Z,KEY_Q,KEY_S,KEY_D],[KEY_UP,KEY_LEFT,KEY_DOWN,KEY_RIGHT]][ui.prefs.layout]
 		var motion = Vector2(int(Input.is_key_pressed(keys[3]))-int(Input.is_key_pressed(keys[1])),int(Input.is_key_pressed(keys[2]))-int(Input.is_key_pressed(keys[0])))
+		if tracking:
+			stage.aim = sim.s.watch.ship
 		if motion!=Vector2.ZERO:
+			tracking = false
 			stage.focus_id = -1
 			stage.aim += motion.normalized().rotated(-stage.yaw)*stage.distance*.62*dt*ui.prefs.speed
 		if stage.focus_id>=0:

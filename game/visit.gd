@@ -124,11 +124,14 @@ func frame(state:Dictionary,changes:PackedFloat32Array,p:Vector2,held:Dictionary
 	if not guest or not remote:
 		return
 	var prev = sim.s.sequence
+	var removed:bool = sim.s.houses.size()>state.houses.size()
 	other = p
 	sim.s = state
 	sim.locks = held
 	if not changes.is_empty():
 		sim.land.heights = changes
+		removed = true
+	if removed:
 		sim.land.refresh()
 	sim.obstacles()
 	for e in state.events:

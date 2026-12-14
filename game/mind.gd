@@ -56,7 +56,7 @@ func step(m:Dictionary,dt:float):
 	if m.carry:
 		if m.p.length()<1.2:
 			m.carry = false
-			sim.s.wood += 1
+			sim.s.wood += 2 if sim.s.watch.won>=1 else 1
 			sim.react(m,"joy",1)
 			return
 		if route(m,Vector2.ZERO,"walk"):
@@ -101,6 +101,8 @@ func step(m:Dictionary,dt:float):
 				m.prayer = 0.
 				sim.react(m,"pray",2.5)
 				return
+	if sim.watch.tend(sim,m):
+		return
 	if sim.s.wood<24 and sim.rng.randf()<.44 and find_item(m,true):
 		return
 	var dest:Vector2 = Vector2.RIGHT.rotated(sim.rng.randf()*TAU)*sim.rng.randf_range(1,8)

@@ -49,7 +49,7 @@ func review(actor:String,announce:=true):
 		var need = sim.book.actions[id].need
 		var ok := true
 		for k in need:
-			if (sim.s.built if k=="built" else p[k])<need[k]:
+			if (sim.s.built if k=="built" else (sim.s.watch.won if k=="voyages" else p[k]))<need[k]:
 				ok = false
 		if ok:
 			p.known.append(id)

@@ -19,9 +19,10 @@ try {
     }
     Invoke-IslandCheck 'import' @('--import')
     Invoke-IslandCheck 'logic' @('--script','res://tests/logic.gd')
+    Invoke-IslandCheck 'watch' @('--script','res://tests/watch.gd')
     Invoke-IslandCheck 'restart' @('--script','res://tests/logic.gd','--','restart')
     Invoke-IslandCheck 'play' @('--quit-after','2400','--','smoke')
-    foreach ($case in @('logic','play')) {
+    foreach ($case in @('logic','play','watch')) {
         if (!(Select-String -LiteralPath ".run/$case.log" -Pattern 'RESULT 0')) {throw $case}
     }
     $server = Start-Process -FilePath $engine -ArgumentList "--path game --headless --log-file `"$run\host.log`" --script res://tests/visit.gd -- host" -PassThru -WindowStyle Hidden

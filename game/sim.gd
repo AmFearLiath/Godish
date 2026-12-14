@@ -13,6 +13,7 @@ var rights := {}
 var rng := RandomNumberGenerator.new()
 var last := {}
 var history := []
+var watch = preload("res://watch.gd").new()
 var mail = preload("res://mail.gd").new()
 signal happened(entry:Dictionary)
 
@@ -22,7 +23,8 @@ func new_world(catalog,number:int):
 	land = Land.new()
 	land.generate(number)
 	rng.seed = number
-	s = {schema=1,gen=1,seed=number,uid=Crypto.new().generate_random_bytes(12).hex_encode(),owner=OWNER,
+	watch.configure(book)
+	s = {watch=watch.initial(),schema=2,gen=1,seed=number,uid=Crypto.new().generate_random_bytes(12).hex_encode(),owner=OWNER,
 		time=0.,hour=0.,wood=cfg.timber,players={},folk=[],items=[],houses=[],built=0,serial=0,
 		post=mail.initial(),events=[],sequence=0,packages=book.versions.duplicate(),test=false,shards=0,steps=0}
 	locks.clear()
@@ -83,7 +85,12 @@ func grant(cap:String,enabled:bool):
 	event("rights",Vector2.ZERO,OWNER,cap)
 
 func act(actor:String,id:String,p:Vector2,target:=-1)->String:
-	if not s.players.has(actor) or not book.actions.has(id) or not p.is_finite() or absf(p.x)>22 or absf(p.y)>22:
+	if not s.players.has(actor) or not p.is_finite():
+		return "invalid"
+	if id in watch.ORDERS:
+		return watch.order(self,actor,id)
+	var limit := 27 if id==watch.GUIDE else 22
+	if not book.actions.has(id) or absf(p.x)>limit or absf(p.y)>limit:
 		return "invalid"
 	var a = book.actions[id]
 	var user = s.players[actor]
@@ -91,6 +98,8 @@ func act(actor:String,id:String,p:Vector2,target:=-1)->String:
 		return "denied"
 	if not id in user.known:
 		return "locked"
+	if a.type=="sail":
+		return watch.pilot(self,actor,p)
 	if a.type=="hand":
 		return hand(actor,p,target,a.radius)
 	if s.time-last.get(actor,-10.)<(.124 if a.type=="land" else .32):
@@ -109,6 +118,10 @@ func act(actor:String,id:String,p:Vector2,target:=-1)->String:
 			return "full"
 		if s.wood<a.cost:
 			return "poor"
+		if id==watch.TOWER:
+			var err = watch.build_error(self,p)
+			if err!="":
+				return err
 		if not foundation(p):
 			return "uneven"
 		s.wood -= a.cost
@@ -137,6 +150,10 @@ func recycle(actor:String,p:Vector2)->String:
 			continue
 		if b.actor!=actor:
 			return "denied"
+		if b.plan==watch.TOWER:
+			if s.watch.mode=="active":
+				return "watch.busy"
+			s.watch.mode = "idle"
 		s.houses.erase(b)
 		s.wood += floorf(book.actions[b.plan].cost*.5)
 		history.clear()
@@ -166,6 +183,7 @@ func obstacles():
 func adapt(actor:String,observed:bool):
 	obstacles()
 	mail.redirect(self)
+	watch.redirect(self)
 	for m in s.folk:
 		var before = m.p
 		m.p = land.safe(before)
@@ -230,6 +248,20 @@ func cast(actor:String,p:Vector2,a:Dictionary)->bool:
 	var hit := false
 	for effect in a.effects:
 		match effect:
+			"shelter":
+				for m in s.folk:
+					if p.distance_to(m.p)>=a.radius:
+						continue
+					var link = m.links[actor]
+					if m.energy>=100 and m.state!="flee" and link.f<=0:
+						continue
+					m.energy = minf(100,m.energy+a.power*10)
+					link.f = maxf(0,link.f-a.power*2)
+					if m.state=="flee":
+						react(m,"idle",1)
+					belief.notice(m,actor,"r","watch.calm")
+					hit = true
+				belief.review(actor)
 			"scare":
 				for m in s.folk:
 					if p.distance_to(m.p)<a.radius and m.state!="flee":
@@ -251,6 +283,7 @@ func tick(dt:float):
 	s.time += dt
 	s.hour = fposmod(s.hour+dt/cfg.day,1.)
 	mail.tick(self,dt)
+	watch.tick(self,dt)
 	if int(old/cfg.regrow)!=int(s.time/cfg.regrow):
 		for kind in ["wood","fruit"]:
 			if s.items.filter(func(x):return x.kind==kind).size()<7:

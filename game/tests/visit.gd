@@ -20,7 +20,13 @@ func begin():
 		assets[str(m.name)] = m.mesh
 	lib.free()
 	book.start(assets)
-	sim.new_world(book,83)
+	sim.new_world(book,73)
+	if host:
+		sim.admin("host","wood",100)
+		for pair in [["core:hut",Vector2(-4,-3)],[sim.watch.TOWER,Vector2(0,10)]]:
+			sim.act("host",pair[0],pair[1])
+			for j in 400:
+				sim.tick(.1)
 	old = sim.land.height(point)
 	link.name = "Visit"
 	root.add_child(link)
@@ -29,10 +35,10 @@ func begin():
 		if phase==0:
 			phase = 1
 			link.request("core:up",point,-1)
-		elif phase==4 and sim.land.height(point)>old+.4:
+		elif phase==4 and sim.land.height(point)>old+.4 and not sim.s.watch.course.is_empty():
 			print("PASS rejoin")
 			phase = 5
-			link.request("core:up",point,-1))
+			link.request("watch:guide",sim.s.watch.port,-1))
 	link.result.connect(func(code):
 		print("reply ",code)
 		if phase==1 and code=="denied":
@@ -50,6 +56,7 @@ func _process(_dt):
 	if host:
 		if link.received==1 and phase==0:
 			sim.grant("land",true)
+			sim.grant("sail",true)
 			phase = 1
 		if phase==1 and sim.land.height(point)>old+.4:
 			print("PASS host confirmed terrain")
@@ -66,6 +73,13 @@ func _process(_dt):
 		link.request("core:up",point,-1)
 	elif phase==3 and sim.land.height(point)>old+.4:
 		print("PASS terrain replicated")
+		phase = 6
+		link.request("watch.start",Vector2.ZERO,-1)
+	elif phase==6 and sim.s.watch.mode=="active":
+		phase = 7
+		link.request("watch:guide",sim.s.watch.rafts[0],-1)
+	elif phase==7 and not sim.s.watch.course.is_empty():
+		print("PASS guest plotted course")
 		phase = 4
 		link.close()
 		reconnect()

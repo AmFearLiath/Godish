@@ -1,0 +1,95 @@
+{
+	"id": "watch",
+	"game": 1,
+	"version": 1,
+	"schema": 1,
+	"requires": [
+		"core"
+	],
+	"plants": {},
+	"actions": {
+		"watch:beacon": {
+			"type": "build",
+			"asset": "beacon",
+			"icon": "♜",
+			"cost": 9,
+			"radius": 1.6,
+			"power": 1,
+			"need": {
+				"built": 1
+			},
+			"effects": [
+				"signal"
+			],
+			"sfx": "build"
+		},
+		"watch:guide": {
+			"type": "sail",
+			"asset": "cutter",
+			"icon": "◇",
+			"cost": 0,
+			"radius": 1.65,
+			"power": 1,
+			"need": {
+				"built": 1
+			},
+			"effects": [
+				"pilot"
+			],
+			"sfx": "bell"
+		},
+		"watch:haven": {
+			"type": "spell",
+			"asset": "orbit",
+			"icon": "✧",
+			"cost": 10,
+			"radius": 5.5,
+			"power": 3.6,
+			"need": {
+				"voyages": 3
+			},
+			"effects": [
+				"shelter"
+			],
+			"sfx": "grow"
+		}
+	},
+	"voyages": [
+		{
+			"key": "fog",
+			"rafts": 1,
+			"built": 1,
+			"shards": 0,
+			"post": 0,
+			"wind": 0.46,
+			"wood": 8
+		},
+		{
+			"key": "reef",
+			"rafts": 2,
+			"built": 2,
+			"shards": 1,
+			"post": 0,
+			"wind": 0.75,
+			"wood": 12
+		},
+		{
+			"key": "night",
+			"rafts": 3,
+			"built": 3,
+			"shards": 3,
+			"post": 1,
+			"wind": 1,
+			"wood": 16
+		}
+	],
+	"rules": {
+		"depth": 0.24,
+		"speed": 2.45,
+		"reach": 15,
+		"burn": 24,
+		"logs": 3,
+		"spark": 7,
+		"crew": 6
+	}
+}

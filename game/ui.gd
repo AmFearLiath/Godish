@@ -9,6 +9,7 @@ var book
 var bar:HBoxContainer
 var title:Label
 var status:Label
+var logbook:Button
 var goal:Label
 var tip:Label
 var hint:Label
@@ -140,6 +141,7 @@ func show_page(key:String):
 	overlay.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	overlay.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	page = key
+	buttons.clear()
 	over_tool = ""
 	if key=="game":
 		hud()
@@ -150,7 +152,7 @@ func show_page(key:String):
 	shade.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	shade.color = Color("0d183533") if key=="menu" else Color("0d183587")
 	var main := key=="menu"
-	var lab := key=="admin"
+	var lab := key in ["admin","watch"]
 	var card := panel(overlay,Vector2(80,100) if main else (Vector2(180,72) if lab else Vector2(476,80)),Vector2(452,610) if main else (Vector2(1080,655) if lab else Vector2(488,620)))
 	var col = stack(card,false,12)
 	if main:
@@ -176,8 +178,17 @@ func show_page(key:String):
 		if FileAccess.file_exists(app.path()+".bak"):
 			button(col,t("backup"),app.load_slot.bind(true))
 	else:
-		label(col,t(key),33,HONEY)
+		label(col,t("watch.abort" if key=="watch.confirm" else key),33,HONEY)
 		match key:
+			"watch":
+				var journal = preload("res://logbook.gd").new()
+				col.add_child(journal)
+				journal.setup(self)
+				button(col,t("watch.exit"),back)
+			"watch.confirm":
+				var warning = label(col,t(key))
+				warning.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+				button(col,t("watch.abort"),app.order.bind("watch.abort"))
 			"new":
 				label(col,t("seed"),20,MINT)
 				var number := SpinBox.new()
@@ -205,7 +216,7 @@ func show_page(key:String):
 				if not app.lab:
 					button(col,t("menu" if app.net.guest else "saveexit"),app.home)
 			"rights":
-				for cap in ["land","build","hand","spell"]:
+				for cap in ["land","build","hand","spell","sail"]:
 					button(col,t(cap)+"   ·   "+t("on" if app.sim.rights.get(cap,false) else "off"),toggle_right.bind(cap))
 			"settings":
 				button(col,t("language"),language)
@@ -215,7 +226,7 @@ func show_page(key:String):
 				button(col,t("bind")+"   ·   "+["WASD","ZQSD","↑ ← ↓ →"][prefs.layout],toggle.bind("layout"))
 			"admin":
 				admin(col)
-		if key!="pause":
+		if key not in ["pause","watch"]:
 			button(col,t("cancel"),back)
 	card.modulate.a = 0.
 	create_tween().tween_property(card,"modulate:a",1.,.18)
@@ -247,7 +258,9 @@ func change_slot(n):
 func back():
 	if page=="game":
 		show_page("pause")
-	elif page in ["pause","admin"]:
+	elif page=="watch.confirm":
+		show_page("watch")
+	elif page in ["pause","admin","watch"]:
 		show_page("game")
 	elif page=="connecting":
 		app.net.close()
@@ -262,6 +275,7 @@ func hud():
 	status.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	if app.lab:
 		button(top,t("admin"),show_page.bind("admin"),true,120,16)
+	logbook = button(top,t("watch.button"),show_page.bind("watch"),false,163,16)
 	button(top,"Ⅱ",show_page.bind("pause"),false,60)
 	goal = label(panel(overlay,Vector2(286,585),Vector2(868,58)),"",18,MINT)
 	tip = label(overlay,"",18)
@@ -274,8 +288,9 @@ func hud():
 		l.add_theme_color_override("font_outline_color",INK)
 		l.add_theme_constant_override("outline_size",7)
 	bar = stack(panel(overlay,Vector2(24,686),Vector2(1392,84)),true,6)
-	buttons.clear()
 	for id in book.actions:
+		if id.begins_with("watch:"):
+			continue
 		var a = book.actions[id]
 		var btn = button(bar,a.icon+"  "+t(id),app.choose.bind(id),app.tool==id,127,15)
 		btn.mouse_entered.connect(func():over_tool=id)
@@ -301,6 +316,21 @@ func update():
 	if s.built>=3 and s.shards==3 and s.post.mode in ["hungry","bridge","travel"]:
 		key = "mail."+s.post.mode
 	goal.text = t(key,{n=s.shards,trip=s.post.index+1})
+	var w = s.watch
+	if w.mode=="active":
+		logbook.text = t("watch.fuel",{a=w.rescued,b=w.rescued+w.rafts.size(),s=ceili(w.fuel)})+"   [J]"
+		goal.text = t("watch.turn" if w.rafts.is_empty() else "watch.hint")
+		if w.blocked or w.fuel<=0:
+			goal.text = t("watch.blocked" if w.blocked else "watch.dark")
+	else:
+		logbook.text = t("watch.button")
+		if w.won==0 and s.built>0 and s.post.mode=="asleep":
+			var tower = sim.watch.tower(sim)
+			if not tower and s.built==1:
+				goal.text = t("watch.signal")
+			elif tower and tower.progress>=1:
+				goal.text = t("watch.ready")
+	highlight(logbook,w.mode=="active" and w.fuel<=8)
 	var id:String = app.tool if over_tool=="" else over_tool
 	var a = book.actions[id]
 	var line:String = t(id+".tip")
@@ -341,6 +371,7 @@ func admin(col):
 		var extra = stack(col,true)
 		for k in ["fruit","plum","undo"]:
 			button(extra,t(k),app.adjust.bind(0,k),false,190)
+		button(extra,t("watch.launch"),app.watch_lab,false,215)
 	elif admin_tab==1:
 		var select := OptionButton.new()
 		col.add_child(select)
@@ -353,9 +384,9 @@ func admin(col):
 		label(col,t(selection+".tip"))
 		var fields := {}
 		var line = stack(col,true)
-		var editable = {"land":["radius","power"],"spell":["cost","radius","power"],"hand":["radius"],"build":["cost"]}
+		var editable = {"land":["radius","power"],"spell":["cost","radius","power"],"hand":["radius"],"build":["cost"],"sail":[]}
 		for k in editable[a.type]:
-			var step_size := .01 if k=="power" and a.type=="land" else (.1 if k=="radius" else 1.)
+			var step_size := .01 if k=="power" and a.type=="land" else (.1 if k in ["power","radius"] else 1.)
 			var minimum := 0. if k=="cost" else (.4 if k=="radius" else (.1 if a.type=="land" else 1.))
 			fields[k] = spin(line,k,a[k],minimum,50 if k=="cost" else (6 if k=="radius" else 8),step_size)
 		var req = stack(col,true)

@@ -1,6 +1,7 @@
 extends RefCounted
 
 const Sim = preload("res://sim.gd")
+const Watch = preload("res://watch.gd")
 const LIMIT = 4000000
 
 static func snapshot(sim)->Dictionary:
@@ -10,7 +11,7 @@ static func valid(data,book)->bool:
 	if not data is Dictionary or not data.get("state") is Dictionary or not data.get("heights") is PackedFloat32Array or not data.get("rng") is int:
 		return false
 	var s = data.state
-	if s.get("schema")!=1 or s.get("gen")!=1 or s.get("packages")!=book.versions or data.heights.size()!=97*97:
+	if s.get("schema")!=2 or s.get("gen")!=1 or s.get("packages")!=book.versions or data.heights.size()!=97*97:
 		return false
 	if not s.get("seed") is int or not s.get("uid") is String or s.get("owner")!="host" or not s.get("test") is bool:
 		return false
@@ -75,9 +76,53 @@ static func valid(data,book)->bool:
 	for b in s.houses:
 		if not book.actions.has(b.get("plan")) or book.actions[b.plan].type!="build" or not s.players.has(b.get("actor")) or not book.number(b.get("progress"),0,1) or not book.number(b.get("clock"),0,100):
 			return false
-	return true
+	return watch_valid(s,book)
+
+static func watch_valid(s,book)->bool:
+	var w = s.get("watch")
+	if not w is Dictionary or w.get("mode") not in ["idle","active","home"] or not w.get("blocked") is bool:
+		return false
+	if not w.get("course") is PackedVector2Array or w.course.size()>3025 or not w.get("rafts") is PackedVector2Array or w.rafts.size()>3:
+		return false
+	for key in ["won","logs","sparks","rescued"]:
+		if not w.get(key) is int or w[key]<0 or w[key]>10000000:
+			return false
+	for key in ["record","elapsed","fuel","wind"]:
+		if not book.number(w.get(key),0,1e10):
+			return false
+	if not book.number(w.get("angle"),-7,7) or w.wind>1 or not w.get("captain") is String:
+		return false
+	for p in [w.get("ship"),w.get("port")]+Array(w.course)+Array(w.rafts):
+		if not p is Vector2 or not p.is_finite() or maxf(absf(p.x),absf(p.y))>27:
+			return false
+	var towers = s.houses.filter(func(b):return b.plan==Watch.TOWER)
+	if towers.size()>1 or (w.mode!="active" and (w.course.size() or w.rafts.size())):
+		return false
+	if not w.get("manifest") is PackedInt32Array or w.manifest.size()>3:
+		return false
+	if w.mode=="idle":
+		return w.won==0 or not book.voyages.is_empty()
+	if book.voyages.is_empty() or not s.players.has(w.captain) or towers.size()!=1 or towers[0].progress<1 or w.fuel>book.watch_rules.burn*1.5:
+		return false
+	var manifest = w.manifest.duplicate()
+	manifest.sort()
+	if w.rescued>3 or manifest!=PackedInt32Array(range(w.rescued+w.rafts.size())):
+		return false
+	if w.mode=="home":
+		return w.won>0 and w.ship==w.port
+	return w.rescued+w.rafts.size()==book.voyages[mini(w.won,book.voyages.size()-1)].rafts
 
 static func restore(data,book):
+	var legacy:bool = data is Dictionary and data.get("state") is Dictionary and data.state.get("schema")==1
+	if legacy:
+		var old = book.versions.duplicate()
+		old.erase("watch")
+		if data.state.has("watch") or data.state.get("packages")!=old:
+			return null
+		data = data.duplicate(true)
+		data.state.schema = 2
+		data.state.watch = Watch.initial()
+		data.state.packages = book.versions.duplicate()
 	if not valid(data,book):
 		return null
 	var sim = Sim.new()
@@ -87,6 +132,9 @@ static func restore(data,book):
 	sim.land.refresh()
 	sim.obstacles()
 	sim.rng.state = data.rng
+	if legacy:
+		for actor in sim.s.players:
+			sim.belief.review(actor,false)
 	return sim
 
 static func write(sim,path:String)->bool:

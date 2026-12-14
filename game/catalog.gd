@@ -10,9 +10,11 @@ var language := "de"
 var missing := {}
 var assets := {}
 var packages := []
+var watch_rules := {}
+var voyages := []
 const LANGS = ["de","en"]
 
-func start(meshes:Dictionary,files:=["core","vesper"])->bool:
+func start(meshes:Dictionary,files:=["core","vesper","watch"])->bool:
 	assets = meshes
 	words = JSON.parse_string(FileAccess.get_file_as_string("res://data/words.json"))
 	for id in files:
@@ -54,6 +56,26 @@ func register(pack:Dictionary)->bool:
 		var plant = pack.plants[id]
 		if not id.begins_with(pack.id+":") or not plant is Dictionary or not assets.has(plant.get("asset")) or not translated(plant.asset) or not number(plant.get("food"),1,100):
 			return false
+	if pack.id=="watch":
+		if not pack.get("rules") is Dictionary or not pack.get("voyages") is Array or pack.voyages.size()!=3:
+			return false
+		for k in ["depth","reach","burn","speed","logs","spark","crew"]:
+			if not number(pack.rules.get(k),.01,100):
+				return false
+		for i in 3:
+			var c = pack.voyages[i]
+			if not c is Dictionary or c.get("key")!=["fog","reef","night"][i] or c.get("rafts")!=i+1:
+				return false
+			if not number(c.get("wind"),0,1) or not translated("watch."+c.key) or not translated("story."+c.key) or not translated("reward."+c.key) or not translated("report."+c.key):
+				return false
+			for k in ["built","shards","post","wood"]:
+				if not number(c.get(k),0,100):
+					return false
+		for id in ["watch:beacon","watch:guide","watch:haven"]:
+			if not pack.actions.has(id):
+				return false
+		watch_rules = pack.rules.duplicate()
+		voyages = pack.voyages.duplicate(true)
 	if pack.id=="core":
 		if not pack.get("names") is Array or pack.names.size()<5 or not pack.get("balance") is Dictionary:
 			return false
@@ -81,9 +103,9 @@ func valid(id:String,d)->bool:
 	if not d.get("need") is Dictionary or not d.get("effects") is Array:
 		return false
 	for key in d.need:
-		if key not in ["r","f","b","built"] or not number(d.need[key],0,100):
+		if key not in ["r","f","b","built","voyages"] or not number(d.need[key],0,100):
 			return false
-	var allowed := {"land":["lift","sink","level"],"build":["rest","produce","pray"],"spell":["grow","fruit","wood","plum","scare"],"hand":[]}
+	var allowed := {"land":["lift","sink","level"],"build":["rest","produce","pray","signal"],"spell":["grow","fruit","wood","plum","scare","shelter"],"sail":["pilot"],"hand":[]}
 	if not allowed.has(d.get("type")):
 		return false
 	for effect in d.effects:
@@ -92,4 +114,4 @@ func valid(id:String,d)->bool:
 	return d.type=="hand" or not d.effects.is_empty()
 
 func profile()->String:
-	return JSON.stringify([versions,actions,plants,tuning]).sha256_text()
+	return JSON.stringify([versions,actions,plants,tuning,watch_rules,voyages]).sha256_text()

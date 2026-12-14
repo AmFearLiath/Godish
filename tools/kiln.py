@@ -420,4 +420,104 @@ for s in [-1,1]:
     hoop(.48*s,1.215,.125,.061,.014,bronze,True,13)
 egg(0,1.56,-.174,.444,.12,.31,"49291a")
 finish("post")
+# The watch. Shiplap hull and stitched sail, long axis +Z, waterline at zero.
+timbers = ["533426","6c4129","825133","40271e"]
+def hull(v,t):
+    bow = abs(t)**2.5
+    return V((.69*(1-bow*.966)*(.35+.65*sin(v*1.72)), -.32+.87*v+bow*(.35+.44*v), t*2.35))
+for side in [-1,1]:
+    def plank(v,t):
+        x,y,z=hull(v,t)
+        return V((side*x,y,z))
+    for k in range(7):
+        a,b=k/7,(k+1)/7
+        for i in range(-16,16):
+            u,v=i/16,(i+1)/16
+            panel([plank(a,u),plank(a,v),plank(b,v),plank(b,u)],timbers[(k+1)%4],[.66,.62,1.,1.])
+            if k in [3,6]:
+                stem(plank(b,u),plank(b,v),.028,bronze if k==6 else leather,n=6)
+    for i in range(-4,5):
+        d=i*.167
+        stem(plank(.25,d),plank(1,d),.029,leather,n=6)
+        egg(*plank(.9,d),.043,.044,.044,bronze,n=7)
+    a=V((0,1.18,side*2.31))
+    for i in range(8):
+        b=a+V((0,.086*cos(i*.31),side*.085*sin(i*.31)))
+        stem(a,b,.088-.006*i,bronze if i in [1,6] else leather,n=8)
+        a=b
+    for z in [-1.47,1.47]:
+        stem((0,3.83,0),(.52*side,.59,z),.014,"cda26a",n=5)
+for i in range(-8,9):
+    t=i/10
+    stem(plank(.89,t),V((-plank(.89,t).x,plank(.89,t).y,2.35*t)),.094,timbers[i%3],n=7)
+stem((0,0,0),(0,4.23,0),.075,"61402b",.039)
+stem((-1.63,3.63,0),(1.63,3.63,0),.043,leather)
+def sail(u,v):
+    return V((1.48*u*(1-.09*v),3.57-v*2.37+.19*v*u*u,.56*sin(pi*v)*(1-.36*u*u)+v*.19))
+for i in range(-8,8):
+    for k in range(10):
+        a,b=i/8,(i+1)/8
+        j,l=k/10,(k+1)/10
+        panel([sail(a,j),sail(b,j),sail(b,l),sail(a,l)],["862e20","9a3724","bca477","ccb88d"][i%4],[.88,.97,1.,.92])
+    stem(sail(i/8,0),sail(i/8,1)-V((0,0,.03)),.01,"89633a",n=5)
+for side in [-1,1]:
+    stem(sail(side,1),(.62*side,.52,-.37),.013,bronze)
+    for i in range(28):
+        def rune(a):
+            p=sail(.36*cos(a),.5+.22*sin(a))
+            return p+V((0,0,.04*side))
+        stem(rune(tau*i/28),rune(tau*(i+1)/28),.037,"37271c",n=6)
+    for v in [-1,1]:
+        bough(rune(0),sail(0,.5+v*.39)+V((0,0,side*.046)),.042,"37271c")
+        bough(rune(pi),sail(0,.5+v*.39)+V((0,0,side*.046)),.042,"37271c")
+panel([(0,4.18,0),(-1.16,4.06,-.31),(0,3.89,.01)],"922f20")
+egg(0,1.09,1.91,.094,.155,.094,"ffcd60")
+finish("cutter")
+
+# Wreckage with raised lantern and a torn signal pennant.
+for i in range(-3,4):
+    stem((i*.19,.01,-R(.49,.8)),(i*.19,.04,R(.49,.8)),.108,rng.choice(timbers),n=9)
+for s in [-1,1]:
+    stem((-.66,.116,s*.4),(.66,.116,s*.4),.065,leather)
+stem((.26,.1,0),(.34,1.85,0),.037,"5f4526")
+panel([(.34,1.81,0),(-.49,1.64,.12),(-.26,1.55,.09),(-.6,1.39,.14),(.32,1.45,0)],"b5421a")
+egg(.34,1.94,0,.103,.155,.103,"ffca59")
+for i in range(2):
+    x=-.23+i*.23
+    egg(x,.38,-.16,.22,.25,.225,"735038")
+    for h in [.26,.47]:
+        hoop(x,h,-.16,.201,.015,"302b27",False,12)
+finish("flotsam")
+
+# Tapered stone tower with a stave gallery and open copper fire cage.
+for i in range(18):
+    y=i*.206
+    r=1.09-i*.025
+    lathe([(0,y-.12,0,r,r),(0,y+.115,0,r-.021,r-.021)],"44433e",14)
+    for j in range(13):
+        a=(j+.5*(i%2))*tau/13
+        b=a+tau/13-.018
+        c=rng.choice(["615d52","716757","56544b","696458","827969"])
+        l=r+R(.012,.053)
+        def block(u,v):
+            return radial(u)*(l-.013*v)+up*(y-.094+v*.194)
+        panel([block(a,0),block(a,1),block(b,1),block(b,0)],c,[.69,.99,1.,.75])
+        panel([block(a,1),block(a,1)-radial(a)*.1,block(b,1)-radial(b)*.1,block(b,1)],c)
+for i in range(9):
+    x=(i-4)*.078
+    stem((x,-.06,1.066),(x,1.29-.17*(i/4-1)**2,.968),.051,timbers[i%4])
+for h in [.24,1.03]:
+    stem((-.342,h,1.14-.1*h),(.342,h,1.14-.1*h),.026,ink)
+for h,r in [(.21,1.15),(1.54,.991),(2.87,.81),(3.63,1.27),(4.29,1.23),(5.16,.821)]:
+    hoop(0,h,0,r,.059,leather if h<3.64 else bronze,False,22)
+for i in range(12):
+    d=radial(i*tau/12)
+    stem(d*.71+up*2.74,d*1.29+up*3.64,.072,leather)
+    stem(d*1.23+up*3.61,d*1.23+up*4.29,.041,leather)
+    stem(d*.74+up*3.61,d*.74+up*5.2,.044,bronze)
+    stem(d*.79+up*5.1,d*.93+up*5.57,.055,bronze,.008)
+    if i%3==0:
+        panel([d*.91+up*3.22,d*.93+up*2.34+radial(i*tau/12+1.57)*.22,d*.93+up*1.827,d*.93+up*2.34-radial(i*tau/12+1.57)*.22],"842f21")
+lathe([(0,3.54,0,1.19,1.19),(0,3.683,0,1.28,1.28),(0,3.71,0,.64,.64),(0,4.13,0,.72,.72)],"49362a",16)
+finish("beacon")
 bpy.ops.export_scene.gltf(filepath=str(root/"game/assets/kiln.glb"),export_format='GLB',export_vertex_color='ACTIVE',export_materials='NONE')

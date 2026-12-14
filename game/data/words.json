@@ -1,4 +1,296 @@
 {
+	"watch.keeper": {
+		"de": "Feuerwache",
+		"en": "Beacon watch"
+	},
+	"watch.duty": {
+		"de": "Wache   ·   {name}    /    {state}",
+		"en": "On duty   ·   {name}    /    {state}"
+	},
+	"watch.signal": {
+		"de": "Vor der Küste treibt ein Floß. Öffne mit J die Sturmwacht.",
+		"en": "A raft is adrift offshore. Press J to open the Storm Watch."
+	},
+	"watch.ready": {
+		"de": "Das Leuchtfeuer ist bereit. Mit J stichst du in See.",
+		"en": "The beacon is ready. Press J to set sail."
+	},
+	"watch.resources": {
+		"de": "Vorrat   ·   {n} Holz    /    {e} Essenz",
+		"en": "Stores   ·   {n} timber    /    {e} essence"
+	},
+	"report.fog": {
+		"de": "„Ich zeige euch, wie man zwei Stämme mit einem Seil schleppt.“",
+		"en": "“Let me show you how to haul two logs with one rope.”"
+	},
+	"report.reef": {
+		"de": "„Ihr fahrt mit diesem Segel? Gebt mir eine Nadel.“",
+		"en": "“You sailed out here with that sail? Bring me a needle.”"
+	},
+	"report.night": {
+		"de": "„Das Meer ist noch laut. Darf ich euch zeigen, wie es still wird?“",
+		"en": "“The sea is still loud. May I show you how to quiet it?”"
+	},
+	"watch.button": {
+		"de": "Sturmwacht   [J]",
+		"en": "Storm Watch   [J]"
+	},
+	"watch.fog": {
+		"de": "I    Nebelbank",
+		"en": "I    The fog bank"
+	},
+	"watch.reef": {
+		"de": "II    Vor dem Riff",
+		"en": "II    Off the reef"
+	},
+	"watch.night": {
+		"de": "III    Schwarze See",
+		"en": "III    Black water"
+	},
+	"story.fog": {
+		"de": "Aus dem Nebel antwortet eine einzelne Laterne. Hol den Schiffbrüchigen an Bord und bring ihn zum Ankerplatz zurück.",
+		"en": "A single lantern answers through the fog. Pick up the castaway and return to the anchorage."
+	},
+	"story.reef": {
+		"de": "Der Wind hat einen Frachter aufs Riff gedrückt. Zwei Flöße treiben vor der Küste. Entscheide, wen du zuerst aufnimmst.",
+		"en": "The wind drove a freighter onto the reef. Two rafts are adrift off the coast. Choose whom to rescue first."
+	},
+	"story.night": {
+		"de": "Drei Lichter im Sturm. Plane den kürzesten Heimweg um die Insel und halte das Feuer am Leben.",
+		"en": "Three lights in the storm. Plan the shortest way around the island and keep the fire burning."
+	},
+	"reward.fog": {
+		"de": "Holzträger liefern künftig zwei Holz pro Gang.",
+		"en": "Villagers bring back two timber per trip."
+	},
+	"reward.reef": {
+		"de": "Die neue Takelage macht das Schiff 25 % schneller.",
+		"en": "New rigging makes the ship 25% faster."
+	},
+	"reward.night": {
+		"de": "Du erhältst das Wunder Hafenruhe.",
+		"en": "You gain the Safe Haven miracle."
+	},
+	"watch.unlock": {
+		"de": "Vollende ein Gebäude, um das Leuchtfeuer zu bauen.",
+		"en": "Complete one building to unlock the beacon."
+	},
+	"watch.build": {
+		"de": "Leuchtfeuer bauen   ·   {n} Holz",
+		"en": "Build beacon   ·   {n} timber"
+	},
+	"watch.raise": {
+		"de": "Die Leute bauen am Turm   ·   {n} %",
+		"en": "Villagers are building the tower   ·   {n}%"
+	},
+	"watch.start": {
+		"de": "In See stechen",
+		"en": "Set sail"
+	},
+	"watch.cost": {
+		"de": "{n} Holz nachlegen",
+		"en": "Add {n} timber"
+	},
+	"watch.strike": {
+		"de": "Blitz   ·   {n} Essenz",
+		"en": "Lightning   ·   {n} essence"
+	},
+	"watch.warn": {
+		"de": "Ein Blitz kann Menschen am Turm erschrecken. Das Feuer verbraucht nur während der Fahrt Holz.",
+		"en": "Lightning may frighten those near the tower. The fire burns fuel only while sailing."
+	},
+	"watch.go": {
+		"de": "Kurs zum nächsten Signal",
+		"en": "Sail to nearest signal"
+	},
+	"watch.back": {
+		"de": "Kurs zum Ankerplatz",
+		"en": "Return to the anchorage"
+	},
+	"watch.follow": {
+		"de": "Zum Schiff   [H]",
+		"en": "Follow ship   [H]"
+	},
+	"watch.required": {
+		"de": "Bauten {a}/{b}    ·    Splitter {c}/{d}    ·    Briefe {e}/{f}",
+		"en": "Built {a}/{b}    ·    Shards {c}/{d}    ·    Letters {e}/{f}"
+	},
+	"watch.reward": {
+		"de": "Lohn   ·   {n} Holz",
+		"en": "Reward   ·   {n} timber"
+	},
+	"watch.fuel": {
+		"de": "An Bord {a}/{b}   ·   Feuer {s} s",
+		"en": "Aboard {a}/{b}   ·   Light {s} s"
+	},
+	"watch.result": {
+		"de": "Heimkehr in {s} s    ·    +{n} Holz    ·    Blitze {f}",
+		"en": "Home in {s} s    ·    +{n} timber    ·    Flashes {f}"
+	},
+	"watch.record": {
+		"de": "Schwarze See    ·    Bestzeit {s} s",
+		"en": "Black water    ·    Best time {s} s"
+	},
+	"watch.legend": {
+		"de": "Rot   Floß        Gold   Ankerplatz        Weiß   Schiff",
+		"en": "Red   Raft        Gold   Anchorage        White   Ship"
+	},
+	"watch.map": {
+		"de": "Klicke auf die Karte, um den Kurs zu setzen.",
+		"en": "Click the chart to plot your course."
+	},
+	"watch.exit": {
+		"de": "Zurück zur Insel   [J]",
+		"en": "Back to the island   [J]"
+	},
+	"watch.hint": {
+		"de": "J   Seekarte    ·    H   Schiff folgen",
+		"en": "J   Chart    ·    H   Follow ship"
+	},
+	"watch.turn": {
+		"de": "Alle an Bord! Setze Kurs auf den goldenen Ankerplatz.",
+		"en": "All aboard! Sail to the golden anchorage."
+	},
+	"watch.north": {
+		"de": "N",
+		"en": "N"
+	},
+	"watch.again": {
+		"de": "Erneut in See stechen",
+		"en": "Sail again"
+	},
+	"watch.abort": {
+		"de": "Fahrt abbrechen",
+		"en": "Abandon voyage"
+	},
+	"watch.confirm": {
+		"de": "Wirklich umkehren? Die Fahrt bringt dann keinen Lohn.",
+		"en": "Turn back? You will lose the reward for this voyage."
+	},
+	"watch.aborted": {
+		"de": "Die Crew ist umgekehrt.",
+		"en": "The crew turned back."
+	},
+	"watch.launch": {
+		"de": "Sturmwacht testen",
+		"en": "Test Storm Watch"
+	},
+	"watch.fired": {
+		"de": "Das Feuer brennt noch {s} Sekunden.",
+		"en": "There are {s} seconds of fire left."
+	},
+	"watch": {
+		"de": "Die Sturmwacht",
+		"en": "The Storm Watch"
+	},
+	"watch:beacon": {
+		"de": "Leuchtfeuer",
+		"en": "Beacon"
+	},
+	"watch:beacon.tip": {
+		"de": "Auf ebenem Grund am Inselrand errichten. Die Leute bauen den Turm.",
+		"en": "Place on level ground near the coast. The villagers build the tower."
+	},
+	"watch:guide": {
+		"de": "Lotsen",
+		"en": "Pilot"
+	},
+	"watch:guide.tip": {
+		"de": "Klicke ins tiefe Wasser oder setze einen Kurs auf der Karte mit J.",
+		"en": "Click deep water or plot a course on the chart with J."
+	},
+	"watch:haven": {
+		"de": "Hafenruhe",
+		"en": "Safe haven"
+	},
+	"watch:haven.tip": {
+		"de": "Schenke den Menschen Kraft, lindere ihre Furcht und beende ihre Flucht.",
+		"en": "Restore strength, ease fear and bring fleeing villagers to safety."
+	},
+	"watch.unique": {
+		"de": "Hier steht bereits ein Leuchtfeuer.",
+		"en": "There is already a beacon on the island."
+	},
+	"watch.coast": {
+		"de": "Wähle einen Bauplatz weiter draußen an der Küste.",
+		"en": "Choose a site closer to the coast."
+	},
+	"watch.shallow": {
+		"de": "Zu flach. Senke den Meeresgrund oder wähle tieferes Wasser.",
+		"en": "Too shallow. Lower the seabed or choose deeper water."
+	},
+	"watch.need": {
+		"de": "Vollende zuerst das Leuchtfeuer.",
+		"en": "Finish the beacon first."
+	},
+	"watch.inactive": {
+		"de": "Starte eine Fahrt im Logbuch mit J.",
+		"en": "Begin a voyage in the logbook with J."
+	},
+	"watch.full": {
+		"de": "Es brennt noch genug Holz.",
+		"en": "The fire has enough fuel."
+	},
+	"watch.stranded": {
+		"de": "Auf Grund gelaufen. Senke den Boden unter dem Schiff.",
+		"en": "Aground. Lower the seabed beneath the vessel."
+	},
+	"watch.blocked": {
+		"de": "Die Fahrrinne ist versperrt. Senke den Grund und setze einen neuen Kurs.",
+		"en": "Passage blocked. Lower the seabed and plot a new course."
+	},
+	"watch.busy": {
+		"de": "Das Feuer wird für die Heimkehr gebraucht.",
+		"en": "The crew needs this light to return."
+	},
+	"watch.depart": {
+		"de": "Segel gesetzt. Öffne mit J die Karte und klicke auf ein rotes Signal.",
+		"en": "Under sail. Open the chart with J and click a red signal."
+	},
+	"watch.logs": {
+		"de": "Holz nachgelegt. Das Feuer brennt.",
+		"en": "Timber added. The fire burns."
+	},
+	"watch.spark": {
+		"de": "Der Blitz entzündet das Feuer.",
+		"en": "Lightning rekindles the fire."
+	},
+	"watch.course": {
+		"de": "Kurs gesetzt",
+		"en": "Course plotted"
+	},
+	"watch.shock": {
+		"de": "Der Blitz am Turm hat mich erschreckt.",
+		"en": "The flash at the tower frightened me."
+	},
+	"watch.calm": {
+		"de": "Ich konnte wieder durchatmen.",
+		"en": "I could breathe again."
+	},
+	"watch.saved": {
+		"de": "Gerettet! Die Crew wartet auf deinen nächsten Kurs.",
+		"en": "Rescued! The crew awaits your next course."
+	},
+	"watch.dark": {
+		"de": "Das Feuer ist erloschen. Öffne mit J das Logbuch.",
+		"en": "The light is out. Open the logbook with J."
+	},
+	"watch.return": {
+		"de": "Ich habe sie heimkehren sehen.",
+		"en": "I saw them return."
+	},
+	"watch.arrive": {
+		"de": "Alle sind an Land. Öffne mit J den Fahrtbericht.",
+		"en": "Everyone is ashore. Press J to see the voyage report."
+	},
+	"sail": {
+		"de": "Schiff und Leuchtfeuer",
+		"en": "Ship and beacon"
+	},
+	"voyages": {
+		"de": "Heimkehrten",
+		"en": "Returns"
+	},
 	"core:hand": {
 		"de": "Greifen",
 		"en": "Grasp"
@@ -284,8 +576,8 @@
 		"en": "Discover all miracles. Gifts and scares count separately."
 	},
 	"goal6": {
-		"de": "Die Insel glaubt an dich. Traust du dir einen zweiten Hafen zu?",
-		"en": "The island believes in you. How about a second harbour?"
+		"de": "Die Insel glaubt an dich. Wie schnell schaffst du die Schwarze See?",
+		"en": "The island believes in you. How fast can you sail Black water?"
 	},
 	"stats": {
 		"de": "Glaube {b}    Respekt {r}    Angst {f}     ◆  {e} Essenz     ▰  {wood} Holz",
