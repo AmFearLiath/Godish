@@ -33,11 +33,11 @@ func _initialize():
 	legacy.state.erase("orchard")
 	legacy.state.erase("council")
 	var migrated = Archive.restore(legacy,book)
-	check(migrated and migrated.s.schema==4 and migrated.s.council.marks==0,"format two migration")
+	check(migrated and migrated.s.schema==5 and migrated.s.council.marks==0,"format two migration")
 	var real = "res://../.run/pre-council.world"
 	if FileAccess.file_exists(real):
 		var old = Archive.read(real,book)
-		check(old and old.s.built==1 and old.s.schema==4,"real v2 save")
+		check(old and old.s.built==1 and old.s.schema==5,"real v2 save")
 	for i in 36000:
 		sim.tick(.1)
 	check(sim.s.council.marks==0,"idle hour earns nothing")
@@ -239,7 +239,9 @@ func festivals():
 			sim.act("host","watch.start",Vector2.ZERO)
 			w.wind = 1.
 			sim.act("host","watch:guide",w.rafts[0])
+			for step in 10:
+				sim.watch.tick(sim,.1)
 			var before:Vector2 = w.ship
 			sim.watch.tick(sim,.1)
-			check(is_equal_approx(before.distance_to(w.ship),book.watch_rules.speed*.125),"tide cancels storm slowdown")
+			check(before!=w.ship and is_equal_approx(w.velocity,book.watch_rules.speed*1.25),"tide cancels storm slowdown")
 	check(book.council.valid(sim.s,book),"festival ledger")

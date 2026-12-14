@@ -170,6 +170,8 @@ func person_details():
 	memory = note
 	note.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	history = ui.label(details,ui.tree_line(m.id,true) if app.sim.s.orchard.has(m.id) else "",15,ui.HONEY)
+	history.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	history.custom_minimum_size.x = 378
 	history.visible = history.text!=""
 	var commands = ui.stack(details,true,7)
 	ui.button(commands,t("core:follow"),follow.bind(m.id),true,156,16)
@@ -201,6 +203,7 @@ func sponsor(id:int):
 func follow(id:int):
 	ui.show_page("game")
 	app.tracking = false
+	app.stage.spirit.stop(app.stage)
 	app.stage.focus_id = id
 	app.stage.distance = 6.5
 	app.stage.pitch = .38

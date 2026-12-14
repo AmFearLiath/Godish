@@ -6,7 +6,7 @@ const ORIGIN = Vector2i(27,27)
 const TOWER = "watch:beacon"
 const GUIDE = "watch:guide"
 const HAVEN = "watch:haven"
-const ORDERS = ["watch.start","watch.logs","watch.spark","watch.abort"]
+const ORDERS = ["watch.provision","watch.start","watch.logs","watch.spark","watch.abort"]
 var chart := AStarGrid2D.new()
 var revision := -1
 var rules:Dictionary
@@ -21,7 +21,7 @@ func configure(book):
 	chart.update()
 
 static func initial()->Dictionary:
-	return {won=0,mode="idle",ship=Vector2.ZERO,port=Vector2.ZERO,course=PackedVector2Array(),
+	return {donor=-1,cargo=0,velocity=0.,won=0,mode="idle",ship=Vector2.ZERO,port=Vector2.ZERO,course=PackedVector2Array(),
 		rafts=PackedVector2Array(),manifest=PackedInt32Array(),rescued=0,fuel=0.,captain="",angle=0.,elapsed=0.,wind=0.,
 		logs=0,sparks=0,record=0.,blocked=false}
 
@@ -72,7 +72,25 @@ func route(start:Vector2,end:Vector2)->PackedVector2Array:
 		points.append(Vector2(cell-ORIGIN))
 	if points.size()>1 and start.distance_to(points[0])<.03:
 		points.remove_at(0)
-	return points
+	# Round each bend entirely inside its already approved navigation cell.
+	var smooth := PackedVector2Array()
+	var last := start
+	for i in points.size():
+		var p := points[i]
+		var incoming := p-last
+		if i+1<points.size() and incoming.length()>.72:
+			var outgoing := points[i+1]-p
+			if incoming.normalized().dot(outgoing.normalized())<.999:
+				var a := p-incoming.normalized()*.38
+				var b := p+outgoing.normalized()*.38
+				for j in 5:
+					var f := j*.25
+					smooth.append(a.lerp(p,f).lerp(p.lerp(b,f),f))
+				last = p
+				continue
+		smooth.append(p)
+		last = p
+	return smooth
 
 func anchorage(land,p:Vector2)->Vector2:
 	refresh(land)
@@ -108,7 +126,9 @@ func order(sim,actor:String,id:String)->String:
 	var b := tower(sim)
 	if not b or b.progress<1:
 		return "watch.need"
-	if id=="watch.start":
+	if id in ["watch.start","watch.provision"]:
+		if id=="watch.provision" and sim.s.supplies.is_empty():
+			return "locked"
 		if w.mode=="active" or not available(sim):
 			return "locked"
 		var port := anchorage(sim.land,b.p)
@@ -128,7 +148,13 @@ func order(sim,actor:String,id:String)->String:
 					break
 		if rafts.size()!=int(c.rafts):
 			return "watch.shallow"
+		w.cargo = int(id=="watch.provision")
+		w.donor = -1
+		if w.cargo==1:
+			w.donor = sim.s.supplies[0]
+			sim.s.supplies.remove_at(0)
 		w.port = port
+		w.velocity = 0.
 		w.ship = port
 		w.angle = atan2(port.x,port.y)
 		w.rafts = rafts
@@ -149,6 +175,11 @@ func order(sim,actor:String,id:String)->String:
 	if id=="watch.abort":
 		if actor!="host":
 			return "denied"
+		if w.cargo==1:
+			sim.s.supplies.insert(0,w.donor)
+		w.donor = -1
+		w.cargo = 0
+		w.velocity = 0.
 		w.mode = "idle"
 		w.rafts.clear()
 		w.course.clear()
@@ -223,17 +254,28 @@ func tick(sim,dt:float):
 		return
 	w.elapsed += dt
 	if w.course.is_empty() or w.fuel<=0:
+		w.velocity = 0.
 		return
 	# Consumption follows time under sail only. Waiting to make a plan is free.
 	var rate := .82 if sim.tradition("sea","oil") else 1.
 	var step := minf(w.fuel/rate,dt)
 	w.fuel = maxf(0.,w.fuel-step*rate)
-	var budget:float = step*rules.speed*(1.25 if w.won>=2 else 1.)*(1. if sim.celebrating("tide") else 1.-w.wind*.22)
+	var cruise:float = rules.speed*(1.25 if w.won>=2 else 1.)*(1. if sim.celebrating("tide") else 1.-w.wind*.22)
+	var look:Vector2 = w.course[0]
+	for p in w.course:
+		look = p
+		if p.distance_to(w.ship)>=1.25:
+			break
+	var delta:Vector2 = look-w.ship
+	if delta.length()>.01:
+		w.angle = rotate_toward(w.angle,atan2(delta.x,delta.y),step*2.6)
+	var remaining:float = w.ship.distance_to(w.course[-1])
+	var limit := minf(cruise,sqrt(7.*remaining))
+	w.velocity = move_toward(w.velocity,limit,step*3.5)
+	var budget:float = step*maxf(.14,w.velocity)
 	while budget>0 and not w.course.is_empty():
 		var target:Vector2 = w.course[0]
 		var d:Vector2 = target-w.ship
-		if d.length()>.001:
-			w.angle = atan2(d.x,d.y)
 		w.ship = w.ship.move_toward(target,budget)
 		budget -= d.length()
 		if w.ship==target:
@@ -246,13 +288,17 @@ func tick(sim,dt:float):
 			w.manifest.remove_at(i)
 			w.manifest.append(survivor)
 			w.rescued += 1
+			if w.cargo==1:
+				w.cargo = 2
+				w.fuel = minf(rules.burn*1.5,w.fuel+8.)
+				sim.event("cargo.served",w.ship,w.captain,w.donor)
 			sim.event("watch.saved",w.ship,w.captain,w.rescued)
 			if sim.tradition("sea","pilot"):
 				w.course = route(w.ship,next_target(w))
 				w.blocked = w.course.is_empty()
 				if w.blocked:
 					sim.event("watch.blocked",w.ship,w.captain)
-	if w.rafts.is_empty() and w.ship.distance_to(w.port)<.85:
+	if w.rafts.is_empty() and w.ship.distance_to(w.port)<.025:
 		arrive(sim)
 	elif w.fuel<=0:
 		sim.event("watch.dark",w.ship,w.captain)
@@ -261,13 +307,17 @@ func arrive(sim):
 	var w = sim.s.watch
 	var b := tower(sim)
 	var reward = chapter(w)
+	w.velocity = 0.
 	w.mode = "home"
 	w.course.clear()
 	w.ship = w.port
 	w.won += 1
 	if w.won>=chapters.size() and (w.record<=0. or w.elapsed<w.record):
 		w.record = w.elapsed
-	sim.s.wood += reward.wood
+	if w.cargo==2:
+		var tree = sim.s.orchard[w.donor]
+		tree.served = tree.get("served",0)+1
+	sim.s.wood += reward.wood+(4 if w.cargo==2 else 0)
 	if sim.tradition("sea","mercy") and w.sparks==0:
 		var user = sim.s.players[w.captain]
 		user.e = minf(sim.cfg.cap,user.e+6*w.rescued)

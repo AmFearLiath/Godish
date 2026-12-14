@@ -1,4 +1,244 @@
 {
+	"cargo.lab": {
+		"de": "Versorgungsfahrt und Steinweg testen",
+		"en": "Test a supply voyage and paving"
+	},
+	"presence": {
+		"de": "Erscheinung",
+		"en": "Apparition"
+	},
+	"cargo.loaded": {
+		"de": "Proviant von {name} für das erste Floß",
+		"en": "Supplies from {name} for the first raft"
+	},
+	"cargo.history": {
+		"de": "Fahrten {n}",
+		"en": "Voyages {n}"
+	},
+	"cargo.reply0": {
+		"de": "»Den Kern bitte zurück. Der gehört der Familie.«",
+		"en": "“Please return the pip. It belongs to the family.”"
+	},
+	"cargo.reply1": {
+		"de": "»Ich hatte die Kiste für zwei gepackt. Wo ist der andere?«",
+		"en": "“I packed for two. Where’s the other one?”"
+	},
+	"cargo.reply2": {
+		"de": "»Vier Bretter. Für den Sarg reicht es sowieso nicht.«",
+		"en": "“Four planks. Hardly enough for a coffin.”"
+	},
+	"cargo.reply3": {
+		"de": "»Zugestellt. Gegen Unterschrift. Mit sehr nasser Tinte.«",
+		"en": "“Delivered. Signed for. In very wet ink.”"
+	},
+	"cargo.reply4": {
+		"de": "»Das Meer gibt, das Meer nimmt. Meinen Korb zum Beispiel.«",
+		"en": "“The sea gives and the sea takes. My basket, for one.”"
+	},
+	"cargo.reply5": {
+		"de": "»Alle satt? Dann könnt ihr ja rudern.«",
+		"en": "“Everyone full? Good. You can row.”"
+	},
+	"flight": {
+		"de": "Lichtgestalt",
+		"en": "Spirit flight"
+	},
+	"flight.help": {
+		"de": "V · Flug wechseln. Rechts ziehen zum Blicken, Mausrad für Tempo, Leertaste ↑ und Strg ↓.",
+		"en": "V · Toggle flight. Drag right button to look, scroll for speed, Space ↑ and Ctrl ↓."
+	},
+	"flight.wave": {
+		"de": "{name} winkt. Offenbar funktioniert die himmlische Aufsicht.",
+		"en": "{name} waves. Apparently divine surveillance works."
+	},
+	"flight.pray": {
+		"de": "{name} betet. Diesmal mit Blickkontakt.",
+		"en": "{name} prays. With eye contact this time."
+	},
+	"flight.joy": {
+		"de": "{name} erkennt die Hand, die damals das Obst brachte.",
+		"en": "{name} recognises the hand that once brought fruit."
+	},
+	"flight.flee": {
+		"de": "{name} erinnert sich an dich. Leider.",
+		"en": "{name} remembers you. Unfortunately."
+	},
+	"road": {
+		"de": "Wegebau",
+		"en": "Roads"
+	},
+	"core:roads": {
+		"de": "Wege",
+		"en": "Roads"
+	},
+	"core:precision": {
+		"de": "Feinarbeit",
+		"en": "Fine shaping"
+	},
+	"core:trail": {
+		"de": "Trampelpfad",
+		"en": "Footpath"
+	},
+	"core:trail.tip": {
+		"de": "Start und Ende anklicken. Umschalt setzt Zwischenpunkte. Ziehe die Griffe und bestätige mit Enter. Strg + Klick bearbeitet einen Weg.",
+		"en": "Click start and end. Shift adds waypoints. Drag handles and press Enter. Ctrl + click edits a road."
+	},
+	"core:paved": {
+		"de": "Steinweg",
+		"en": "Paving"
+	},
+	"core:paved.tip": {
+		"de": "Breiter und schneller. Strg + Klick übernimmt einen Pfad zum Ausbau. Enter bestätigt.",
+		"en": "Wider and faster. Ctrl + click a path to upgrade it. Enter confirms."
+	},
+	"core:grade": {
+		"de": "Höhenstempel",
+		"en": "Match height"
+	},
+	"core:grade.tip": {
+		"de": "Mit Umschalt + Klick Höhe aufnehmen. Durch Ziehen übertragen.",
+		"en": "Shift + click to sample a height. Drag to apply it."
+	},
+	"core:terrace": {
+		"de": "Terrassen",
+		"en": "Terraces"
+	},
+	"core:terrace.tip": {
+		"de": "Rundet das Gelände in Stufen von 75 cm. Mit wenig Stärke sanft auslaufen lassen.",
+		"en": "Rounds terrain to 75 cm steps. Use low strength to soften edges."
+	},
+	"research": {
+		"de": "Gelernte Traditionen",
+		"en": "Traditions learned"
+	},
+	"post": {
+		"de": "Briefe",
+		"en": "Letters"
+	},
+	"road.blocked": {
+		"de": "Keine Verbindung. Prüfe Wasser, Steigung und Wegpunkte.",
+		"en": "No connection. Check water, slopes and waypoints."
+	},
+	"road.changed": {
+		"de": "Wegenetz angepasst",
+		"en": "Road network updated"
+	},
+	"road.begin": {
+		"de": "Start wählen   ·   Strg + Klick bearbeiten   ·   Leertaste frei",
+		"en": "Pick start   ·   Ctrl + click to edit   ·   Space for free placement"
+	},
+	"road.end": {
+		"de": "Ende wählen   ·   Umschalt für Zwischenpunkt",
+		"en": "Pick end   ·   Shift adds a waypoint"
+	},
+	"road.edit": {
+		"de": "Griffe ziehen   ·   Klick fügt einen Griff ein",
+		"en": "Drag handles   ·   Click to insert one"
+	},
+	"road.finish": {
+		"de": "Bauen  ↵",
+		"en": "Build  ↵"
+	},
+	"road.remove": {
+		"de": "Entfernen",
+		"en": "Remove"
+	},
+	"road.extend": {
+		"de": "Verlängern",
+		"en": "Extend"
+	},
+	"road.radius": {
+		"de": "Radius",
+		"en": "Radius"
+	},
+	"road.power": {
+		"de": "Stärke",
+		"en": "Strength"
+	},
+	"road.height": {
+		"de": "Höhe",
+		"en": "Height"
+	},
+	"road.sample": {
+		"de": "Umschalt + Klick nimmt Höhe auf",
+		"en": "Shift + click samples height"
+	},
+	"road.redo": {
+		"de": "Wiederholen",
+		"en": "Redo"
+	},
+	"core:graft": {
+		"de": "Veredeln",
+		"en": "Graft"
+	},
+	"core:graft.tip": {
+		"de": "Runa bringt mit dem ersten Brief ein Reis. Klicke deinen Patenbaum an. Er legt Obst als Schiffsproviant zurück. Erneut klicken zum Lösen.",
+		"en": "Runa brings a scion with the first letter. Click your sponsor tree to reserve fruit as ship supplies. Click again to remove."
+	},
+	"cargo.no": {
+		"de": "Wähle einen eigenen, gepflanzten Baum.",
+		"en": "Choose a planted tree of your own."
+	},
+	"cargo.grafted": {
+		"de": "{name} führt jetzt ein Obstlager für Schiffbrüchige.",
+		"en": "{name} now runs a pantry for castaways."
+	},
+	"cargo.free": {
+		"de": "{name} verkauft wieder ab Hof. Zum üblichen Preis von nichts.",
+		"en": "{name} resumes farm sales. The usual price of nothing applies."
+	},
+	"cargo.box": {
+		"de": "{name} hat Proviant gepackt. J öffnet das Logbuch.",
+		"en": "{name} has packed supplies. Press J for the logbook."
+	},
+	"cargo.run": {
+		"de": "Proviant von {name} · Vorrat {n}",
+		"en": "Supplies from {name} · Stock {n}"
+	},
+	"cargo.tip": {
+		"de": "Eine Kiste versorgt das erste Floß. Beim Retten gibt es 8 s Licht, bei Heimkehr 4 Holz extra.",
+		"en": "One crate feeds the first raft. The crew adds 8 seconds of light and brings home 4 extra timber."
+	},
+	"cargo.served": {
+		"de": "Dank {name} ist das Floß versorgt. +8 s Licht.",
+		"en": "{name} fed the survivors. +8 s of light."
+	},
+	"cargo.flag": {
+		"de": "Schiffsproviant",
+		"en": "Ship supplies"
+	},
+	"cargo.return": {
+		"de": "{name} · +4 Holz.",
+		"en": "{name} · +4 timber."
+	},
+	"bar.switch": {
+		"de": "Leiste wechseln",
+		"en": "Switch bar"
+	},
+	"bar.keys": {
+		"de": "Plätze",
+		"en": "Slots"
+	},
+	"bar.categories": {
+		"de": "Gruppen",
+		"en": "Groups"
+	},
+	"bar.how": {
+		"de": "{key} antippen wechselt zwischen Kategorien und Schnellplätzen.",
+		"en": "Tap {key} to switch between categories and quick slots."
+	},
+	"bar.goal": {
+		"de": "Ziel",
+		"en": "Goal"
+	},
+	"bar.pin": {
+		"de": "Auf der Insel anheften",
+		"en": "Pin to HUD"
+	},
+	"bar.unpin": {
+		"de": "Von der Anzeige lösen",
+		"en": "Unpin from HUD"
+	},
 	"grove": {
 		"de": "Patenschaften",
 		"en": "Sponsorships"
@@ -576,8 +816,8 @@
 		"en": "Increased contrast"
 	},
 	"ui.goals": {
-		"de": "Ziel auf der Insel zeigen",
-		"en": "Show objective on the island"
+		"de": "Neue Ziele kurz einblenden",
+		"en": "Briefly show new objectives"
 	},
 	"ui.tips": {
 		"de": "Hinweise in der Spielwelt",
@@ -688,8 +928,8 @@
 		"en": "Visiting    ·    Time keeps running"
 	},
 	"ui.save": {
-		"de": "F5   Speichern     ·     Esc   Pause",
-		"en": "F5   Save     ·     Esc   Pause"
+		"de": "V   Lichtgestalt    ·    R   Rat    ·    F5   Speichern    ·    Esc   Pause",
+		"en": "V   Spirit flight    ·    R   Council    ·    F5   Save    ·    Esc   Pause"
 	},
 	"ui.drag": {
 		"de": "Ziehen zum Greifen    ·    Umschalt + Klick zum Rückbau",

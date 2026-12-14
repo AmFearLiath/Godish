@@ -5,11 +5,14 @@ var meshes := {}
 var canopies := []
 var chunks := {}
 var bushes := {}
+var plants := {}
 var dolls := {}
 var sun := DirectionalLight3D.new()
 var bounce := DirectionalLight3D.new()
 var env := Environment.new()
 var camera := Camera3D.new()
+var spirit = preload("res://spirit.gd").new()
+var vault := ShaderMaterial.new()
 var eye: MeshInstance3D
 var ring: MeshInstance3D
 var lamp := OmniLight3D.new()
@@ -23,6 +26,9 @@ var pitch := .69
 var time := 0.0
 var kick := 0.
 var last_count := -1
+var road_map
+var road_revision := -1
+var brush_size := 1.
 var last_sites := []
 
 func _ready():
@@ -67,11 +73,22 @@ func _ready():
 	ocean.material_override = sea
 	ocean.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	add_child(ocean)
+	var horizon = preload("res://skerries.gd").new()
+	add_child(horizon)
+	horizon.build()
 	add_child(camera)
 	camera.fov = 39
 	camera.far = 400
 	camera.environment = env
-	env.background_mode = Environment.BG_COLOR
+	add_child(spirit)
+	spirit.setup(self)
+	vault.shader = preload("res://vault.gdshader")
+	vault.set_shader_parameter("grain",grain)
+	env.sky = Sky.new()
+	env.sky.radiance_size = Sky.RADIANCE_SIZE_64
+	env.sky.sky_material = vault
+	env.reflected_light_source = Environment.REFLECTION_SOURCE_DISABLED
+	env.background_mode = Environment.BG_SKY
 	env.background_color = Color("a4dded")
 	env.ambient_light_source = Environment.AMBIENT_SOURCE_COLOR
 	env.ambient_light_color = Color("ffe9f4")
@@ -87,7 +104,7 @@ func _ready():
 	env.glow_intensity = .46
 	env.fog_enabled = true
 	env.fog_density = .0042
-	env.fog_sky_affect = .68
+	env.fog_sky_affect = .15
 	env.fog_sun_scatter = .1
 	env.fog_light_color = Color("93a7aa")
 	add_child(sun)
@@ -113,7 +130,21 @@ func model(id:String,parent:Node=self)->MeshInstance3D:
 	return m
 
 func start(terrain:Land):
+	spirit.stop(self)
 	land = terrain
+	plants.clear()
+	for f in land.flora:
+		var region := Vector2i((f[1]+Land.OFFSET)/(Land.STEP*Land.SIDE))
+		if not plants.has(region):
+			plants[region] = {}
+		if not plants[region].has(f[0]):
+			plants[region][f[0]] = []
+		plants[region][f[0]].append(f)
+	for old in bushes.values():
+		old.queue_free()
+	bushes.clear()
+	road_map = null
+	road_revision = -1
 	beacon_at = Vector2.INF
 	look_height = .64
 	for m in dolls.values():
@@ -138,33 +169,38 @@ func rebuild(houses:Array):
 		var m = chunks[k]
 		m.mesh = land.surface(k)
 		m.get_child(0).get_child(0).shape = m.mesh.create_trimesh_shape()
+	# Rebuild only the affected vegetation batches for a local brush stroke.
+	var regions = plants.keys() if houses.size()!=last_count or land.dirty.is_empty() or (road_map and road_map.revision!=road_revision) else land.dirty.keys()
 	land.dirty.clear()
-	var batches := {}
-	for f in land.flora:
-		var pos := land.world(f[1])
-		if pos.y<.34 or houses.any(func(b):return b.p.distance_to(f[1])<2.1):
-			continue
-		if not batches.has(f[0]):
-			batches[f[0]] = []
-		batches[f[0]].append(Transform3D(Basis(Vector3.UP,f[3]).scaled(Vector3.ONE*f[2]),pos))
-	for key in bushes:
-		bushes[key].visible = false
-	for key in batches:
-		if not bushes.has(key):
-			var m := MultiMeshInstance3D.new()
-			add_child(m)
-			m.multimesh = MultiMesh.new()
-			m.multimesh.transform_format = MultiMesh.TRANSFORM_3D
-			m.multimesh.mesh = meshes[key]
-			bushes[key] = m
-		bushes[key].visible = true
-		var batch = bushes[key].multimesh
-		batch.instance_count = batches[key].size()
-		for i in batch.instance_count:
-			batch.set_instance_transform(i,batches[key][i])
+	for region in regions:
+		for key in plants.get(region,{}):
+			var batch_key := Vector3i(region.x,region.y,meshes.keys().find(key))
+			if not bushes.has(batch_key):
+				var m := MultiMeshInstance3D.new()
+				add_child(m)
+				m.multimesh = MultiMesh.new()
+				m.multimesh.transform_format = MultiMesh.TRANSFORM_3D
+				m.multimesh.mesh = meshes[key]
+				if key=="tuft" or key.begins_with("bloom"):
+					m.visibility_range_end = 48.
+					m.visibility_range_end_margin = 4.
+				bushes[batch_key] = m
+			var batch = bushes[batch_key].multimesh
+			var transforms := []
+			for f in plants[region][key]:
+				var pos := land.world(f[1])
+				if road_map and road_map.covers(f[1]):
+					continue
+				if pos.y<.34 or houses.any(func(b):return b.p.distance_to(f[1])<2.1):
+					continue
+				transforms.append(Transform3D(Basis(Vector3.UP,f[3]).scaled(Vector3.ONE*f[2]),pos))
+			batch.instance_count = transforms.size()
+			for i in transforms.size():
+				batch.set_instance_transform(i,transforms[i])
 	last_count = houses.size()
 
 func orbit(delta:float):
+	camera.fov = lerpf(camera.fov,39.,1.-exp(-delta*8.))
 	aim = aim.limit_length(39.)
 	distance = clampf(distance,4.2,63)
 	pitch = clampf(pitch,.34,1.34)
@@ -182,7 +218,10 @@ func orbit(delta:float):
 		if clip>0:
 			pos.y += clip/fraction
 	camera.position = camera.position.lerp(pos,1-exp(-delta*11))
-	camera.look_at(target)
+	if absf(camera.position.y-target.y)>0. and Vector2(camera.position.x-target.x,camera.position.z-target.z).length()<.001:
+		camera.position.z += .001
+	var desired := Basis.looking_at(target-camera.position,Vector3.UP)
+	camera.basis = camera.basis.slerp(desired,1.-exp(-delta*15.) if camera.fov>39.1 else 1.).orthonormalized()
 	var lens := camera.attributes as CameraAttributesPractical
 	lens.dof_blur_far_enabled = distance<11 and env.ssao_enabled
 	lens.dof_blur_far_distance = distance+1.35
@@ -195,7 +234,7 @@ func orbit(delta:float):
 	kick *= exp(-delta*9.)
 
 func lighting(hour:float):
-	var day := smoothstep(-.8,.46,cos(hour*TAU))
+	var day := smoothstep(-.38,.46,cos(hour*TAU))
 	sun.light_energy = lerpf(.56,2.06,day)
 	bounce.light_energy = lerpf(.18,.77,day)
 	env.fog_density = .006*clampf(15./distance,.32,1.)
@@ -203,7 +242,17 @@ func lighting(hour:float):
 	env.ambient_light_color = Color("7188b9").lerp(Color("b4ccdf"),day)
 	env.ambient_light_energy = lerpf(.42,.71,day)
 	env.fog_light_energy = lerpf(.14,.83,day)
-	sun.rotation.y = -1.42+sin(hour*TAU)*.68
+	var star := Vector3(-.77*cos(hour*TAU),.638*cos(hour*TAU),sin(hour*TAU)).normalized()
+	var light_dir := star if star.y>=0. else -star
+	light_dir.y = maxf(.105,light_dir.y)
+	sun.look_at(-light_dir,Vector3.UP)
+	sun.light_energy *= .12+.88*smoothstep(.0,.13,absf(star.y))
+	sea.set_shader_parameter("daylight",day)
+	vault.set_shader_parameter("star",star)
+	vault.set_shader_parameter("daylight",day)
+	vault.set_shader_parameter("clock",time)
+	if spirit.active:
+		env.fog_density = .0095
 
 func puppet(n:int)->Node3D:
 	var root := Node3D.new()
@@ -278,13 +327,13 @@ func pick(mouse:Vector2):
 	var at = hit.get("position",Vector3.ZERO)
 	if hit.is_empty() or at.y<0:
 		at = Plane(Vector3.UP,0).intersects_ray(start_ray,ray)
-	if at:
+	if at!=null:
 		point = Vector2(at.x,at.z)
 	var edge := 27. if sailing else 22.
 	valid = at!=null and absf(point.x)<=edge and absf(point.y)<=edge
 
 func near_screen(pos:Vector3,mouse:Vector2,radius:float)->float:
-	if camera.is_position_behind(pos):
+	if camera.is_position_behind(pos) or (spirit.active and camera.position.distance_to(pos)>24.):
 		return INF
 	var at := camera.unproject_position(pos)
 	var width := at.distance_to(camera.unproject_position(pos+camera.global_basis.x*radius))
@@ -312,11 +361,16 @@ func show_world(sim,dt:float,actor:String,tool:String,held:int,playing:bool,net)
 	lighting(sim.s.hour)
 	weather.update(self,sim,dt)
 	beacon_at = sim.watch.tower(sim).get("p",Vector2.INF)
+	road_map = sim.roads
+	soil.set_shader_parameter("routes",road_map.texture)
 	var plots = sim.s.orchard.values()
 	var sites = plots.map(func(tree):return tree.p)
-	if not land.dirty.is_empty() or sim.s.houses.size()+plots.size()!=last_count or sites!=last_sites:
-		last_sites = sites
+	if not land.dirty.is_empty() or sim.s.houses.size()+plots.size()!=last_count or sites!=last_sites or road_revision!=road_map.revision:
+		if last_sites!=sites:
+			last_count = -1
 		rebuild(sim.s.houses+plots)
+		road_revision = road_map.revision
+		last_sites = sites
 	if not centre:
 		ghost = model("hut")
 		ghost_glass.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
@@ -341,14 +395,15 @@ func show_world(sim,dt:float,actor:String,tool:String,held:int,playing:bool,net)
 	lamp.light_color = lamp.light_color.lerp(color,dt*4)
 	var a = sim.effective(sim.book.actions[tool])
 	ring.visible = playing and valid
-	eye.visible = ring.visible
+	eye.visible = ring.visible and (not spirit.active or held>=0)
+	lamp.visible = eye.visible
 	var planting:bool = a.get("context")=="plot"
 	ghost.visible = ring.visible and (a.type=="build" or planting)
 	if ring.visible:
 		var ground := land.world(sim.s.folk[resident].p if resident>=0 and a.get("context")=="resident" else point)
 		ground.y = maxf(ground.y,0)
 		ring.position = ground+Vector3.UP*.114
-		ring.scale = Vector3.ONE*(a.radius if a.type!="hand" else .46)
+		ring.scale = Vector3.ONE*(brush_size if a.type=="land" else (a.radius if a.type!="hand" else .46))
 		eye.position = ground+Vector3.UP*(1.55+sin(time*4)*.085+(.67 if held>=0 else 0.))
 		eye.rotation = Vector3(-pitch*.7,yaw,.21*sin(time*3))
 		eye.scale = Vector3.ONE*clampf(distance/18.,.55,2.4)*(1+profile.b*.002)
@@ -379,6 +434,12 @@ func show_world(sim,dt:float,actor:String,tool:String,held:int,playing:bool,net)
 		var kind = tree.kind if tree.kind!="" else sim.orchard.crop(sim,sim.s.folk[id],tree.actor)
 		plant.mesh = meshes["orbit" if tree.planted<0 else "orch."+kind]
 		plant.position = land.world(tree.p)
+		if tree.get("grafted",false) and plant.get_child_count()==0:
+			var band := model("orbit",plant)
+			band.position.y = .34
+			band.scale = Vector3.ONE*.28
+		if plant.get_child_count()>0:
+			plant.get_child(0).visible = tree.get("grafted",false) and tree.planted>=0
 		plant.rotation.y = float(id)*1.73
 		plant.scale = Vector3.ONE*(.72 if tree.planted<0 else lerpf(.15,1.,smoothstep(0.,sim.cfg.ripen,age)))
 		if tree.planted<0:

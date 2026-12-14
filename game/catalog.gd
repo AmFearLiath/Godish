@@ -142,14 +142,16 @@ func valid(id:String,d,tree:Dictionary=groups)->bool:
 	if not d.get("need") is Dictionary or not d.get("effects") is Array:
 		return false
 	for key in d.need:
-		if key not in ["r","f","b","built","voyages","patron"] or not number(d.need[key],0,100):
+		if key not in ["r","f","b","built","voyages","patron","research","post"] or not number(d.need[key],0,100):
 			return false
-	var allowed := {"grove":["appoint","sow"],"view":["inspect","follow","track"],"land":["lift","sink","level"],"build":["rest","produce","pray","signal"],"spell":["grow","fruit","wood","plum","scare","shelter"],"sail":["pilot"],"hand":[]}
+	var allowed := {"road":["trail","pave"],"grove":["appoint","sow","graft"],"view":["inspect","follow","track"],"land":["lift","sink","level","grade","terrace"],"build":["rest","produce","pray","signal"],"spell":["grow","fruit","wood","plum","scare","shelter"],"sail":["pilot"],"hand":[]}
 	if not allowed.has(d.get("type")):
 		return false
 	for effect in d.effects:
 		if effect not in allowed[d.type]:
 			return false
+	if d.type=="road" and (d.radius>1.5 or d.power>1.65 or d.power<1):
+		return false
 	if d.type in ["grove","view"] and d.effects.size()!=1:
 		return false
 	return d.type=="hand" or not d.effects.is_empty()

@@ -255,6 +255,91 @@
 			"effects": [
 				"sow"
 			]
+		},
+		"core:trail": {
+			"type": "road",
+			"effects": [
+				"trail"
+			],
+			"group": "core:roads",
+			"glyph": "trailway",
+			"asset": "orbit",
+			"icon": "◇",
+			"sfx": "earth",
+			"cost": 0,
+			"power": 1.22,
+			"radius": 0.6,
+			"need": {}
+		},
+		"core:paved": {
+			"type": "road",
+			"effects": [
+				"pave"
+			],
+			"group": "core:roads",
+			"glyph": "cobbles",
+			"asset": "orbit",
+			"icon": "◇",
+			"sfx": "earth",
+			"cost": 0,
+			"power": 1.5,
+			"radius": 0.83,
+			"need": {
+				"research": 2,
+				"built": 2
+			},
+			"preview": true
+		},
+		"core:grade": {
+			"type": "land",
+			"effects": [
+				"grade"
+			],
+			"group": "core:precision",
+			"glyph": "survey",
+			"asset": "orbit",
+			"icon": "◇",
+			"sfx": "earth",
+			"cost": 0,
+			"power": 1,
+			"radius": 3,
+			"need": {
+				"research": 1
+			}
+		},
+		"core:terrace": {
+			"type": "land",
+			"effects": [
+				"terrace"
+			],
+			"group": "core:precision",
+			"glyph": "steps",
+			"asset": "orbit",
+			"icon": "◇",
+			"sfx": "earth",
+			"cost": 0,
+			"power": 0.65,
+			"radius": 4,
+			"need": {
+				"research": 3
+			}
+		},
+		"core:graft": {
+			"type": "grove",
+			"effects": [
+				"graft"
+			],
+			"group": "core:folk",
+			"glyph": "graft",
+			"asset": "orbit",
+			"icon": "◇",
+			"sfx": "earth",
+			"cost": 0,
+			"power": 1,
+			"radius": 1.65,
+			"need": {
+				"post": 1
+			}
 		}
 	},
 	"groups": {
@@ -272,6 +357,14 @@
 		},
 		"core:folk": {
 			"glyph": "mask"
+		},
+		"core:roads": {
+			"parent": "core:build",
+			"glyph": "trailway"
+		},
+		"core:precision": {
+			"parent": "core:terrain",
+			"glyph": "survey"
 		}
 	}
 }

@@ -36,6 +36,8 @@ func notice(m:Dictionary,actor:String,axis:String,reason:String):
 func value(actor:String,key:String):
 	var sim = world.get_ref()
 	match key:
+		"research": return sim.s.council.owned.size()
+		"post": return sim.s.post.index
 		"built": return sim.s.built
 		"voyages": return sim.s.watch.won
 		"patron": return int(sim.s.players[actor].patron>=0)

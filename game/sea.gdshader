@@ -3,6 +3,7 @@ uniform sampler2D field : filter_linear,repeat_disable;
 uniform sampler2D grain : repeat_enable,filter_linear_mipmap;
 varying vec2 p;
 uniform float storm;
+uniform float daylight;
 uniform float clock;
 uniform float drift;
 uniform vec2 vessel;
@@ -14,7 +15,7 @@ void vertex(){
 	p=q*44.+306.*pow(abs(q),vec2(12.))*sign(q);
 	VERTEX.xz=p;
 	float depth=-textureLod(field,(p*2.+48.5)/97.,0.).r;
-	VERTEX.y=storm*smoothstep(.04,.65,depth)*(.145*sin(dot(p,vec2(.72,.58))-clock*1.9)+.064*sin(p.y*1.86+clock*2.7));
+	VERTEX.y=mix(.17,1.,storm)*smoothstep(.04,.65,depth)*(.145*sin(dot(p,vec2(.72,.58))-clock*1.9)+.064*sin(p.y*1.86+clock*2.7));
 }
 void fragment(){
 	float t=TIME;
@@ -41,6 +42,6 @@ void fragment(){
 	NORMAL=normalize(NORMAL+(VIEW_MATRIX*vec4(perturb,0.)).xyz);
 	float fresnel=pow(1.-clamp(dot(VIEW,NORMAL),0.,1.),3.);
 	ALBEDO=mix(sea*(.74+.59*low),vec3(.45,.5,.46),clamp(foam*(c+.24),0.,1.));
-	EMISSION=vec3(.23,.27,.29)*fresnel;
+	EMISSION=vec3(.23,.27,.29)*fresnel*mix(.19,1.,daylight);
 	ROUGHNESS=.2+.32*foam;
 }

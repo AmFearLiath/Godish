@@ -52,12 +52,14 @@ func tick(sim,dt:float):
 			for m in sim.s.folk:
 				if m.p.length()<5:
 					sim.belief.notice(m,post.donor,"r","parade")
+			for who in sim.s.players:
+				sim.belief.review(who)
 			sim.event("postdone" if post.index==PORTS.size() else "letter",post.p,post.donor)
 			return
 		var point:Vector2 = post.route[0]
 		var v:Vector2 = point-post.p
 		post.angle = atan2(v.x,v.y)
-		post.p = post.p.move_toward(point,dt*sim.cfg.walk*.65)
+		post.p = post.p.move_toward(point,dt*sim.cfg.walk*.65*sim.roads.speed(sim.land,post.p))
 		if post.p==point:
 			post.route.remove_at(0)
 	elif post.mode=="delivered":

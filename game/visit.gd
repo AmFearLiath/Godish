@@ -81,13 +81,13 @@ func welcome(data:Dictionary,rev:int,permissions:Dictionary):
 	remote = 1
 	arrived.emit(sim)
 
-func request(id:String,p:Vector2,target:int):
+func request(id:String,p:Vector2,target:int,options:Dictionary={}):
 	if guest and remote:
 		seq += 1
-		command.rpc_id(1,seq,id,p,target)
+		command.rpc_id(1,seq,id,p,target,options)
 
 @rpc("any_peer","call_remote","reliable")
-func command(n:int,id:String,p:Vector2,target:int):
+func command(n:int,id:String,p:Vector2,target:int,options:Dictionary={}):
 	if guest or not remote or multiplayer.get_remote_sender_id()!=remote or n<=received:
 		return
 	received = n
@@ -95,7 +95,7 @@ func command(n:int,id:String,p:Vector2,target:int):
 	if id=="cancel":
 		sim.release("guest")
 	else:
-		code = sim.act("guest",id,p,target)
+		code = sim.act("guest",id,p,target,options)
 	answer.rpc_id(remote,code)
 
 @rpc("authority","call_remote","reliable")
@@ -126,6 +126,8 @@ func frame(state:Dictionary,changes:PackedFloat32Array,p:Vector2,held:Dictionary
 		return
 	var prev = sim.s.sequence
 	var removed:bool = sim.s.houses.size()>state.houses.size()
+	var plots_changed:bool = sim.s.orchard.values().map(func(tree):return tree.p)!=state.orchard.values().map(func(tree):return tree.p)
+	var routes:bool = plots_changed or removed or sim.s.houses.size()!=state.houses.size() or state.roads!=sim.s.roads or not changes.is_empty()
 	other = p
 	sim.s = state
 	sim.locks = held
@@ -136,6 +138,8 @@ func frame(state:Dictionary,changes:PackedFloat32Array,p:Vector2,held:Dictionary
 	if removed:
 		sim.land.refresh()
 	sim.obstacles()
+	if routes:
+		sim.roads.rebuild(sim)
 	for e in state.events:
 		if e.id>prev:
 			updated.emit(e)

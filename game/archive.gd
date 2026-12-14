@@ -11,7 +11,7 @@ static func valid(data,book)->bool:
 	if not data is Dictionary or not data.get("state") is Dictionary or not data.get("heights") is PackedFloat32Array or not data.get("rng") is int:
 		return false
 	var s = data.state
-	if s.get("schema")!=4 or s.get("gen")!=1 or s.get("packages")!=book.versions or data.heights.size()!=97*97:
+	if s.get("schema")!=5 or s.get("gen")!=1 or s.get("packages")!=book.versions or data.heights.size()!=97*97:
 		return false
 	if not s.get("seed") is int or not s.get("uid") is String or s.get("owner")!="host" or not s.get("test") is bool:
 		return false
@@ -78,13 +78,13 @@ static func valid(data,book)->bool:
 	for b in s.houses:
 		if not book.actions.has(b.get("plan")) or book.actions[b.plan].type!="build" or not s.players.has(b.get("actor")) or not book.number(b.get("progress"),0,1) or not book.number(b.get("clock"),0,100):
 			return false
-	return watch_valid(s,book) and book.council.valid(s,book)
+	return preload("res://roads.gd").new().valid(s,book) and watch_valid(s,book) and book.council.valid(s,book)
 
 static func watch_valid(s,book)->bool:
 	var w = s.get("watch")
 	if not w is Dictionary or w.get("mode") not in ["idle","active","home"] or not w.get("blocked") is bool:
 		return false
-	if not w.get("course") is PackedVector2Array or w.course.size()>3025 or not w.get("rafts") is PackedVector2Array or w.rafts.size()>3:
+	if not w.get("course") is PackedVector2Array or w.course.size()>15125 or not w.get("rafts") is PackedVector2Array or w.rafts.size()>3:
 		return false
 	for key in ["won","logs","sparks","rescued"]:
 		if not w.get(key) is int or w[key]<0 or w[key]>10000000:
@@ -92,6 +92,17 @@ static func watch_valid(s,book)->bool:
 	for key in ["record","elapsed","fuel","wind"]:
 		if not book.number(w.get(key),0,1e10):
 			return false
+	if not s.get("supplies") is PackedInt32Array or not w.get("cargo") is int or w.cargo not in [0,1,2] or not w.get("donor") is int:
+		return false
+	if s.supplies.size()+int(w.cargo==1)>3 or (w.cargo==0 and w.donor!=-1) or (w.cargo!=0 and not s.orchard.has(w.donor)):
+		return false
+	for id in s.supplies:
+		if not s.orchard.has(id):
+			return false
+	if (w.cargo==1 and (w.mode!="active" or w.rescued!=0)) or (w.cargo==2 and (w.mode=="idle" or w.rescued==0)):
+		return false
+	if not book.number(w.get("velocity"),0,125):
+		return false
 	if not book.number(w.get("angle"),-7,7) or w.wind>1 or not w.get("captain") is String:
 		return false
 	for p in [w.get("ship"),w.get("port")]+Array(w.course)+Array(w.rafts):
@@ -141,6 +152,16 @@ static func restore(data,book):
 			if not u is Dictionary:
 				return null
 			u.patron = -1
+	if data is Dictionary and data.get("state") is Dictionary and data.state.get("schema")==4:
+		if not data.state.get("watch") is Dictionary:
+			return null
+		data = data.duplicate(true)
+		data.state.schema = 5
+		data.state.roads = []
+		data.state.supplies = PackedInt32Array()
+		data.state.watch.donor = -1
+		data.state.watch.cargo = 0
+		data.state.watch.velocity = 0.
 	if not valid(data,book):
 		return null
 	var sim = Sim.new()
@@ -149,6 +170,7 @@ static func restore(data,book):
 	sim.land.heights = data.heights
 	sim.land.refresh()
 	sim.obstacles()
+	sim.roads.rebuild(sim)
 	sim.rng.state = data.rng
 	for actor in sim.s.players:
 		sim.belief.review(actor,false)

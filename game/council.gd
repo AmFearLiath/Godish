@@ -161,6 +161,8 @@ func order(sim,actor:String,id:String)->String:
 				c.marks -= int(l.cost)
 				c.owned.append(l.id)
 			c.active[path.key] = l.id
+			for who in s.players:
+				sim.belief.review(who)
 			sim.event("c.adopt",Vector2.ZERO,actor,l.id)
 			return ""
 	return "invalid"

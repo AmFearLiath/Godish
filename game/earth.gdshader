@@ -1,5 +1,6 @@
 shader_type spatial;
 uniform sampler2D grain : repeat_enable,filter_linear_mipmap_anisotropic;
+uniform sampler2D routes : filter_linear,repeat_disable;
 varying vec3 p;
 varying vec3 n;
 void vertex(){p=VERTEX;n=NORMAL;}
@@ -20,6 +21,15 @@ void fragment(){
 	grass=mix(grass,vec3(.21,.134,.072),clamp(1.8*(m+g-.96)+wear,0.,1.));
 	vec3 col=mix(sand,grass,smoothstep(.47,.86,h));
 	col=mix(col,slate,rock);
+	vec2 path=texture(routes,(p.xz+24.)/48.).rg;
+	float road=smoothstep(.04,.77,path.x+(g-.5)*.49);
+	vec2 cobble=p.xz*vec2(3.1,4.4)+.11*vec2(g,l);
+	cobble.x+=mod(floor(cobble.y),2.)*.5;
+	vec2 joint=abs(fract(cobble)-.5);
+	float stone=1.-smoothstep(.38,.49,max(joint.x,joint.y));
+	vec3 track=mix(vec3(.12,.066,.029),vec3(.39,.245,.124),g);
+	track=mix(track,mix(vec3(.074,.056,.039),vec3(.29,.268,.218),stone),smoothstep(.2,.8,path.y));
+	col=mix(col,track,road);
 	ALBEDO=col*clamp(.93+1.12*(g-.5)+.78*(f-.5)+.52*(m-.5),.18,1.56);
 	NORMAL_MAP=vec3(.5+.29*(g-.5)+.19*(l-.5),.5+.28*(f-.5),1.);
 	ROUGHNESS=mix(.31,.91,smoothstep(.04,.34,h));

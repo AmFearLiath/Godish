@@ -9,6 +9,7 @@ var heights := PackedFloat32Array()
 var grid := AStarGrid2D.new()
 var dirty := {}
 var revision := 0
+var last_area := Rect2i()
 var flora: Array = []
 var texture: ImageTexture
 var pixels := Image.create_empty(N+1,N+1,false,Image.FORMAT_RF)
@@ -91,6 +92,7 @@ func world(p:Vector2)->Vector3:
 func refresh(area:=Rect2i(0,0,N+1,N+1)):
 	revision += 1
 	area = area.grow(1).intersection(grid.region)
+	last_area = area
 	for z in range(area.position.y,area.end.y):
 		for x in range(area.position.x,area.end.x):
 			var h := sample(x,z)
@@ -117,25 +119,38 @@ func safe(p:Vector2)->Vector2:
 					return point(c+off)
 	return Vector2.ZERO
 
-func sculpt(p:Vector2,radius:float,power:float,level:bool,foundations:Array)->bool:
-	var c := cell(p)
-	var range_cells := ceili(radius/STEP)
-	var box := Rect2i(c-Vector2i.ONE*range_cells,Vector2i.ONE*(2*range_cells+1)).intersection(Rect2i(1,1,N-1,N-1))
-	var target := height(p)
-	var changed := false
+# Use the same height samples for the ghost grid and the authoritative stroke.
+func footprint(p:Vector2,radius:float)->Rect2i:
+	var cells := ceili(radius/STEP)
+	return Rect2i(cell(p)-Vector2i.ONE*cells,Vector2i.ONE*(2*cells+1)).intersection(Rect2i(1,1,N-1,N-1))
+
+func plan(p:Vector2,radius:float,power:float,level:bool,foundations:Array,grade:=INF,terrace:=false)->Dictionary:
+	var box := footprint(p,radius)
+	var target := height(p) if grade==INF else grade
+	var result := {}
 	for z in range(box.position.y,box.end.y):
 		for x in range(box.position.x,box.end.x):
-			var q := point(Vector2i(x,z))
+			var c := Vector2i(x,z)
+			var q := point(c)
 			var weight := smoothstep(radius,0,q.distance_to(p))
-			if weight<=0 or q.length()<1.25 or KEYS.any(func(k):return k.distance_to(q)<1.) or foundations.any(func(b): return b.p.distance_to(q)<1.9):
+			if weight<=0 or q.length()<1.25 or KEYS.any(func(k):return k.distance_to(q)<1.) or foundations.any(func(b):return b.p.distance_to(q)<1.9):
 				continue
 			var h := sample(x,z)
-			var after := clampf(h+weight*power*((target-h) if level else 1.0),-2,7)
-			heights[z*(N+1)+x] = after
-			changed = changed or absf(after-h)>.00001
-	if changed:
-		refresh(box)
-	return changed
+			var desired := snappedf(h,.75) if terrace else target
+			var change := (desired-h)*minf(power,1.) if level or terrace or grade!=INF else power
+			var after := clampf(h+weight*change,-2,7)
+			if absf(after-h)>.00001:
+				result[c] = after
+	return result
+
+func sculpt(p:Vector2,radius:float,power:float,level:bool,foundations:Array,grade:=INF,terrace:=false)->bool:
+	var result := plan(p,radius,power,level,foundations,grade,terrace)
+	if result.is_empty():
+		return false
+	for c in result:
+		heights[c.y*(N+1)+c.x] = result[c]
+	refresh(footprint(p,radius))
+	return true
 
 func surface(chunk:Vector2i)->ArrayMesh:
 	var vertices := PackedVector3Array()

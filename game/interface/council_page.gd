@@ -50,7 +50,11 @@ func requests(s):
 	col.custom_minimum_size.x = 371
 	if c.owned.size()!=9:
 		ui.icon(col,"seal",65)
-	ui.heading(col,t("c.round",{n=c.round+1,m=c.marks}),25,ui.HONEY)
+	var title = ui.stack(col,true,6)
+	ui.heading(title,t("c.round",{n=c.round+1,m=c.marks}),23,ui.HONEY)
+	var guide = ui.tile(title,"pin",t("bar.goal"),toggle_pin.bind("guide"),91,36,17,14)
+	guide.set_active(ui.pinned("guide"))
+	guide.tooltip_text = t("bar.unpin" if ui.pinned("guide") else "bar.pin")
 	text_line(col,t("c.two"),368,16)
 	ui.rule(col)
 	var tasks = rules.requests(c)
@@ -58,8 +62,13 @@ func requests(s):
 		var n = rules.count(c,key)
 		var total := int(tasks[key])
 		var line = ui.stack(col,true,8)
-		ui.icon(line,"check" if n==total else "pin",22,ui.HONEY)
-		var caption = ui.paragraph(line,t("c.firstgift" if key=="gift" and total==1 else "task."+key),280,16,ui.PALE if n==total else ui.CREAM)
+		if n==total:
+			ui.icon(line,"check",22,ui.HONEY)
+		else:
+			var pin = ui.tile(line,"pin","",toggle_pin.bind(key),38,38,21)
+			pin.set_active(ui.pinned(key))
+			pin.tooltip_text = t("bar.unpin" if ui.pinned(key) else "bar.pin")
+		var caption = ui.paragraph(line,t("c.firstgift" if key=="gift" and total==1 else "task."+key),268,16,ui.PALE if n==total else ui.CREAM)
 		caption.custom_minimum_size.y = 47
 		ui.label(line,str(n)+" / "+str(total),16,ui.HONEY)
 	ui.rule(col)
@@ -119,6 +128,10 @@ func paths(s):
 	var activate = ui.button(col,caption,order.bind(choice.id),reason=="")
 	activate.disabled = app.net.guest or reason!=""
 	text_line(col,t("c.switch"),536,15)
+
+func toggle_pin(key:String):
+	ui.pin(key)
+	refresh(true)
 
 func choose_feast(key:String):
 	feast = key

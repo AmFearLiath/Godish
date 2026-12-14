@@ -191,7 +191,7 @@ func inspect_bar(app):
 	await tap(bar.roots["core:terrain"])
 	await snap("bar-terrain")
 	await tap(bar.entries["core:up"])
-	check(bar.current=="" and app.tool=="core:up" and bar.pins[app.tool].highlighted,"equip through tray")
+	check(bar.current=="" and app.tool=="core:up" and bar.roots["core:terrain"].highlighted,"equip through tray")
 	await tap(bar.roots["core:build"])
 	var p = app.stage.camera.unproject_position(app.sim.land.world(Vector2(4,2)))
 	click(p,true)
@@ -199,6 +199,7 @@ func inspect_bar(app):
 	check(bar.current=="" and app.sim.s.steps==0 and not app.painting,"outside click consumed")
 	await tap(bar.roots["core:folk"])
 	await tap(bar.entries["core:inspect"])
+	check(app.tool=="core:inspect","inspect wins over brush controls")
 	var m = app.sim.s.folk[0]
 	p = app.stage.camera.unproject_position(app.sim.land.world(m.p)+Vector3.UP*1.04)
 	click(p,true)
@@ -213,7 +214,7 @@ func inspect_ui(app):
 	check(ui.page=="powers","powers shortcut")
 	ui.ledger.choose("core:hut")
 	await snap("ui-powers")
-	check(not ui.ledger.catalogue.get_v_scroll_bar().visible,"all five current groups visible in book")
+	check(ui.ledger.rows.size()==app.book.actions.size() and ui.ledger.catalogue.get_v_scroll_bar().visible,"scrollable book includes all tools")
 	press_key(KEY_2)
 	check(ui.prefs.slots[1]=="core:hut" and ui.prefs.slots[4]=="core:up","quick slot swap")
 	press_key(KEY_TAB)
@@ -235,8 +236,13 @@ func inspect_ui(app):
 	ui.back()
 	ui.back()
 	await get_tree().process_frame
-	check(ui.hud.bar.pins.size()==5 and ui.overlay.scale.x>1,"compact and large scale")
+	press_key(KEY_ALT)
+	var release := InputEventKey.new()
+	release.keycode = KEY_ALT
+	get_viewport().push_input(release,true)
+	check(ui.hud.bar.roots.is_empty() and ui.hud.bar.pins.size()==5 and ui.overlay.scale.x>1,"compact and large scale")
 	await snap("ui-compact")
+	ui.hud.bar.switch_bar()
 	ui.show_page("settings")
 	ui.reset_section()
 	ui.show_page("powers")
@@ -250,7 +256,7 @@ func inspect_ui(app):
 func run(app):
 	shots = DisplayServer.get_name()!="headless"
 	if shots:
-		Engine.max_fps = 60
+		Engine.max_fps = 48
 		DisplayServer.window_set_flag(DisplayServer.WINDOW_FLAG_BORDERLESS,true)
 		DisplayServer.window_set_size(Vector2i(1920,1080))
 		DisplayServer.window_set_position(Vector2i.ZERO)
@@ -267,6 +273,17 @@ func run(app):
 		await layout_checks(app)
 	else:
 		await check_window_sizes(app)
+	var tasks = app.book.council.requests(app.sim.s.council).keys()
+	ui.prefs.goals = false
+	ui.pin(tasks[0])
+	ui.pin(tasks[1])
+	check(ui.hud.cards[tasks[0]].showing and ui.hud.cards[tasks[1]].showing and not ui.hud.cards.guide.showing,"track two objectives even without hints")
+	ui.show_page("council")
+	ui.show_page("game")
+	check(ui.hud.cards[tasks[0]].showing,"pins survive reopening")
+	ui.pin(tasks[1])
+	ui.pin(tasks[0])
+	ui.prefs.goals = true
 	await inspect_bar(app)
 	await inspect_ui(app)
 	# Screen capture time must not give a hungry islander a head start.
@@ -313,6 +330,33 @@ func run(app):
 	click(screen,true)
 	click(screen,false)
 	check(sim.s.steps==1 and stage.point.distance_to(dest)<.2,"camera ray and brush")
+	if shots:
+		# Hold the camera and pick at the same world location regardless of the desktop pointer.
+		app.set_process(false)
+		stage.pick(screen)
+		stage.show_world(sim,0.,app.actor,app.tool,-1,true,app.net)
+		await snap("bar-brush")
+		app.set_process(true)
+	var cancel := InputEventMouseButton.new()
+	cancel.button_index = MOUSE_BUTTON_RIGHT
+	cancel.position = screen
+	cancel.pressed = true
+	get_viewport().push_input(cancel,true)
+	cancel.pressed = false
+	get_viewport().push_input(cancel,true)
+	check(app.tool=="core:hand" and not ui.hud.works.panel,"right click clears tool")
+	press_key(KEY_V)
+	check(stage.spirit.active,"flight starts")
+	stage.spirit.position_goal = sim.land.world(Vector2(0,4))+Vector3.UP*1.72
+	stage.spirit.heading = 0.
+	stage.spirit.tilt = .13
+	await get_tree().create_timer(.72).timeout
+	app.choose("core:hand")
+	var aim = stage.camera.unproject_position(sim.land.world(sim.s.folk[0].p)+Vector3.UP)
+	stage.update_hover(sim,aim)
+	check(stage.resident==0,"low angle resident target")
+	press_key(KEY_V)
+	check(not stage.spirit.active,"return to island")
 	await snap("lift")
 	ui.language()
 	check(app.book.language=="en" and ui.hud.title.text==app.book.t(sim.s.players.host.title),"language")
@@ -360,6 +404,65 @@ func run(app):
 	ui.toast.hide()
 	await snap("bar-build")
 	ui.hud.bar.close()
+	app.choose("core:trail")
+	for at in [Vector2(-4,-1.2),Vector2(-3,2)]:
+		var pixel = stage.camera.unproject_position(sim.land.world(at))
+		click(pixel,true)
+		click(pixel,false)
+	var works = ui.hud.works
+	check(works.complete and not works.line.is_empty(),"road preview via mouse")
+	press_key(KEY_ENTER)
+	check(sim.s.roads.size()==1,"commit preview via Enter")
+	for at in [Vector2(-3,2),Vector2(4,-1.3),Vector2(0,2.4)]:
+		var pixel = stage.camera.unproject_position(sim.land.world(at))
+		click(pixel,true)
+		click(pixel,false)
+	check(works.points.size()==3,"manual control point")
+	if not shots and works.points.size()==3:
+		var handle = stage.camera.unproject_position(sim.land.world(works.points[1])+Vector3.UP*.08)
+		click(handle,true)
+		var from = works.points[1]
+		stage.valid = true
+		stage.point = Vector2(1,3)
+		works.preview()
+		click(handle,false)
+		check(works.points[1]!=from and works.drag==-1,"drag and release control point")
+	await snap("bar-path")
+	press_key(KEY_ENTER)
+	if not shots:
+		var modify := InputEventMouseButton.new()
+		modify.position = stage.camera.unproject_position(sim.land.world(Vector2(-4,-1)))
+		modify.button_index = MOUSE_BUTTON_LEFT
+		modify.ctrl_pressed = true
+		modify.pressed = true
+		get_viewport().push_input(modify,true)
+		modify.pressed = false
+		get_viewport().push_input(modify,true)
+		check(works.complete and works.editing==sim.s.roads[0].id,"ctrl reopens a built road")
+		press_key(KEY_DELETE)
+		check(sim.s.roads.size()==1,"delete edited road")
+	app.choose("core:hand")
+	press_key(KEY_V)
+	stage.spirit.position_goal = sim.land.world(Vector2(2.8,5.6))+Vector3.UP*1.71
+	stage.spirit.heading = .43
+	stage.spirit.tilt = .045
+	await get_tree().create_timer(.85).timeout
+	ui.toast.hide()
+	await snap("bar-flight")
+	ui.overlay.hide()
+	stage.spirit.position_goal = Vector3(10,2.25,18)
+	stage.spirit.heading = 2.45
+	stage.spirit.tilt = -.12
+	app.adjust(20,"hour")
+	await get_tree().create_timer(.74).timeout
+	await snap("bar-sea")
+	app.adjust(50,"hour")
+	stage.spirit.heading = 1.7
+	stage.spirit.tilt = -.39
+	await get_tree().create_timer(.47).timeout
+	await snap("bar-night")
+	press_key(KEY_V)
+	app.adjust(0,"hour")
 	ui.overlay.hide()
 	ui.toast.hide()
 	stage.distance = 13.
@@ -444,6 +547,12 @@ func run(app):
 	await get_tree().create_timer(.6).timeout
 	await snap("arch")
 	app.start_lab()
+	app.watch_lab(true)
+	await get_tree().process_frame
+	check(app.sim.s.test and app.sim.s.roads.size()==1 and app.sim.s.supplies.size()==1 and ui.page=="watch","supply lab isolated")
+	await snap("bar-supply")
+	app.order("watch.provision")
+	check(app.sim.s.watch.cargo==1 and app.tracking,"provisions via logbook")
 	app.watch_lab()
 	ui.show_page("council")
 	await snap("council")

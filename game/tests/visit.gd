@@ -35,7 +35,7 @@ func begin():
 		if phase==0:
 			phase = 1
 			link.request("core:up",point,-1)
-		elif phase==4 and sim.s.orchard.has(0) and sim.rights.is_empty() and sim.land.height(point)>old+.4 and not sim.s.watch.course.is_empty():
+		elif phase==4 and sim.s.roads.size()==1 and sim.s.orchard.has(0) and sim.rights.is_empty() and sim.land.height(point)>old+.4 and not sim.s.watch.course.is_empty():
 			print("PASS rejoin")
 			phase = 5
 			link.request("watch:guide",sim.s.watch.port,-1))
@@ -60,6 +60,7 @@ func _process(_dt):
 	if host:
 		if link.received==1 and phase==0:
 			sim.grant("land",true)
+			sim.grant("road",true)
 			sim.grant("sail",true)
 			sim.grant("hand",true)
 			sim.grant("grove",true)
@@ -80,6 +81,10 @@ func _process(_dt):
 		link.request("core:up",point,-1)
 	elif phase==3 and sim.land.height(point)>old+.4:
 		print("PASS terrain replicated")
+		phase = 12
+		link.request("core:trail",point,-1,{points=PackedVector2Array([Vector2(-2,3),Vector2(4,3)])})
+	elif phase==12 and sim.s.roads.size()==1 and sim.roads.speed(sim.land,Vector2(4,3))>1.:
+		print("PASS guest builds shared road")
 		phase = 9
 		link.request("core:hand",sim.s.folk[0].p,-1)
 	elif phase==9 and "core:patron" in sim.s.players.guest.known:

@@ -14,6 +14,8 @@ var rights := {}
 var rng := RandomNumberGenerator.new()
 var last := {}
 var history := []
+var future := []
+var roads
 var watch = preload("res://watch.gd").new()
 var mail = preload("res://mail.gd").new()
 signal happened(entry:Dictionary)
@@ -23,9 +25,12 @@ func new_world(catalog,number:int):
 	cfg = book.tuning
 	land = Land.new()
 	land.generate(number)
+	roads = preload("res://roads.gd").new()
+	roads.setup(land)
+	future.clear()
 	rng.seed = number
 	watch.configure(book)
-	s = {watch=watch.initial(),schema=4,orchard={},council=book.council.initial(),gen=1,seed=number,uid=Crypto.new().generate_random_bytes(12).hex_encode(),owner=OWNER,
+	s = {watch=watch.initial(),schema=5,roads=[],supplies=PackedInt32Array(),orchard={},council=book.council.initial(),gen=1,seed=number,uid=Crypto.new().generate_random_bytes(12).hex_encode(),owner=OWNER,
 		time=0.,hour=0.,wood=cfg.timber,players={},folk=[],items=[],houses=[],built=0,serial=0,
 		post=mail.initial(),events=[],sequence=0,packages=book.versions.duplicate(),test=false,shards=0,steps=0}
 	locks.clear()
@@ -86,9 +91,39 @@ func grant(cap:String,enabled:bool):
 		release(GUEST)
 	event("rights",Vector2.ZERO,OWNER,cap)
 
-func act(actor:String,id:String,p:Vector2,target:=-1)->String:
+func greet(actor:String,p:Vector2)->String:
+	if actor!=OWNER and not rights.get("hand",false):
+		return "denied"
+	if p.length()>22 or s.time-last.get("light."+actor,-10.)<.48:
+		return ""
+	last["light."+actor] = s.time
+	for m in s.folk:
+		var key := "greeting."+str(m.id)
+		if m.state not in ["idle","walk","wave"] or m.carry or m.hunger>65 or m.energy<15 or m.p.distance_to(p)>3. or s.time-last.get(key,-50.)<32.:
+			continue
+		var bond = m.links[actor]
+		var state := "wave"
+		if bond.f>bond.r:
+			state = "flee"
+		elif bond.memory=="gift":
+			state = "joy"
+		elif bond.b>0 or m.id%3==2:
+			state = "pray"
+		react(m,state,1.35)
+		var dir:Vector2 = p-m.p
+		m.angle = atan2(dir.x,dir.y)
+		if state=="flee":
+			mind.route(m,m.p-dir.normalized()*2.5,"flee")
+		last[key] = s.time
+		event("presence",m.p,actor,{state=state,id=m.id})
+		break
+	return ""
+
+func act(actor:String,id:String,p:Vector2,target:=-1,options:Dictionary={})->String:
 	if not s.players.has(actor) or not p.is_finite():
 		return "invalid"
+	if id=="presence":
+		return greet(actor,p)
 	if id.begins_with("council."):
 		return book.council.order(self,actor,id)
 	if id in watch.ORDERS:
@@ -104,6 +139,10 @@ func act(actor:String,id:String,p:Vector2,target:=-1)->String:
 		return "denied"
 	if not id in user.known:
 		return "locked"
+	if a.type=="road":
+		return roads.commit(self,actor,id,target,options)
+	if "graft" in a.effects:
+		return orchard.graft(self,actor,p,target)
 	if a.type=="grove":
 		return orchard.act(self,actor,a,p,target)
 	if a.type=="sail":
@@ -114,8 +153,14 @@ func act(actor:String,id:String,p:Vector2,target:=-1)->String:
 		return "wait"
 	if a.type=="land":
 		var old = land.heights.duplicate()
-		if not land.sculpt(p,a.radius,-a.power if "sink" in a.effects else a.power,"level" in a.effects,s.houses):
+		var radius = options.get("radius",a.radius)
+		var strength = options.get("strength",1.)
+		var height = options.get("height",land.height(p))
+		if not book.number(radius,.4,maxf(a.radius,brush_limit())) or not book.number(strength,.05,1.) or not book.number(height,-2,7):
+			return "invalid"
+		if not land.sculpt(p,radius,(-a.power if "sink" in a.effects else a.power)*strength,"level" in a.effects,s.houses,height if "grade" in a.effects else INF,"terrace" in a.effects):
 			return "protected"
+		future.clear()
 		history.append(old)
 		if history.size()>10:
 			history.pop_front()
@@ -136,6 +181,7 @@ func act(actor:String,id:String,p:Vector2,target:=-1)->String:
 		s.serial += 1
 		s.houses.append({id=s.serial,plan=id,p=p,progress=0.,actor=actor,clock=0.})
 		history.clear()
+		future.clear()
 		obstacles()
 		adapt(actor,false)
 	elif a.type=="spell":
@@ -166,14 +212,31 @@ func recycle(actor:String,p:Vector2)->String:
 			if s.watch.mode=="active":
 				return "watch.busy"
 			s.watch.mode = "idle"
+			s.watch.cargo = 0
+			s.watch.donor = -1
 		s.houses.erase(b)
 		s.wood += floorf(book.actions[b.plan].cost*.5)
 		history.clear()
+		future.clear()
 		land.refresh(Rect2i(land.cell(b.p)-Vector2i(3,3),Vector2i(7,7)))
 		adapt(actor,false)
 		event("recycle",b.p,actor,b.plan)
 		return ""
 	return "empty"
+
+func brush_limit()->float:
+	return 7. if s.council.owned.size()>=3 else 4.
+
+func restore_ground(actor:String,redo:bool)->bool:
+	var source = future if redo else history
+	if actor!=OWNER or source.is_empty():
+		return false
+	var other = history if redo else future
+	other.append(land.heights.duplicate())
+	land.heights = source.pop_back()
+	land.refresh()
+	adapt(actor,false)
+	return true
 
 func foundation(p:Vector2)->bool:
 	for tree in s.orchard.values():
@@ -197,6 +260,7 @@ func obstacles():
 
 func adapt(actor:String,observed:bool):
 	obstacles()
+	roads.rebuild(self)
 	mail.redirect(self)
 	watch.redirect(self)
 	for m in s.folk:
@@ -360,11 +424,8 @@ func admin(actor:String,key:String,value:float)->bool:
 			for m in s.folk:
 				m.hunger = value
 		"undo":
-			if history.is_empty():
+			if not restore_ground(actor,false):
 				return false
-			land.heights = history.pop_back()
-			land.refresh()
-			adapt(actor,false)
 		"fruit","plum":
 			if not spawn(key,Vector2(1,1)):
 				return false

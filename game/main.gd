@@ -9,6 +9,9 @@ var sim
 var actor := "host"
 var tool := "core:hand"
 var held := -1
+var alt_pending := false
+var switch_key := KEY_ALT
+var turn_distance := 0.
 var turning := false
 var dismiss_click := false
 var painting := false
@@ -95,6 +98,7 @@ func activate(world,who:="host"):
 	sim = world
 	actor = who
 	ui.discoveries.clear()
+	ui.notices.clear()
 	sim.happened.connect(outcome)
 	stage.aim = Vector2(0,1.12)
 	stage.distance = 16.8
@@ -108,6 +112,7 @@ func activate(world,who:="host"):
 	last_said = -20.
 	since_save = 0.
 	playing = true
+	ui.quick = false
 	ui.show_page("game")
 
 func path()->String:
@@ -216,6 +221,8 @@ func adjust(value:float,key:String):
 func edit(id:String,draft:Dictionary):
 	if lab and book.valid(id,draft):
 		book.actions[id] = draft
+		if draft.type=="road":
+			sim.roads.rebuild(sim)
 		sim.belief.review(actor)
 		sim.event("admin",Vector2.ZERO,actor,id)
 		ui.show_page("game")
@@ -236,7 +243,7 @@ func import_draft():
 	for id in safe:
 		var action_data = draft.actions.get(id)
 		# Drafts from before the command tree contain no presentation fields.
-		if action_data==null and safe[id].type in ["grove","view"]:
+		if action_data==null and (safe[id].type in ["grove","view","road"] or id in ["core:grade","core:terrace"]):
 			continue
 		if action_data is Dictionary and not action_data.has("group"):
 			action_data.group = safe[id].group
@@ -246,6 +253,7 @@ func import_draft():
 		for k in ["cost","radius","power","need"]:
 			safe[id][k] = action_data[k]
 	book.actions = safe
+	sim.roads.rebuild(sim)
 	sim.belief.review(actor)
 	sim.event("admin",Vector2.ZERO,actor,"import")
 	ui.show_page("admin")
@@ -282,7 +290,7 @@ func appoint(id:int):
 	if err!="":
 		ui.flash(book.t(err))
 
-func watch_lab():
+func watch_lab(supply:=false):
 	if not lab:
 		return
 	var world = Sim.new()
@@ -296,13 +304,41 @@ func watch_lab():
 			world.tick(.1)
 			if world.s.houses.back().progress>=1:
 				break
+	world.s.test = true
 	world.s.hour = .15
+	if supply:
+		world.s.council.owned = ["guild","prayer","oil"]
+		world.s.post.index = 1
+		var m = world.s.folk[0]
+		m.links.host.last = -100.
+		world.belief.notice(m,"host","r","gift")
+		world.act("host","core:patron",m.p,0)
+		m.p = Vector2(-3,1)
+		world.act("host","core:plant",m.p)
+		world.orchard.tend(world,m)
+		world.act("host","core:graft",m.p,0)
+		world.s.time += world.cfg.ripen
+		world.orchard.tick(world)
+		world.act("host","core:paved",Vector2.ZERO,-1,{points=PackedVector2Array([Vector2(-4,-1),Vector2(-2,3),Vector2(0,8)])})
+		activate(world)
+		ui.show_page("watch")
+		return
 	activate(world)
 	order("watch.start")
 
 func equip(id:String):
 	ui.show_page("game")
 	choose(id)
+
+func flight():
+	cancel()
+	ui.hud.bar.close()
+	tracking = false
+	if stage.spirit.active:
+		stage.spirit.stop(stage)
+	else:
+		stage.spirit.enter(stage)
+		ui.flash(book.t("flight.help"))
 
 func follow_ship():
 	if sim.s.watch.mode=="idle":
@@ -314,6 +350,7 @@ func follow_ship():
 func observe_ship():
 	if sim.s.watch.mode=="idle":
 		return
+	stage.spirit.stop(stage)
 	tracking = true
 	stage.focus_id = -1
 	stage.distance = 13.5
@@ -329,7 +366,7 @@ func order(id:String):
 	var err = sim.act(actor,id,Vector2.ZERO)
 	if err!="":
 		ui.flash(book.t(err))
-	elif id=="watch.start":
+	elif id in ["watch.start","watch.provision"]:
 		follow_ship()
 		ui.flash(book.t("watch.depart"))
 	elif id=="watch.abort":
@@ -376,6 +413,7 @@ func look(effect:String,mouse:Vector2):
 		ui.person = person
 		if effect=="follow":
 			tracking = false
+			stage.spirit.stop(stage)
 			stage.focus_id = person
 			stage.distance = 6.5
 			stage.pitch = .38
@@ -406,6 +444,9 @@ func look(effect:String,mouse:Vector2):
 	ui.flash(book.t("bar.object"))
 
 func cancel():
+	if ui.page=="game" and is_instance_valid(ui.hud) and ui.hud.works:
+		ui.hud.works.reset()
+	alt_pending = false
 	painting = false
 	turning = false
 	if held>=0:
@@ -415,11 +456,13 @@ func cancel():
 			sim.release(actor)
 	held = -1
 
-func action(p:Vector2,target:=-1)->bool:
+func action(p:Vector2,target:=-1,options:Dictionary={})->bool:
+	if book.actions[tool].type=="land":
+		options = ui.hud.works.options()
 	if net.guest:
-		net.request(tool,p,target)
+		net.request(tool,p,target,options)
 		return true
-	var code = sim.act(actor,tool,p,target)
+	var code = sim.act(actor,tool,p,target,options)
 	if code!="" and code!="wait":
 		ui.flash(book.t(code))
 		if not painting:
@@ -427,6 +470,18 @@ func action(p:Vector2,target:=-1)->bool:
 	return code==""
 
 func outcome(e:Dictionary):
+	if e.kind=="road.changed":
+		sound("earth")
+		return
+	if e.kind=="presence":
+		if e.actor==actor and e.time-last_said>5:
+			ui.flash(book.t("flight."+e.detail.state,{name=book.names[e.detail.id]}))
+			last_said = e.time
+		return
+	if e.kind.begins_with("cargo."):
+		ui.flash(book.t(e.kind,{name=book.names[e.detail] if e.detail is int else ""}))
+		sound("bell")
+		return
 	if e.kind.begins_with("orch."):
 		if e.kind=="orch.pick" and e.actor==actor and ui.page=="game" and ui.unavailable("core:plant")=="":
 			choose("core:plant")
@@ -454,6 +509,8 @@ func outcome(e:Dictionary):
 			return
 		if e.kind=="watch.depart" and net.guest and e.actor==actor:
 			follow_ship()
+		if e.kind=="watch.saved" and sim.s.watch.cargo==2 and sim.s.watch.rescued==1:
+			return
 		if e.kind=="watch.course":
 			sound("pick")
 			return
@@ -502,7 +559,18 @@ func outcome(e:Dictionary):
 func _input(event):
 	if not sim or not ui.overlay:
 		return
+	if event is InputEventKey and not event.echo:
+		if event.keycode==switch_key:
+			if not event.pressed and alt_pending and ui.page=="game":
+				ui.hud.bar.switch_bar()
+			alt_pending = event.pressed and ui.page=="game" and not event.ctrl_pressed and not event.shift_pressed
+			return
+		alt_pending = false
+	if event is InputEventMouseButton and event.pressed:
+		alt_pending = false
 	if event is InputEventKey and event.pressed and not event.echo:
+		if event.alt_pressed:
+			return
 		if event.keycode==KEY_ESCAPE:
 			ui.back()
 			get_viewport().set_input_as_handled()
@@ -532,9 +600,20 @@ func _input(event):
 			return
 		if ui.page!="game":
 			return
+		var works = ui.hud.works
+		if works.mode=="road" and event.keycode in [KEY_ENTER,KEY_KP_ENTER,KEY_DELETE]:
+			works.commit(event.keycode==KEY_DELETE)
+			return
+		if works.mode=="land" and event.ctrl_pressed and event.keycode in [KEY_Z,KEY_Y] and not net.guest:
+			works.undo(event.keycode==KEY_Y)
+			return
+		if event.keycode==KEY_V:
+			flight()
+			return
 		if event.keycode==KEY_H:
 			follow_ship()
 		if event.keycode in [KEY_G,KEY_F,KEY_HOME]:
+			stage.spirit.stop(stage)
 			tracking = false
 		if event.keycode==KEY_F2:
 			ui.hud.bar.close()
@@ -572,13 +651,23 @@ func _input(event):
 		if dismiss_click:
 			ui.hud.bar.close()
 	if event is InputEventMouseMotion and turning:
+		turn_distance += event.relative.length()
+		if turn_distance<4.:
+			return
+		if stage.spirit.active:
+			stage.spirit.heading -= event.relative.x*.004*ui.prefs.speed
+			stage.spirit.tilt += event.relative.y*.004*ui.prefs.speed
+			return
 		stage.yaw -= event.relative.x*.006*ui.prefs.speed
 		stage.pitch += event.relative.y*.005*ui.prefs.speed
 	if event is InputEventMouseButton and not event.pressed:
 		if event.button_index==(MOUSE_BUTTON_LEFT if ui.prefs.swap else MOUSE_BUTTON_RIGHT):
+			if turning and turn_distance<4. and not get_viewport().gui_get_hovered_control() and not ui.hud.bar.blocks(event.position):
+				choose("core:hand")
 			turning = false
 		if event.button_index==(MOUSE_BUTTON_RIGHT if ui.prefs.swap else MOUSE_BUTTON_LEFT):
 			painting = false
+			ui.hud.works.drag = -1
 			if held>=0:
 				stage.pick(event.position)
 				if stage.valid and not ui.hud.bar.blocks(event.position) and not get_viewport().gui_get_hovered_control():
@@ -595,16 +684,28 @@ func _unhandled_input(event):
 		return
 	if dismiss_click or ui.hud.bar.blocks(event.position):
 		return
-	if event.button_index==MOUSE_BUTTON_WHEEL_UP:
+	if stage.spirit.active and event.button_index in [MOUSE_BUTTON_WHEEL_UP,MOUSE_BUTTON_WHEEL_DOWN]:
+		stage.spirit.speed = clampf(stage.spirit.speed*(1.25 if event.button_index==MOUSE_BUTTON_WHEEL_UP else .8),1.,20.)
+	elif event.button_index==MOUSE_BUTTON_WHEEL_UP:
 		stage.distance *= .86
 	elif event.button_index==MOUSE_BUTTON_WHEEL_DOWN:
 		stage.distance *= 1.16
 	elif event.button_index==(MOUSE_BUTTON_LEFT if ui.prefs.swap else MOUSE_BUTTON_RIGHT):
+		turn_distance = 0.
 		turning = true
 	elif event.button_index==(MOUSE_BUTTON_RIGHT if ui.prefs.swap else MOUSE_BUTTON_LEFT):
 		stage.pick(event.position)
 		stage.update_hover(sim,event.position)
+		if stage.valid and ui.hud.works.click(event):
+			return
 		var selected = book.actions[tool]
+		if "graft" in selected.effects:
+			var id := tree_at(event.position)
+			if id>=0:
+				action(sim.s.orchard[id].p,id)
+			else:
+				ui.flash(book.t("cargo.no"))
+			return
 		if selected.type=="grove" and "appoint" in selected.effects:
 			if stage.resident<0:
 				ui.flash(book.t("bar.target"))
@@ -619,7 +720,7 @@ func _unhandled_input(event):
 				if stage.near_screen(Vector3(p.x,1.,p.y),event.position,1.3)<INF:
 					action(p)
 					return
-		if tool=="core:hand" and event.shift_pressed and not net.guest:
+		if tool=="core:hand" and event.shift_pressed and not net.guest and stage.valid:
 			var code = sim.recycle(actor,stage.point)
 			if not code.is_empty():
 				ui.flash(book.t(code))
@@ -636,25 +737,30 @@ func _process(dt:float):
 	if not sim:
 		return
 	frame_ms = lerpf(frame_ms,dt*1000,.1)
+	stage.weather.motion.sample(sim.s.watch,dt,rate)
 	var active:bool = ui.page=="game"
 	if active:
 		var keys = [[KEY_W,KEY_A,KEY_S,KEY_D],[KEY_Z,KEY_Q,KEY_S,KEY_D],[KEY_UP,KEY_LEFT,KEY_DOWN,KEY_RIGHT]][ui.prefs.layout]
 		var motion = Vector2(int(Input.is_key_pressed(keys[3]))-int(Input.is_key_pressed(keys[1])),int(Input.is_key_pressed(keys[2]))-int(Input.is_key_pressed(keys[0])))
 		if tracking:
-			stage.aim = sim.s.watch.ship
-		if motion!=Vector2.ZERO:
+			stage.aim = stage.weather.motion.point
+		if not stage.spirit.active and motion!=Vector2.ZERO:
 			tracking = false
 			stage.focus_id = -1
 			stage.aim += motion.normalized().rotated(-stage.yaw)*stage.distance*.62*dt*ui.prefs.speed
 		if stage.focus_id>=0:
 			stage.aim = stage.aim.lerp(sim.s.folk[stage.focus_id].p,1.-exp(-dt*6))
-		stage.orbit(dt)
+		if stage.spirit.active:
+			var lift := 0. if ui.hud.works.mode=="road" else float(Input.is_key_pressed(KEY_SPACE))-float(Input.is_key_pressed(KEY_CTRL))
+			stage.spirit.move(self,motion,lift,dt)
+		else:
+			stage.orbit(dt)
 		var mouse := get_viewport().get_mouse_position()
 		stage.pick(mouse)
 		stage.update_hover(sim,mouse)
-		net.mouse = stage.point
+		net.mouse = stage.aim if stage.spirit.active and held<0 else stage.point
 		var over:bool = get_viewport().gui_get_hovered_control()!=null or ui.hud.bar.blocks(mouse) or ui.hud.bar.current!=""
-		Input.mouse_mode = Input.MOUSE_MODE_HIDDEN if not over and stage.valid else Input.MOUSE_MODE_VISIBLE
+		Input.mouse_mode = Input.MOUSE_MODE_HIDDEN if not over and stage.valid and not stage.spirit.active else Input.MOUSE_MODE_VISIBLE
 		stage.valid = stage.valid and not over
 		if over:
 			painting = false
@@ -675,4 +781,6 @@ func _process(dt:float):
 			save_slot(false)
 	if active and painting and stage.valid and Time.get_ticks_msec()-stage.last_brush>155:
 		action(stage.point)
+	if active:
+		stage.brush_size = ui.hud.works.radius
 	stage.show_world(sim,dt,actor,tool,held,active and ui.overlay.visible,net)

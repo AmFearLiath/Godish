@@ -59,6 +59,7 @@ func act(sim,actor:String,a:Dictionary,p:Vector2,target:int)->String:
 	tree.planted = -1.
 	tree.blocked = false
 	sim.s.orchard[id] = tree
+	sim.roads.rebuild(sim)
 	user.e -= a.cost
 	if m.state in ["idle","walk","wave"] and not m.carry:
 		sim.react(m,"idle",0)
@@ -85,6 +86,14 @@ func tend(sim,m:Dictionary)->bool:
 	sim.event("orch.planted",tree.p,tree.actor,m.id)
 	return true
 
+func graft(sim,actor:String,p:Vector2,id:int)->String:
+	var tree = sim.s.orchard.get(id)
+	if not tree or tree.actor!=actor or tree.planted<0 or tree.p.distance_to(p)>1.65 or sim.s.post.index<1:
+		return "cargo.no"
+	tree.grafted = not tree.get("grafted",false)
+	sim.event("cargo.grafted" if tree.grafted else "cargo.free",tree.p,actor,id)
+	return ""
+
 func tick(sim):
 	for id in sim.s.orchard:
 		var tree = sim.s.orchard[id]
@@ -93,7 +102,11 @@ func tick(sim):
 		var kind := crop(sim,sim.s.folk[id],tree.actor)
 		if sim.s.items.any(func(x):return x.kind==kind and x.p.distance_to(tree.p)<1.85):
 			continue
-		if not sim.spawn(kind,tree.p+Vector2.RIGHT.rotated(id+tree.count*2.4)*.79):
+		var packed:bool = tree.get("grafted",false) and kind!="wood" and sim.s.supplies.size()+int(sim.s.watch.cargo==1)<3
+		if packed:
+			sim.s.supplies.append(id)
+			sim.event("cargo.box",tree.p,tree.actor,id)
+		elif not sim.spawn(kind,tree.p+Vector2.RIGHT.rotated(id+tree.count*2.4)*.79):
 			continue
 		var changed:bool = tree.kind!=kind
 		tree.next = sim.s.time+sim.cfg.harvest
@@ -101,7 +114,7 @@ func tick(sim):
 		tree.count += 1
 		if tree.first=="":
 			tree.first = kind
-		if changed:
+		if changed and not packed:
 			sim.event("orch."+kind,tree.p,tree.actor,id)
 
 func valid(s:Dictionary,book)->bool:
@@ -113,6 +126,8 @@ func valid(s:Dictionary,book)->bool:
 	for id in s.orchard:
 		var tree = s.orchard[id]
 		if not id is int or id<0 or id>=s.folk.size() or not tree is Dictionary or not s.players.has(tree.get("actor")):
+			return false
+		if not tree.get("grafted",false) is bool or not tree.get("served",0) is int or tree.get("served",0)<0:
 			return false
 		if not tree.get("p") is Vector2 or not tree.p.is_finite() or maxf(absf(tree.p.x),absf(tree.p.y))>22 or not tree.get("blocked") is bool:
 			return false

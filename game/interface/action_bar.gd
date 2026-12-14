@@ -57,21 +57,31 @@ func build_base():
 	button(row,"book","Tab",ui.show_page.bind("powers"),49,60,30,13,true,"ui.powers")
 	ui.icon(row,"rule",15)
 	var groups = book.children("")
-	var count := 5 if ui.prefs.compact else 10
-	var width := clampi(int((size.x-190-count*49)/5.),68,98)
-	root_limit = maxi(1,int((size.x-188-count*49)/(width+4.)))
-	var overflow:bool = groups.size()>root_limit
-	if overflow:
-		button(row,"back","",turn_roots.bind(-1),34,54,18,14,false,"bar.prev")
-	for id in groups.slice(root_page*root_limit,(root_page+1)*root_limit):
-		roots[id] = button(row,id,ui.t(id),toggle.bind(id),width,60,34,15)
-	if overflow:
-		button(row,"next","",turn_roots.bind(1),34,54,18,14,false,"bar.next")
+	var swap = button(row,"core:hand" if ui.quick else "book",ui.t("bar.categories" if ui.quick else "bar.keys")+"   "+OS.get_keycode_string(ui.app.switch_key),switch_bar,136,54,23,14,false,"bar.switch")
+	swap.set_active(ui.quick)
 	ui.icon(row,"rule",15)
-	for i in count:
-		var id = ui.prefs.slots[i]
-		pins[id] = button(row,id,str((i+1)%10),ui.activate_slot.bind(i),45,60,31,13)
+	if ui.quick:
+		for i in (5 if ui.prefs.compact else 10):
+			var id = ui.prefs.slots[i]
+			pins[id] = button(row,id,str((i+1)%10),ui.activate_slot.bind(i),53,60,34,13)
+	else:
+		root_limit = maxi(5,int((size.x-355)/110.))
+		var overflow:bool = groups.size()>root_limit
+		if overflow:
+			button(row,"back","",turn_roots.bind(-1),34,54,18,14,false,"bar.prev")
+		for id in groups.slice(root_page*root_limit,(root_page+1)*root_limit):
+			roots[id] = button(row,id,ui.t(id),toggle.bind(id),106,60,34,15)
+		if overflow:
+			button(row,"next","",turn_roots.bind(1),34,54,18,14,false,"bar.next")
 	mount(base,size.y-17)
+
+func switch_bar():
+	close()
+	ui.quick = not ui.quick
+	hud.enter("")
+	build_base()
+	refresh()
+	ui.appear(base,4)
 
 func turn_roots(step:int):
 	close()
@@ -88,6 +98,8 @@ func toggle(id:String):
 func open(id:String):
 	ui.app.cancel()
 	current = id
+	if hud.works:
+		hud.works.refresh()
 	page = 0
 	signature.clear()
 	refresh()
@@ -105,6 +117,8 @@ func close():
 	if current=="":
 		return
 	current = ""
+	if hud.works:
+		hud.works.refresh()
 	hud.enter("")
 	hud.active.show()
 	entries.clear()

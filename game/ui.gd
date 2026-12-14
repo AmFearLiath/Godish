@@ -7,7 +7,28 @@ const SETTINGS = {
 	"ui.display":["quality","shake"],
 	"ui.audio":["sound","music","fx","wind"]
 }
+var quick := false
+var notices := {}
+var lab_pins := {}
 var slot := 1
+
+func pin_key(key:String)->String:
+	var s = app.sim.s
+	return ("lab/" if app.lab else "")+s.uid+"/"+("guide" if key=="guide" else str(s.council.round)+"/"+key)
+
+func pinned(key:String)->bool:
+	if app.lab:
+		return lab_pins.get(pin_key(key),false)
+	return profile.get_value("tracking",pin_key(key),false)==true
+
+func pin(key:String):
+	if app.lab:
+		lab_pins[pin_key(key)] = not pinned(key)
+	else:
+		profile.set_value("tracking",pin_key(key),not pinned(key))
+		save_preferences()
+	if page=="game":
+		hud.refresh()
 var seed_value := 73
 var admin_tab := 0
 var selection := "core:up"
@@ -248,7 +269,7 @@ func front(key:String):
 					row_button(col,"back",t("menu" if app.net.guest else "saveexit"),app.home)
 			"rights":
 				paragraph(col,t("ui.right"),355)
-				for cap in ["land","build","hand","spell","sail","grove"]:
+				for cap in ["land","build","hand","spell","sail","grove","road"]:
 					var on:bool = app.sim.rights.get(cap,false)
 					row_button(col,"check" if on else "lock",t("ui.build" if cap=="build" else cap)+"   ·   "+t("on" if on else "off"),toggle_right.bind(cap),on)
 		if key!="pause":
@@ -503,12 +524,13 @@ func tree_line(id:int,history:=false)->String:
 	var tree = sim.s.orchard[id]
 	var crop = t(sim.orchard.crop(sim,sim.s.folk[id],tree.actor))
 	if history and tree.count>0:
-		return t("orch.record",{day=1+int(tree.since/sim.cfg.day),first=t(tree.first),now=t(tree.kind),n=tree.count})
+		var note := t("cargo.history",{n=tree.served}) if tree.get("served",0)>0 else ""
+		return note+(" · " if note!="" else "")+(t("cargo.flag")+" · " if tree.get("grafted",false) else "")+t("orch.record",{day=1+int(tree.since/sim.cfg.day),first=t(tree.first),now=t(tree.kind),n=tree.count})
 	if tree.blocked:
 		return t("orch.sleep")
 	if tree.planted<0:
 		return t("orch.wait",{name=book.names[id]})
-	return t("orch.clear" if tree.next<=sim.s.time else "orch.next",{n=ceili(tree.next-sim.s.time),crop=crop})
+	return (t("cargo.flag")+" · " if tree.get("grafted",false) else "")+t("orch.clear" if tree.next<=sim.s.time else "orch.next",{n=ceili(tree.next-sim.s.time),crop=crop})
 
 func objective_text()->String:
 	var sim = app.sim
@@ -571,6 +593,7 @@ func admin(col):
 			button(extra,t(k),app.adjust.bind(0,k),false,190)
 		button(extra,t("watch.launch"),app.watch_lab,false,190)
 		button(extra,t("orch.launch"),app.orchard_lab,false,181)
+		button(col,t("cargo.lab"),app.watch_lab.bind(true),false,320,16)
 	elif admin_tab==1:
 		var select := OptionButton.new()
 		col.add_child(select)
@@ -584,11 +607,15 @@ func admin(col):
 		paragraph(col,t(selection+".tip"),880,17)
 		var fields := {}
 		var line = stack(col,true)
-		var editable = {"land":["radius","power"],"spell":["cost","radius","power"],"hand":["radius"],"build":["cost"],"sail":[],"view":[],"grove":["cost"] if "sow" in a.effects else ["radius"]}
+		var editable = {"land":["radius","power"],"spell":["cost","radius","power"],"hand":["radius"],"build":["cost"],"sail":[],"view":[],"road":["radius","power"],"grove":["cost"] if "sow" in a.effects else ["radius"]}
 		for k in editable[a.type]:
 			var step_size := .01 if k=="power" and a.type=="land" else (.1 if k in ["power","radius"] else 1.)
 			var minimum := 0. if k=="cost" else (.4 if k=="radius" else (.1 if a.type=="land" else 1.))
-			fields[k] = spin(line,k,a[k],minimum,50 if k=="cost" else (6 if k=="radius" else 8),step_size)
+			var maximum := 50. if k=="cost" else (6. if k=="radius" else 8.)
+			if a.type=="road":
+				maximum = 1.5 if k=="radius" else 1.65
+				step_size = .01
+			fields[k] = spin(line,k,a[k],minimum,maximum,step_size)
 		var req = stack(col,true)
 		for k in a.need:
 			fields[k] = spin(req,k,a.need[k],0,100,1)
@@ -623,7 +650,7 @@ func show_log(value:String):
 	for e in events:
 		if value in e.kind and lines.size()<10:
 			var desc = t(e.kind)
-			if e.kind.begins_with("orch.") and e.detail is int and e.detail>=0 and e.detail<book.names.size():
+			if (e.kind.begins_with("orch.") or e.kind.begins_with("cargo.")) and e.detail is int and e.detail>=0 and e.detail<book.names.size():
 				desc = t(e.kind,{name=book.names[e.detail]})
 			lines.append("%d s   ·   %s   ·   %s   ·   %s   ·   %s" % [int(e.time),e.actor,desc,str(e.detail),str(e.p.snapped(Vector2.ONE*.1))])
 	report.text = "\n".join(lines)

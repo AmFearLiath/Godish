@@ -40,7 +40,7 @@ func refresh():
 	var s = app.sim.s
 	var w = s.watch
 	var b = app.sim.watch.tower(app.sim)
-	var signature = [w.mode,w.won,w.rescued,s.built,s.shards,s.post.index,int(b.get("progress",-1)*100)]
+	var signature = [s.supplies.size(),w.mode,w.won,w.rescued,s.built,s.shards,s.post.index,int(b.get("progress",-1)*100)]
 	if signature!=stamp:
 		stamp = signature
 		for child in side.get_children():
@@ -67,6 +67,8 @@ func fill(b:Dictionary):
 		line(t("watch.result",{s=snappedf(w.elapsed,.1),n=int(prev.wood),f=w.sparks}),ui.HONEY)
 		line(t("report."+prev.key),ui.CREAM,16)
 		line(t("reward."+prev.key),ui.MINT,16)
+		if w.cargo==2:
+			line(t("cargo.return",{name=app.book.names[w.donor]})+"  "+t("cargo.reply"+str(w.donor%6)),ui.HONEY,15)
 		if w.record>0:
 			line(t("watch.record",{s=snappedf(w.record,.1)}),ui.MINT,16)
 		side.add_child(HSeparator.new())
@@ -74,6 +76,8 @@ func fill(b:Dictionary):
 	line(t("story."+c.key))
 	if w.mode=="active":
 		meter = ui.label(side,"",21,ui.HONEY)
+		if w.cargo>0:
+			line(t("cargo.loaded" if w.cargo==1 else "cargo.served",{name=app.book.names[w.donor]}),ui.HONEY,15)
 		line(t("watch.map"),ui.MINT,16)
 		ui.button(side,t("watch.back" if w.rafts.is_empty() else "watch.go"),func(): app.plot(sim.watch.next_target(sim.s.watch)),true)
 		stores = ui.label(side,"",16,ui.MINT)
@@ -102,5 +106,8 @@ func fill(b:Dictionary):
 		line(t("watch.raise",{n=int(b.progress*100)}),ui.HONEY)
 	elif sim.watch.available(sim):
 		ui.button(side,t("watch.start" if w.won<3 else "watch.again"),app.order.bind("watch.start"),true)
+		if not s.supplies.is_empty():
+			var load_button = ui.button(side,t("cargo.run",{n=s.supplies.size(),name=app.book.names[s.supplies[0]]}),app.order.bind("watch.provision"),false,0,16)
+			load_button.tooltip_text = t("cargo.tip")
 	if sim.watch.HAVEN in s.players[app.actor].known:
 		ui.button(side,t(sim.watch.HAVEN),app.equip.bind(sim.watch.HAVEN))

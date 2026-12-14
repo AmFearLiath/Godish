@@ -1,5 +1,6 @@
 extends Node3D
 var ship:MeshInstance3D
+var motion = preload("res://sailing_motion.gd").new()
 var rafts := []
 var fire := MeshInstance3D.new()
 var light := OmniLight3D.new()
@@ -90,6 +91,7 @@ func setup(stage,grain):
 
 func afloat(node:Node3D,p:Vector2,t:float,wind:float):
 	var phase := p.dot(Vector2(.72,.58))-t*1.9
+	wind = lerpf(.17,1.,wind)
 	node.position = Vector3(p.x,wind*(.145*sin(phase)+.064*sin(p.y*1.86+t*2.7)),p.y)
 	node.rotation.z = wind*.123*cos(phase)
 	node.rotation.x = wind*.062*sin(t*1.8+p.x)
@@ -98,6 +100,7 @@ func update(stage,sim,dt:float):
 	var w = sim.s.watch
 	var t:float = stage.time
 	var wind:float = w.wind
+	stage.vault.set_shader_parameter("storm",wind)
 	var env = stage.env
 	flash = maxf(0,flash-dt*1.8)
 	stage.sun.light_energy *= 1.-wind*.52+flash*1.7
@@ -118,17 +121,15 @@ func update(stage,sim,dt:float):
 	stage.sea.set_shader_parameter("drift",wind_time)
 	stage.sea.set_shader_parameter("clock",t)
 	stage.sea.set_shader_parameter("storm",wind)
-	var underway:bool = w.mode=="active" and not w.course.is_empty() and w.fuel>0
-	stage.sea.set_shader_parameter("speed",1. if underway else 0.)
+	stage.sea.set_shader_parameter("speed",motion.wake)
 	marker.visible = w.mode=="active"
 	if marker.visible:
 		marker.position = Vector3(w.port.x,.21,w.port.y)
-	var prev := Vector2(ship.position.x,ship.position.z)
-	var pos:Vector2 = prev.lerp(w.ship,1.-exp(-dt*13.)) if prev.distance_to(w.ship)<3 else w.ship
+	var pos:Vector2 = motion.point
 	ship.visible = w.mode=="active" or (w.mode=="home" and sim.land.height(w.ship)<0)
 	if ship.visible:
 		afloat(ship,pos,t,wind)
-		ship.rotation.y = lerp_angle(ship.rotation.y,w.angle,1.-exp(-dt*6.))
+		ship.rotation.y = motion.heading
 		stage.sea.set_shader_parameter("vessel",pos)
 		stage.sea.set_shader_parameter("bow",Vector2(sin(ship.rotation.y),cos(ship.rotation.y)))
 	for i in 3:

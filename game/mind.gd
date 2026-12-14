@@ -36,7 +36,7 @@ func step(m:Dictionary,dt:float):
 		var p:Vector2 = m.path[0]
 		var v:Vector2 = p-m.p
 		m.angle = atan2(v.x,v.y)
-		m.p = m.p.move_toward(p,cfg.walk*dt*(2. if m.state=="flee" else 1.))
+		m.p = m.p.move_toward(p,cfg.walk*dt*(2. if m.state=="flee" else sim.roads.speed(sim.land,m.p)))
 		if m.p==p:
 			m.path.remove_at(0)
 		return
