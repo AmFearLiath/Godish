@@ -1,6 +1,8 @@
 # Roadmap – vertikale, testbare Meilensteine
 
-**Status 13.12.2026** · P0 bis P5 sind im spielbaren Entwicklungsstand unterschiedlich weit umgesetzt. Die folgenden Punkte sind Abnahmekriterien. Der [aktuelle Bericht](spielstand.md) trennt geprüfte Funktionen und offene Arbeit.
+**Stand 15.12.2026** · [Lichtgestalt und Lebenswege](../game-design/lebenswege.md) verbindet Dorfwege, Gelände, Forschung, Flug und erste Versorgungstörns. Als Nächstes sollen Erstspieler eine Abkürzung, einen Ernteeinsatz und eine Rückkehr selbst entdecken. Das Ergebnis entscheidet über die Erweiterung der persönlichen Geschichten im Rat.
+
+**Grundplanung vom 13.12.2026** · P0 bis P5 sind im spielbaren Entwicklungsstand unterschiedlich weit umgesetzt. Die folgenden Punkte sind Abnahmekriterien. Der [aktuelle Bericht](spielstand.md) trennt geprüfte Funktionen und offene Arbeit.
 
 ## P0: Technische Grundlage
 - Godot-Version festlegen, Godot-Projekt initialisieren.

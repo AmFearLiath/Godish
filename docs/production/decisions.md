@@ -1,6 +1,13 @@
 # Entscheidungsprotokoll
 
-**Letzte Aktualisierung:** 13.12.2026
+**Aktualisiert am 15.12.2026**
+
+## Lichtgestalt und Lebenswege
+
+- Kategorien und persönliche Plätze teilen einen Ort. Ein einzelner Tastendruck wechselt die sichtbare Auswahl. Rechtsklick und Kamerazug teilen die Sekundärtaste mit einer Schwelle von vier Pixeln.
+- Der Inselrat schaltet präzisere Geländeformen und Pflaster frei. Die Zahl der gelernten Traditionen zählt, damit alle drei Entwicklungspfade zum Ziel führen.
+- Wege speichern Griffe und Material. Der Verlauf folgt der Landschaft. Geschützte Fundamente und die drei Postziele gelten auch für den Höhenstempel.
+- Proviant trägt den Namen des Baumpaten bis zum Ende der Fahrt. Persönliche Begegnungen erzeugen keine zusätzliche Währung. [Spielregeln](../game-design/lebenswege.md)
 
 ## Bestätigt aus der Konzeption
 | Entscheidung | Status | Begründung |

@@ -1,5 +1,41 @@
 # GODISH · Spielstand und Prüfbericht
 
+## 15.12.2026 · Lichtgestalt und Lebenswege
+
+Spielcode auf `main` ab `79cc151`, aufbauend auf `de80d42`. Weiterhin gelten die [proprietären Bedingungen](../../LICENSE) für autorisierte Tests und Entwicklung. Start über **GODISH.cmd**. [Spielanleitung und Freischaltungen](../game-design/lebenswege.md) · [Kernrecht und Proviant](../game-design/kernrecht.md) · [Bedienung](../technical/oberflaeche.md)
+
+**Spielbar** sind der Wechsel zwischen zwei Leisten, Zielverfolgung im Inselrat, ein Abbruch mit der Kamerataste, zwei Wegmaterialien, Geländeregler mit Höhengitter, Veredelung, Versorgung und der Flug als Lichtgestalt. **F3 → Versorgungsfahrt und Steinweg testen** lädt im Solotest eine Insel mit Turm, Weg, Baum und einer Kiste. Die sechs Paten haben unterschiedliche Rückmeldungen. Längere persönliche Geschichten und Entscheidungen über die Verteilung von Obst im Rat bleiben Entwürfe.
+
+[Flug durch das Dorf](../screens/bar-flight.png) · [Schären](../screens/bar-sea.png) · [Nacht](../screens/bar-night.png) · [Weggriffe](../screens/bar-path.png) · [Höhengitter](../screens/bar-brush.png) · [Versorgungsfahrt](../screens/bar-supply.png)
+
+### Technik und Gestaltung
+
+* `roads.gd` hält einen eigenen A*-Planer für den Wegebau und überträgt die Laufkosten ins gemeinsame Raster für Bewohner und Kurier. Die Vorschau und die Materialmaske nutzen dieselbe gerundete Linie. Wiederverwendbare Pinsel malen Erde und Pflaster für `earth.gdshader`. Unveränderte Verläufe und Materialien lassen die Maske bestehen.
+* `interface/works.gd` steuert Entwürfe und Regler. `land.plan` liefert die Vorschau und die tatsächlichen Höhen. Bei einer lokalen Bearbeitung folgen Mesh, Kollision und Pflanzen dem betroffenen Bereich. Bei geänderten Wegverläufen oder Standorten werden die Pflanzengruppen erneut aufgebaut. Das See-Raster wird bei einer Geländerevision und aktiver Schifffahrt weiterhin vollständig geprüft.
+* `watch.gd` begrenzt Beschleunigung und Drehung, liest voraus und rundet Kurven innerhalb freier Zellen. `sailing_motion.gd` interpoliert zwischen den Simulationsschritten. Schiff, Kielwasser und Verfolgung teilen dieselbe Position.
+* `spirit.gd` animiert Auge, Lichtringe, Partikel und Umgebungslicht. Bewohner verwenden vorhandene Gesten für Gruß, Gebet, Freude und Flucht. `skerries.gd` erzeugt zwei entfernte Felszüge, `vault.gdshader` zeichnet Himmel, Wolken, Sonne, Mond und Sterne. Hinzu kommen fünf eigene SVG-Symbole. Die bisherigen Figuren und Gebäude bleiben erhalten.
+* Format 5 speichert Weggriffe, Materialien, Veredelung, Herkunft der Vorräte, Ladung und Schiffstempo. Formate 1 bis 4 werden beim Lesen schrittweise übernommen. Karten und Spielregeln bleiben beim Gastgeber. Der Gast bekommt eine eigene Freigabe für Wege, für persönliche Begegnungen gilt das Handrecht. Übergänge zwischen unterschiedlichen Spielversionen im selben Besuch sind ausgeschlossen.
+
+### Prüfungen des aktuellen Stands
+
+**Windows, Godot 4.7.2, 15.12.2026** · `tools/check.ps1` endete mit `GODISH OK`. 451 erfolgreiche Einzelprüfungen im Lauf einschließlich lokaler älterer Spielstände. Die Anzahl kann bei einem neuen Klon ohne diese Dateien abweichen. Die Meldung zum Zertifikatsspeicher unter dem eingeschränkten Windows-Konto trat beim Headless-Start erneut auf.
+
+| Lauf | Erfolgreiche Prüfungen |
+| --- | --- |
+| Logik und Neustart | 57 und 2 |
+| Sturmwacht, Inselrat und Kernrecht | 62, 84 und 79 |
+| Wege, Lichtgestalt und Proviant | 81 einschließlich einer vorhandenen Datei aus Format 4, Flutung und Wiederherstellung auf drei Inseln, Rückruf, Versorgung und Rückkehr |
+| Spielszene | 76 einschließlich Doppelmarkierung von Zielen, Pinselwechsel, Abbruch, Ziehen und Löschen von Wegpunkten, Bewohnerziel im Flug und Testfahrt |
+| Zwei lokale ENet-Prozesse | 2 auf dem Gastgeber und 8 beim Gast, einschließlich Wegbau, Rückkehr und Rechteentzug |
+
+**Grafiklauf** mit `GODISH.cmd --resolution 1920x1080 --disable-vsync --quit-after 1500 -- capture` und 82 erfolgreichen Prüfungen. Popup und Versorgungstafel lagen bei 1280 × 720, 1280 × 960, 1600 × 720 und 1920 × 1080 innerhalb des Bilds. Das Prüfskript bewegt die Kamera und bedient das Spiel über Eingaben und direkte Testbefehle. Die Aufnahmen stammen aus Godot. Bei der Aufnahme der Pinselvorschau wird die Zeigerposition für das Bild festgehalten.
+
+Auf der RTX 3060 Laptop mit Vulkan Forward+, SSAO, Schatten und 2× MSAA erreichte die abschließende Kamerafahrt über 300 Bilder auf See **178,52 FPS** bei bestätigten 1920 × 1080. Mittelwert 5,60 ms, 95. Perzentil 6,65 ms, Maximum 7,02 ms. Am Ende 336 Zeichenaufrufe, 119,07 MiB statischer Speicher und 303,43 MiB gemeldeter Grafikspeicher. Der kurze Schwenk misst weder laufendes Terraforming noch einen Langzeittest mit vielen Wegen.
+
+**Grenzen** · Der Flug schützt vor Gelände und weicht Gebäuden näherungsweise aus. Felsen, Zweige und Personen können die Kamera kurz verdecken. Entfernte Schären sind Kulisse. Die Simulation nutzt ein Raster und zehn Schritte pro Sekunde. Die Versorgungsfahrt ist eine Option der bestehenden Sturmwacht. Weitere Schiffe, vollständig freie Tastenbelegung und ein öffentlicher Server stehen aus. Die Motivation über mehrere Abende und die wahrgenommene Qualität der Steuerung brauchen menschliche Spieltests.
+
+### Vergleich vom Vortag
+
 **14.12.2026** · [Das Kernrecht](../game-design/kernrecht.md) bringt persönliche Patenschaften, wandelbare Obstbäume und Spielstandformat 4. Die [Popup-Leiste](../technical/oberflaeche.md) ordnet Werkzeuge nach den fünf Hauptkategorien. Die unten aufgeführten Messungen des Grundstands bleiben als Vergleich erhalten.
 
 ### Abnahme von Popup-Leiste und Kernrecht
@@ -40,7 +76,10 @@ Die Kamerafahrt misst die Rückkehr auf See. Es fehlt eine Langzeitmessung mit s
 | Eingabe | Wirkung |
 | --- | --- |
 | WASD, alternativ ZQSD oder Pfeile | Verschieben, beendet Verfolgung |
-| Rechts ziehen, Rad | Umkreisen, neigen und zoomen |
+| Alt kurz antippen, V | Leiste wechseln, Flug ein- oder ausschalten |
+| Rechts klicken, rechts ziehen, Rad | Werkzeug abwählen, Blick drehen, Zoom oder Flugtempo |
+| Strg + Klick im Wegwerkzeug, Enter, Entf | Bestehenden Weg öffnen, bestätigen, entfernen |
+| Strg + Z oder Y im Geländewerkzeug | Rückgängig oder wiederherstellen als Gastgeber |
 | Links klicken oder ziehen | Werkzeug anwenden, Gegenstand greifen und ablegen |
 | Umschalt + Linksklick mit Greifen am Boden eines eigenen Gebäudes | Als Gastgeber rückbauen, halbe Holzkosten abgerundet zurück |
 | Kategorie anklicken | Zweite Leiste öffnen, wechseln oder schließen. Esc geht eine Ebene zurück. |
@@ -95,7 +134,7 @@ Für Koop zwei Prozesse auf einem Rechner starten. Der Besitzer öffnet über Es
 | catalog.gd und data | Versionierte JSON-Pakete, Schlüssel, Bedingungen, Effekte und Übersetzungen |
 | interface/action_bar.gd | Kategoriebaum, Untermenüs, Seitenwechsel, Markierungen, Mausflächen und Schnellplätze |
 | orchard.gd, pip_tree.gd | Patenschaften, Wegprüfung, Erntegeschichte, drei eigene Baumvarianten mit Blattwerk und Früchten |
-| archive.gd | Version 4 mit Übernahme der Versionen 1 bis 3, vollständige Höhen, Spielzustand und Zufallsgenerator. Temporäre Datei schreiben, rücklesen, gültigen Vorgänger kopieren, umbenennen |
+| archive.gd | Version 5 mit Übernahme der Versionen 1 bis 4, vollständige Höhen, Spielzustand und Zufallsgenerator. Temporäre Datei schreiben, rücklesen, gültigen Vorgänger kopieren, umbenennen |
 | visit.gd | ENet, gemeinsames Aktionsmodell, Rollen, Griffsperre, Sequenzprüfung, Zustand bis zehnmal pro Sekunde, vollständige Höhen bei Änderung |
 
 Die zweite interne Definition `vesper:vespers` nutzt vier bestehende Bausteine einschließlich Zielradius und die Effekte `scare`, `grow` und `plum`. Das Kernpaket ist separat ladbar. Die Daten erlauben Kombinationen der registrierten Effekte. Eine neue Pflanzenart mit eigener Mechanik braucht weiterhin Code. Sprachtexte werden per Schlüssel in `data/words.json` mit benannten Feldern ausgewählt. Die englische Fassung ist der Rückfall. Die Oberfläche verwendet Systemschriften mit Rückfall auf verfügbare Schriften. Registrierungs- und Darstellungscode referenzieren keine fremden Modellpakete.
@@ -133,7 +172,7 @@ Die Referenzbilder mit fortgeschrittenen Bauten und Beziehungen entstehen in der
 
 1. Vom aktuellen Stand auf main ausgehen und `tools/check.ps1` ausführen. Für die nächste Serie Eydis, Dorf, Küste und die Sturmwacht als verbindliche Referenzen verwenden.
 2. Den Erstkontakt mit neuen Spielern beobachten. Minuten bis zur ersten Reaktion, beiden Wundern, Gebäudeabnahme und erster Post dokumentieren. Motivation bis Minute 60 und wiederholte Tätigkeiten auswerten. Bisher fehlt dieser Nachweis.
-3. Wechsel von Gelände, Hausbau und Save unter Last profilieren. Die Welt hält alle Chunks im Speicher. Mesh und Kollision aktualisieren lokale Bereiche, die Vegetationslisten werden beim Editieren noch insgesamt neu gebündelt. Mit Level-of-Detail und getrennten Vegetationsbereichen nach Messung nachbessern.
+3. Wechsel von Gelände, Hausbau und Save unter Last profilieren. Die Welt hält alle Chunks im Speicher. Mesh und Kollision aktualisieren lokale Bereiche, Pflanzen sind in Bereiche unterteilt. Die Kosten einer Umleitung bei 32 bestehenden Wegen gezielt messen.
 4. Audioübergänge, Wetter, fortgeschrittene Animation, Pfadverhalten an Dekorationen, frei belegbare Einzeltasten, kombinierte Schreinvariante und Textprüfung vertiefen. Werkstatt um Paketbearbeitung samt Diff, Balanceregler, Verlauf und Übersetzungsprüfung erweitern. Profilierte Langzeittests des vollständigen Koop-Spielablaufs fehlen.
 5. Später weitere Regionen, verifizierte Spieleridentitäten, Einladungen und granulare Rechte umsetzen. Pantheons, Abenteuer und beide Arten von Megaprojekten bleiben entsprechend der Roadmap Zukunftsthemen. Kein öffentlicher Serverbetrieb oder veröffentlichter Windows-Export.
 

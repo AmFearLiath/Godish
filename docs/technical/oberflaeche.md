@@ -1,12 +1,18 @@
 # GODISH · Oberfläche und Bauteile
 
-Stand 14.12.2026 · [Start](../../README.md) · [Küstenstil](../game-design/art-bible.md)
+Stand 15.12.2026 · [Start](../../README.md) · [Küstenstil](../game-design/art-bible.md)
 
-![Bauauswahl über den Kategorien und eigenen Schnellplätzen](../screens/bar-build.png)
+![Bauauswahl über den Kategorien](../screens/bar-build.png)
+
+## Zwei Leisten am selben Platz
+
+**Alt kurz antippen** oder die Wechseltaste neben dem Buch anklicken. Die Beschriftung der Taste nennt das Ziel. Die Kategorien öffnen ihre Popups wie bisher. Die Schnellleiste zeigt die eigenen Plätze mit ihren Ziffern. Beide nutzen denselben Mittelpunkt. Zifferntasten funktionieren in beiden Ansichten. Der Eingabehandler wartet auf das Loslassen und verwirft den Wechsel bei Tastenkombinationen und Fokusverlust. `main.switch_key` definiert die Taste für Eingabe und Beschriftung gemeinsam.
+
+![Schnellplätze in kompakter Darstellung](../screens/ui-compact.png)
 
 ## Popup-Leiste
 
-**Bauen, Terraformen, Aktionen, Zauber und Bewohner** bleiben unten an derselben Stelle. Ein Klick öffnet die Auswahl darüber. Ein weiterer Klick wechselt die Kategorie oder schließt sie. Das rote Holz zeigt die geöffnete Kategorie, die kleine goldene Spitze die Kategorie des ausgerüsteten Werkzeugs. Im geschlossenen Zustand steht der Werkzeugname über der Leiste. Ein Schloss verweist auf fehlende Freigaben, Mittel oder Voraussetzungen. Der Hinweis nennt den konkreten Grund. Ein Klick auf eine noch unbekannte Kraft zeigt ihre Bedingungen im Buch.
+Die Kategorien **Bauen, Terraformen, Aktionen, Zauber und Bewohner** bilden die erste Leiste. Ein Klick öffnet die Auswahl darüber. Ein weiterer Klick wechselt die Kategorie oder schließt sie. Das rote Holz zeigt die geöffnete Kategorie, die kleine goldene Spitze die Kategorie des ausgerüsteten Werkzeugs. Im geschlossenen Zustand steht der Werkzeugname über der Leiste. Ein Schloss verweist auf fehlende Freigaben, Mittel oder Voraussetzungen. Der Hinweis nennt den konkreten Grund. Ein Klick auf eine noch unbekannte Kraft zeigt ihre Bedingungen im Buch.
 
 Eine türkise Raute markiert neue Werkzeuge und ihre übergeordneten Kategorien bis zur Auswahl oder für höchstens eine Minute. Unter **Aktionen → Seefahrt** erscheint nach dem ersten Bau die Navigation. „An Bord“ folgt dem Segler, sobald er da ist. **Bewohner → Untersuchen** führt von Personen und Patenbäumen zur jeweiligen Biografie, von Bauten zum Bauplan und vom Schiff zur Seekarte. Bei Gegenständen erscheint ein Hinweis zur Verwendung. „Folgen“ richtet die Kamera auf eine angeklickte Person. „Patenschaft“ öffnet nach der ersten persönlichen Bindung das [Kernrecht](../game-design/kernrecht.md).
 
@@ -16,10 +22,13 @@ Eine türkise Raute markiert neue Werkzeuge und ihre übergeordneten Kategorien 
 
 ## Bedienung
 
-Die linke Tafel trägt das Augensiegel und zeigt Glaube, Respekt und Angst. Rechts stehen Holz und Essenz. Das Segelschiff öffnet die Sturmwacht. Die kleine Tafel darunter nennt Insel und Tag. Bei einer Fahrt zeigt die Schiffstaste die Zahl der Geretteten und die verbleibende Brennzeit. Der Zeiger über einem Symbol erklärt dessen Bedeutung. Mit der Hand über einer Baustelle lässt sich der Fortschritt ablesen.
+Die transparente Tafel oben rechts zeigt Titel, Glaube, Respekt und Angst. Darunter stehen Holz und Essenz. Das Segelschiff öffnet die Sturmwacht. Die kleine Tafel darunter nennt Insel und Tag. Bei einer Fahrt zeigt die Schiffstaste die Zahl der Geretteten und die verbleibende Brennzeit. Der Zeiger über einem Symbol erklärt dessen Bedeutung. Mit der Hand über einer Baustelle lässt sich der Fortschritt ablesen.
 
 | Eingang | Funktion |
 | --- | --- |
+| Alt antippen | Zwischen Kategorien und Schnellplätzen wechseln. |
+| Rechtsklick in der Welt | Werkzeug und offenen Entwurf ablegen. Ziehen dreht die Kamera. Bei getauschten Tasten folgt dies der Kamerataste. |
+| V | [Lichtgestalt und Geländebedienung](../game-design/lebenswege.md) |
 | Buch oder Tab | Kräfte nach den fünf Kategorien der Leiste. Eintrag wählen, Bedingungen und Kosten lesen und ausrüsten. |
 | Ziffern 1 bis 0 im Buch | Die ausgewählte Kraft einem Platz zuordnen. Belegt sie bereits einen Platz, tauschen die beiden Plätze. Eine neue Kraft ersetzt die bisherige Belegung. Alle Kräfte bleiben im Buch verfügbar. |
 | Ziffern 1 bis 0 auf der Insel | Zugewiesene Kraft verwenden. Eine gesperrte Kraft öffnet ihre Bedingungen. Die Standardbelegung lässt sich im Buch wiederherstellen. |
@@ -28,6 +37,8 @@ Die linke Tafel trägt das Augensiegel und zeigt Glaube, Respekt und Angst. Rech
 | Schiff oder J | Logbuch, Leuchtfeuer und Seekarte. Die Karte reagiert direkt auf Kursbefehle. |
 | Esc | Schließt die aktuelle Ansicht oder öffnet die Pause. Der lokale Gastgeber simuliert während eines Besuchs weiter. |
 | Einstellungen | Die Spielanzeige auf 85, 100 oder 118 Prozent stellen. Fünf oder zehn Plätze anzeigen. Hinweise, Ziele, Kontrast, Menüanimationen und Kamerabewegung getrennt einstellen. F2 blendet die Spielanzeige aus. |
+
+Unter **R** lässt sich das Leitziel am oberen Rand anheften. Neben offenen Anliegen steht jeweils ein eigener Stift. Ein Klick auf den Stift in der Spielansicht löst die Verfolgung wieder. Neue Hinweise und Änderungen erscheinen vorübergehend. Abgeschlossene Anliegen erhalten ein Häkchen und verschwinden. Bei abgeschalteten Hinweisen für neue Ziele bleiben eigene Markierungen und dringende Warnungen der Sturmwacht sichtbar. Das Profil unterscheidet Insel-ID und Ratsrunde. Die Werkstatt hält ihre Markierungen separat im Arbeitsspeicher.
 
 Die Einstellungen und Schnellplätze gelten für das lokale Profil. Die Einstellungen speichern in `user://settings.cfg`. Jede Einstellungsseite hat eine eigene Rücksetzfunktion. Das Ersetzen einer belegten Welt verlangt eine zusätzliche Bestätigung.
 
@@ -51,8 +62,9 @@ ui.row_button(column, "watch:guide", ui.t("ui.watch"), ui.show_page.bind("watch"
 | `skin.gd` | Theme, Schriften, Rahmen, Schilder, Beschriftungen, Balken, Schaltflächen, Zeilen und Kacheln. `tile` verbindet ein Symbol mit einer Beschriftung und einem Befehl. |
 | `tile.gd` | Horizontale und vertikale Kacheln mit Fokus, Mausreaktion, Auswahl und Sperrsymbol. `set_locked` ist ein sichtbarer Hinweis. Die Simulation prüft die tatsächliche Berechtigung. |
 | `timber.gd`, `wood/` | Zehn vorberechnete Holzflächen. Godots StyleBoxTexture teilt sie in neun Bereiche. Die Ecken bleiben erhalten. Kanten und Flächen kacheln mit Anpassung. Der Cache teilt Ressourcen nach Stil, Innenabstand und Kontrast. |
-| `art/`, `emblem.gd` | 21 eigene SVG-Symbole sowie gezeichnetes Siegel, Statuszeichen und Linien. Für neue Aktions-IDs einen Eintrag in ART oder STROKES ergänzen. |
+| `art/`, `emblem.gd` | 26 eigene SVG-Symbole sowie gezeichnetes Siegel, Statuszeichen und Linien. Für neue Aktions-IDs einen Eintrag in ART oder STROKES ergänzen. |
 | `portrait.gd`, `engraving.gd` | Eigenes SubViewport mit Modell aus der Spielbibliothek, Licht und Kompassgravur. Bei reduzierter Bewegung wird das Modell einmalig gerendert. |
+| `works.gd` | Kontextregler, Höhengitter, Auswahl und Bearbeitung von Wegen sowie Abbruch eines Entwurfs. |
 | `action_bar.gd` | Liest den Kategoriebaum, filtert leere Zweige, baut die jeweilige Seite und verwaltet Eingabeflächen, Markierungen und Übergänge. |
 | `hud.gd`, `ledger.gd`, `logbook.gd` im Spielordner | Spielanzeige und Buchseiten. Die ersten beiden Dateien liegen unter `interface/`. Die Seekarte bleibt eine eigenständige Eingabefläche. |
 
@@ -71,7 +83,7 @@ Das Paket meldet Gruppen in `groups` an. Schlüssel tragen den Paketnamen als Pr
 | Feld am Werkzeug | Verhalten |
 | --- | --- |
 | `group`, optional `glyph` | Elternkategorie und gemeinsames Symbol. Ohne Symbol greift die Aktions-ID. Das Buch ordnet nach der obersten Kategorie. |
-| `need` | Mindestwerte für Respekt, Angst, Glaube, fertige Gebäude, Heimkehrten oder ausgewählte Patenschaft. Die Prüfung in `belief.gd` gilt für alle Zugänge. |
+| `need` | Mindestwerte für Respekt, Angst, Glaube, fertige Gebäude, Heimkehrten, Patenschaft, gelernte Traditionen oder zugestellte Briefe. Die Prüfung in `belief.gd` gilt für alle Zugänge. |
 | `preview`, `quick` | Vor Entdeckung im Popup sichtbar beziehungsweise Teil der Standardbelegung. Gespeicherte persönliche Plätze haben Vorrang. |
 | `context` | `resident` und `inspect` betreffen Weltziele. `plot` prüft die Patenschaft, `unique` den bestehenden Turm, `course` die Navigation und `ship` den Segler. |
 | `type`, `effects` | Lokale Ansichten laufen über `view`. Weltänderungen prüft der Gastgeber anhand von Aktion, Recht, Ziel, Kosten und Freischaltung. Die Anzeige erhält Rechte mit dem Weltzustand. |
@@ -84,5 +96,5 @@ Die frühere Vorratsleiste begann rechts nahe der Fensterkante und wuchs nach au
 
 - `tools/check.ps1` prüft Spielablauf, Simulation, Neustart und lokalen Besuch. Die Szenenprüfungen umfassen die Grenzen der Schaltflächen, Schnellplatztausch, Sprachwechsel, Kameraverfolgung, Testwelt und Mausklicks auf Logbuch und Karte. Hinzu kommen dynamische Freischaltungen bei offenem Popup, auslaufende Markierungen, die Vorschau, 20 zusätzliche Testwerkzeuge, Abbruch beim Ablegen über der Leiste und die Patenschaft per Maus. Die rechte Leiste wurde in zwölf Kombinationen aus Sprache, Größe und Platzanzahl geprüft.
 - Der Grafiklauf über `GODISH.cmd --resolution 1920x1080 --disable-vsync --quit-after 1500 -- capture ui` schreibt sieben UI-Ansichten in `docs/screens/`. Die zusätzlichen Aufnahmen bei 1280 × 720, 1280 × 960, 1600 × 720 und 1920 × 1080 liegen lokal in `.run`. Am rechten Rand blieben bei Standardgröße rund 17 bis 25 Pixel frei. Die vier Bildpuffer wurden visuell kontrolliert. `capture council` erneuert den Rat, `capture watch` zusätzlich die Aufnahmen der Seefahrt und `capture full` die gesamte Serie.
-- Die letzte Kamerafahrt über 300 Bilder auf See erreichte bei 1920 × 1080 mit RTX 3060 Laptop und Vulkan Forward+ im Mittel 137,65 FPS. Die mittlere Bildzeit lag bei 7,26 ms, das 95. Perzentil bei 8,89 ms und das Maximum bei 9,72 ms. Das ist eine kurze Messung im Spiel mit sichtbarem HUD. Offene Modellvorschauen und der Bildexport waren außerhalb des Messintervalls.
+- Die Kamerafahrt vom 14.12.2026 über 300 Bilder auf See erreichte bei 1920 × 1080 mit RTX 3060 Laptop und Vulkan Forward+ im Mittel 137,65 FPS. Die mittlere Bildzeit lag bei 7,26 ms, das 95. Perzentil bei 8,89 ms und das Maximum bei 9,72 ms. Das ist eine kurze Messung im Spiel mit sichtbarem HUD. Offene Modellvorschauen und der Bildexport waren außerhalb des Messintervalls.
 - Noch offen sind vollständige Controllerbedienung, ein unabhängiger Lesbarkeitstest, alternative Systemschriften und zusätzliche Sprachen. Die Oberfläche bleibt auf Maus und Tastatur ausgelegt. Zahlenfelder und Auswahllisten nutzen weiterhin die Godot-Eingabelogik.

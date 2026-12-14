@@ -27,12 +27,19 @@ Ein Holzbaum liefert bei sofortiger Einlagerung von Hand höchstens zwei Holz pr
 
 Die Spielstände speichern die Patenschaften ab Format 4. Die früheren Formate 1 bis 3 beginnen ohne Bäume. Im lokalen Besuch darf der Gast nach gesonderter Freigabe mit seiner eigenen Bindung und Essenz pflanzen. Wer einen Standort vergeben hat, behält die Patenschaft. Die andere Gottheit kann ihn nicht verschieben.
 
-## Entwicklungsrichtung
+## Eine Kiste für das erste Floß
 
-Die nächste Phase von GODISH soll sich um sechs wiedererkennbare Lebensgeschichten drehen. Den ersten Zusammenhang bilden die persönliche Erinnerung, die Tätigkeit als Baumpate und die Ernte. Für diese Entscheidung braucht das Spiel die vorhandene Essenz und die Beziehungen zu den Menschen. Die Kosten einer Rettungsfahrt, die Ratsrunden und das Siegelbudget bleiben erhalten.
+![Eydis steht im Logbuch für den Proviant ein](../screens/bar-supply.png)
 
-* **Nächster Versuch nach einem Brief** – Runa soll aus einer gelieferten Frucht ein Reis zurückbringen. Der Empfänger eines Briefs hängt dann davon ab, wen man zuvor zum Paten gemacht hat. Die Veredelung soll eine neue Verwendung der Ernte öffnen.
-* **Danach auf See** – Eine gerettete Person soll das Dorf um Proviant bitten. Ein Versorgungstörn bindet den einzigen Segler. Rückruf und zurückgebrachte Ware halten die Rettung offen.
-* **Später im Rat** – Ein wiederholt verwandelter Baum könnte als Zeuge geladen werden. Die Wahl zwischen öffentlichem Obst und einem Vorrat für künftige Fahrten soll eine offene Frage des Dorfes beantworten. Vor einer zusätzlichen Siegelquelle die bisherige Kurve von zehn bis fünfzehn Runden erneut messen.
+Ab der ersten zugestellten Schneckenpost erscheint **Bewohner → Veredeln**. Klicke einen eigenen gepflanzten Baum an. Der Ring am Stamm kennzeichnet die Reservierung. Ein zweiter Klick gibt die Ernte wieder frei. Holz kommt weiterhin direkt ins Dorf. Aus reifem Obst wird bei freiem Platz eine Kiste. Liegt noch gleichartiges Obst am Baum, muss es zuerst abgeholt werden.
 
-Diese drei Ausblicke sind Entwürfe. Entscheidend für den nächsten Test ist, ob Menschen ihren ersten Paten wiedererkennen, den Wechsel der Ernte erklären und ihre zweite Pflanzstelle bewusst wählen. Wenn die Spielenden stattdessen nur sechs identische Bäume in die Mitte stellen, braucht es zuerst stärkere Unterschiede zwischen Standorten. Eine Berufsliste, ein eigener Fertigkeitsbaum und zusätzliche Währungen können warten.
+Drei Kisten sind das gemeinsame Limit, einschließlich einer ungeöffneten Kiste auf See. Im Logbuch steht, von wem der älteste Vorrat stammt. Die Fahrt ohne Ladung bleibt möglich. Beim Auslaufen mit Proviant nimmt der Segler genau eine Kiste mit. Vor der ersten Rettung gibt ein Abbruch sie zurück. Danach ist sie verbraucht. Wer das erste Floß versorgt, gewinnt bis zu acht Sekunden Licht. Erst die Heimkehr bringt vier zusätzliche Holz und einen Eintrag in der Geschichte des Patenbaums. Der persönliche Kommentar im Logbuch hängt von der Person ab, die gepackt hat.
+
+„Den Kern bitte zurück. Der gehört der Familie.“
+— Eydis
+
+Die Lagergrenze und dieselbe Erntefrist wie bei der freien Ernte begrenzen den Ertrag. Das Dorf verzichtet auf eine physische Frucht, die sonst Hunger, eine persönliche Gabe oder die Post bedienen könnte. Der Rat vergibt dafür keine zusätzlichen Siegel. In Format 5 bleiben Reihenfolge und Herkunft der Vorräte sowie die aktuelle Ladung erhalten.
+
+## Nächster Versuch im Inselrat
+
+Prüfen, ob nach zwei Fahrten die Namen der Paten im Gedächtnis bleiben. Die sechs persönlichen Kommentare und die Zahl der erfolgreichen Fahrten sind ein erster Schritt. Für längere Geschichten soll ein wiederholt verwandelter Baum als Zeuge geladen werden. Die Frage im Rat wäre, wem die nächste Ernte zusteht, wenn am Kai eine Kiste fehlt und der Pate selbst hungrig ist. Vor einer weiteren Siegelquelle die bisherige Kurve von zehn bis fünfzehn Runden erneut messen.

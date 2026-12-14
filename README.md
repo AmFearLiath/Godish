@@ -8,13 +8,23 @@
 
 GODISH ist ein humorvolles, visuell ausdrucksstarkes 3D-God-Game für Solo und kooperativen Multiplayer. Die Spieler formen mit ihrem Cursor eine prozedurale Miniaturwelt, helfen kleinen selbstständigen Bewohnern und erleben, wie deren Glaube neue göttliche Möglichkeiten entstehen lässt.
 
-**Projektstand 14.12.2026** · Spielbarer Windows-Entwicklungsstand mit Godot 4.7.2. [Spielanleitung, Testbericht und offene Punkte](docs/production/spielstand.md) · [Art Bible](docs/game-design/art-bible.md) · [Humor Bible](docs/game-design/humor-bible.md)
+**Projektstand 15.12.2026** · Spielbarer Windows-Entwicklungsstand mit Godot 4.7.2. [Spielanleitung, Testbericht und offene Punkte](docs/production/spielstand.md) · [Art Bible](docs/game-design/art-bible.md) · [Humor Bible](docs/game-design/humor-bible.md)
 
 **Start für autorisierte Tester** per Doppelklick auf `GODISH.cmd` mit der lokalen Godot-Installation in `_engine`. Bei einem frischen Klon alternativ `game/project.godot` in Godot 4.7.2 öffnen, den Import abwarten und F5 drücken. Blender ist nur für die Produktion nötig.
 
 ![Abendlicht im Dorf](docs/screens/village.png)
 
 Wähle „Neue Insel“ und „Erschaffen“. Ziehe eine Gruppe Äpfel zur winkenden Eydis. Mit dem Mausrad zoomst du, mit gedrückter rechter Maustaste drehst du die Kamera. F3 öffnet im Solospiel eine Testkopie. Der lokale Besuch unterstützt einen Gast auf demselben Rechner.
+
+## Lichtgestalt und Lebenswege
+
+![Flug durch das Dorf](docs/screens/bar-flight.png)
+
+Drücke **V**, um zwischen den Häusern zu fliegen. Bewohner erkennen dich wieder. Unter **Bauen → Wege** ziehst du ihren ersten Trampelpfad. Mit **Alt** wechselst du zwischen Kategorien und deinen Schnellplätzen. Im **Inselrat** kannst du mehrere Anliegen gleichzeitig anheften.
+
+Nach dem ersten Brief lässt sich ein Patenbaum veredeln. Packe die Ernte auf den Segler und bring sie zum ersten Floß. Zum Ausprobieren führt **F3 → Versorgungsfahrt und Steinweg testen** direkt zur ersten Kiste.
+
+[Bedienung, Freischaltungen und Bilder von der Küste](docs/game-design/lebenswege.md)
 
 ## Das Kernrecht
 
