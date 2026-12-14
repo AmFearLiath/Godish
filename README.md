@@ -1,12 +1,16 @@
 # GODISH — They Think I'm God
 
+> **Proprietär · © 2026 AmFearLiath · Alle Rechte vorbehalten.** Dieses Repository dient ausschließlich autorisierten Tests und dem Entwicklungsworkflow. Auch das Spielen und Testen erfordert eine vorherige ausdrückliche Erlaubnis. [Nutzungsbedingungen / Proprietary terms](LICENSE)
+>
+> **Permission required.** Published solely for authorized testing and development. All rights reserved.
+
 > **Not quite a god. Close enough.**
 
 GODISH ist ein humorvolles, visuell ausdrucksstarkes 3D-God-Game für Solo und kooperativen Multiplayer. Die Spieler formen mit ihrem Cursor eine prozedurale Miniaturwelt, helfen kleinen selbstständigen Bewohnern und erleben, wie deren Glaube neue göttliche Möglichkeiten entstehen lässt.
 
 **Projektstand 14.12.2026** · Spielbarer Windows-Entwicklungsstand mit Godot 4.7.2. [Spielanleitung, Testbericht und offene Punkte](docs/production/spielstand.md) · [Art Bible](docs/game-design/art-bible.md) · [Humor Bible](docs/game-design/humor-bible.md)
 
-**Start** per Doppelklick auf `GODISH.cmd` mit der lokalen Godot-Installation in `_engine`. Bei einem frischen Klon alternativ `game/project.godot` in Godot 4.7.2 öffnen, den Import abwarten und F5 drücken. Blender ist nur für die Produktion nötig.
+**Start für autorisierte Tester** per Doppelklick auf `GODISH.cmd` mit der lokalen Godot-Installation in `_engine`. Bei einem frischen Klon alternativ `game/project.godot` in Godot 4.7.2 öffnen, den Import abwarten und F5 drücken. Blender ist nur für die Produktion nötig.
 
 ![Abendlicht im Dorf](docs/screens/village.png)
 
