@@ -260,7 +260,16 @@ func lighting(hour:float):
 func puppet(n:int)->Node3D:
 	var root := Node3D.new()
 	add_child(root)
-	var body := model("pip"+str(n%6),root)
+	var body := model("pip"+str(3 if n==6 else n%6),root)
+	if n==6:
+		# Salt-stained blue wool. Duplicate materials only for the new arrival.
+		for index in body.mesh.get_surface_count():
+			var base = body.mesh.surface_get_material(index)
+			if base is StandardMaterial3D:
+				var coat = base.duplicate()
+				coat.albedo_color *= Color("87caff")
+				body.set_surface_override_material(index,coat)
+		body.scale = Vector3(1.05,1.08,1.05)
 	for s in [-1,1]:
 		var shoulder := model("mitt",body)
 		shoulder.position = Vector3(s*.258,1.392,0)

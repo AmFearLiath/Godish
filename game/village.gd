@@ -7,10 +7,13 @@ const DUTY = ["life.fetch","life.bring","life.visit"]
 const STORIES = ["meet","argue","share","offer","levy","peace","envy","witness","gloat","admire","lesson","friends","truce","feud"]
 const LIMIT = 18
 
+static func person()->Dictionary:
+	return {ties={},next=0.,seen=0.,cooked=0,ate=0}
+
 static func initial(n:int)->Dictionary:
 	var people := []
 	for i in n:
-		people.append({ties={},next=0.,seen=0.,cooked=0,ate=0})
+		people.append(person())
 	return {invite={},announced=false,people=people,news=[],next=0.,meals=0,renown=0}
 
 func homes(s)->Array:
@@ -354,6 +357,7 @@ func serve(sim,b,chef,guest):
 	guest.angle = wrapf(chef.angle+PI,-PI,PI)
 	record(s,mode,a,c)
 	sim.event("life.served",b.p,actor,{chef=a,guest=c,mode=mode})
+	sim.hearth.dinner(sim,c,mode,b.p)
 	if first and guests(s)==3:
 		sim.event("life.tribute",b.p,actor)
 	if learned(s,"peace") and s.life.renown==0:

@@ -269,6 +269,13 @@ func run(app):
 		await get_tree().process_frame
 	var stage = app.stage
 	var ui = app.ui
+	if "workshop" in OS.get_cmdline_user_args():
+		app.create_world()
+		await check_workshop(app)
+		await app.drain_audio()
+		print("RESULT ",failures)
+		get_tree().quit(failures)
+		return
 	await snap("menu")
 	await snap("ui-menu")
 	ui.show_page("new")
@@ -737,6 +744,8 @@ func run(app):
 		ui.back()
 		app.end_lab()
 		check(app.sim.s.seed==9103 and app.sim.s.watch.won==0,"voyage isolated")
+	if not shots:
+		await check_workshop(app)
 	check(app.book.missing.is_empty(),"translated keys")
 	if shots:
 		stage.distance = 24
@@ -761,3 +770,94 @@ func run(app):
 	await app.drain_audio()
 	print("RESULT ",failures)
 	get_tree().quit(failures)
+
+func workshot(key:String):
+	if shots:
+		await get_tree().create_timer(.35).timeout
+		await RenderingServer.frame_post_draw
+		var pic = get_viewport().get_texture().get_image()
+		check(pic.save_png("res://../.run/"+key+".png")==OK,key)
+
+func check_workshop(app):
+	var ui = app.ui
+	var original = app.sim
+	var lab = app.workshop
+	var people = original.s.folk.size()
+	check(not lab.command(app,"stock"),"reject commands on live island")
+	app.start_lab()
+	var fits := true
+	var screen = get_viewport().get_visible_rect().grow(.5)
+	for lang in ["en","de"]:
+		ui.prefs.language = lang
+		ui.options()
+		for i in 5:
+			ui.tab(i)
+			await get_tree().process_frame
+			await get_tree().process_frame
+			if i==1:
+				check(ui.workbench.action_list.item_count==app.book.actions.size(),"all tools visible "+lang)
+				for j in ui.workbench.tool_keys.size():
+					ui.workbench.select_tool(j)
+					await get_tree().process_frame
+					await get_tree().process_frame
+					if not screen.encloses(ui.overlay.get_child(1).get_child(0).get_global_rect()):
+						print("TOOL ",lang,ui.selection)
+						fits = false
+				ui.workbench.filter_tools("")
+				ui.workbench.action_list.select(1)
+				ui.workbench.select_tool(1)
+			if i==3:
+				check(ui.workbench.scenario_list.item_count==lab.cases(app.book).size(),"all scenarios visible "+lang)
+			if i==4:
+				check(ui.workbench.events.item_count>0,"log visible "+lang)
+			var rect = ui.overlay.get_child(1).get_child(0).get_global_rect()
+			if not screen.encloses(rect):
+				fits = false
+				print("WORKBENCH ",lang,i,rect)
+			if lang=="de":
+				await workshot("admin-"+str(i))
+	check(fits,"workshop fits both languages")
+	ui.tab(0)
+	await tap(ui.workbench.actions.unlock)
+	check(app.sim.s.players.host.known.size()==app.book.actions.size(),"unlock all via button")
+	await tap(ui.workbench.actions.stock)
+	check(app.sim.s.wood==9999 and app.sim.s.players.host.e==100,"fill stores via button")
+	app.adjust(0,"rate")
+	var stamp:float = app.sim.s.time
+	await tap(ui.workbench.actions[100])
+	check(absf(app.sim.s.time-stamp-10.)<.001,"step paused island")
+	check(lab.command(app,"mark"),"place checkpoint")
+	ui.tab(1)
+	ui.workbench.filter_tools("core:boo")
+	await tap(ui.workbench.actions.equip)
+	check(app.tool=="core:boo","search and equip in studio")
+	press_key(KEY_F3)
+	ui.tab(3)
+	ui.workbench.filter_cases("seat.send")
+	await tap(ui.workbench.run_button)
+	check(ui.page=="atlas" and app.sim.s.coast.settled==3,"scenario by event")
+	await workshot("admin-seat")
+	await tap(ui.atlas.seat_button)
+	check(app.sim.s.seat.phase=="sent","reserve seventh seat from atlas")
+	lab.command(app,"scenario","dinner")
+	ui.person = 6
+	ui.show_page("island")
+	await get_tree().process_frame
+	await get_tree().process_frame
+	check(ui.ledger.rows.size()==7 and screen.encloses(ui.ledger.rows[6].get_global_rect()),"seventh portrait in frame")
+	await workshot("admin-yrsa")
+	ui.show_page("admin")
+	lab.person = 6
+	ui.tab(2)
+	ui.workbench.trigger("poke")
+	check(app.sim.s.folk[6].links.host.memory=="poke","individual memory from inspector")
+	ui.tab(4)
+	ui.workbench.fill_log("poke")
+	check(ui.workbench.events.item_count>0,"filtered log includes intervention")
+	ui.tab(1)
+	ui.workbench.filter_tools("core:plant")
+	await tap(ui.workbench.actions.trial)
+	check(app.tool=="core:plant" and app.sim.s.players.host.patron==0,"trial generates missing context")
+	check(lab.command(app,"back") and app.sim.s.wood==9999 and app.rate==0 and app.sim.s.folk.size()==people,"restore checkpoint after scenario")
+	app.end_lab()
+	check(app.sim==original and not app.lab and app.rate==1. and app.sim.s.folk.size()==people,"discard workshop and resume original")

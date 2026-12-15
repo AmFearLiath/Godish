@@ -181,7 +181,7 @@ func setup(hud):
 		var admin = ui.button(self,t("admin")+"   F3",ui.show_page.bind("admin"),false,204,16)
 		admin.position = Vector2(18,18)
 		admin.focus_mode = Control.FOCUS_NONE
-		var lab = ui.caps(self,t("test"),13,ui.DANGER)
+		var lab = ui.caps(self,t("lab.active",{rate=app.rate}),13,ui.DANGER)
 		lab.position = Vector2(18,66)
 		lab.size = Vector2(400,24)
 		lab.horizontal_alignment = HORIZONTAL_ALIGNMENT_LEFT
@@ -221,8 +221,10 @@ func refresh():
 			if house.progress<1. and sim.coast.qualifies(s.coast.settled,house.plan) and sim.coast.region(house.p)==s.coast.settled:
 				caption = t("coast.name"+str(s.coast.settled))+"   "+str(int(house.progress*100))+" %"
 				break
+	if s.coast.settled==3:
+		caption = t("seat.duty" if s.seat.phase=="ready" else "seat.note")
 	atlas_button.caption.text = caption+"   M"
-	atlas_button.mark(coast_state=="coast.ready",false)
+	atlas_button.mark(coast_state=="coast.ready" or (s.coast.settled==3 and sim.hearth.goal(sim)=="seat.ask"),false)
 	flight.set_active(app.stage.spirit.active)
 	title.text = t(player.title)
 	for axis in ["b","r","f","wood","e"]:
@@ -278,6 +280,8 @@ func update_hint(sim,player):
 				var c = sim.s.coast
 				var error:String = sim.coast.gate(sim,c.opened)
 				line = t("coast.goal"+str(c.settled)) if c.settled<c.opened else (t("coast.complete") if c.settled==3 else (t("coast.free") if error=="" else t(error)))
+				if c.settled==3:
+					line = t(sim.hearth.goal(sim))
 			"flight": line = t("flight.help")
 			"pause": line = t("ui.save")
 			"watch": line = t("watch.fuel",{a=sim.s.watch.rescued,b=sim.s.watch.rescued+sim.s.watch.rafts.size(),s=ceili(sim.s.watch.fuel)}) if sim.s.watch.mode=="active" else t("watch."+sim.watch.chapter(sim.s.watch).key)
@@ -289,7 +293,7 @@ func update_hint(sim,player):
 			name_tag = app.book.names[m.id]+"   ·   "+t(m.state)
 			line = t("hunger")+" "+str(int(m.hunger))+"    "+t("ui.energy")+" "+str(int(m.energy))+"     [F]"
 			if app.tool=="core:invite":
-				line = t("life.trait"+str(m.id%6))
+				line = t("life.trait"+str(m.id))
 			elif app.book.actions[app.tool].type=="grove" and app.tool!="core:graft":
 				line = ui.sponsor(m.id) if app.book.actions[app.tool].get("context")=="resident" else ui.sponsor(player.patron)
 			elif sim.s.orchard.has(m.id):

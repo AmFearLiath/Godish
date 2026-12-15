@@ -6,6 +6,7 @@ var groups := {}
 var plants := {}
 var tuning := {}
 var versions := {}
+var founders := 0
 var names := []
 var words := {}
 var language := "de"
@@ -98,7 +99,9 @@ func register(pack:Dictionary)->bool:
 		for k in "respect fear faith cooldown hunger energy walk prayer day timber essence max_objects regrow work cap ripen harvest balance_gap kitchen supper hearing".split(" "):
 			if not number(pack.balance.get(k),.01,1000):
 				return false
-		names = pack.names
+		names = pack.names.duplicate()
+		founders = names.size()
+		names.append("Yrsa")
 		tuning = pack.balance.duplicate()
 	groups = tree
 	actions.merge(pack.actions.duplicate(true))
@@ -157,4 +160,4 @@ func valid(id:String,d,tree:Dictionary=groups)->bool:
 	return d.type=="hand" or not d.effects.is_empty()
 
 func profile()->String:
-	return JSON.stringify([versions,groups,actions,plants,tuning,watch_rules,voyages,council.data]).sha256_text()
+	return JSON.stringify([8,names,versions,groups,actions,plants,tuning,watch_rules,voyages,council.data]).sha256_text()

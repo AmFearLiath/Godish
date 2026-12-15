@@ -6,13 +6,16 @@ func setup(sim):
 	world = weakref(sim)
 	cfg = sim.book.tuning
 
+static func bond()->Dictionary:
+	return {r=0.,f=0.,b=0.,last=-100.,memory="none"}
+
 func join(actor:String):
 	var sim = world.get_ref()
 	if sim.s.players.has(actor):
 		return
 	sim.s.players[actor] = {patron=-1,e=cfg.essence,r=0.,f=0.,b=0.,known=[],title="neutral"}
 	for m in sim.s.folk:
-		m.links[actor] = {r=0.,f=0.,b=0.,last=-100.,memory="none"}
+		m.links[actor] = bond()
 	review(actor,false)
 
 func notice(m:Dictionary,actor:String,axis:String,reason:String):

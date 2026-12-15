@@ -1,0 +1,362 @@
+extends RefCounted
+
+const Archive = preload("res://archive.gd")
+const Sim = preload("res://sim.gd")
+# Every route opens a playable situation, never a forged event notification.
+const ROUTES = {
+	"seat":["seat.send","seat.arrive"],
+	"dinner":["seat.refuse","seat.learn","seat.toggle"],
+	"fire":["seat.fire"],
+	"coast":["coast.opened","coast.settled","coast.union","done","home","recycle","blocked"],
+	"kitchen":["life.open","life.unlock","life.invited","life.expire","life.served","life.rule","life.tribute","life.truce"],
+	"orchard":["orch.pick","orch.plan","orch.planted","orch.fruit","orch.wood","orch.plum"],
+	"cargo":["cargo.grafted","cargo.free","cargo.box","cargo.served","road.changed"],
+	"council":["c.adopt","c.seal","c.next"],
+	"festival":["c.festival"],
+	"gift":["pick","drop","stock","found","gift","lost","unlock","action","presence"],
+	"storm":["poke","panic","watch.calm"],
+	"dark":["watch.dark","watch.logs","watch.spark","watch.shock","watch.blocked"],
+	"mail":["postwake","postmeal","postride","parade","letter","postdone"],
+	"voyage":["watch.depart","watch.saved","watch.aborted","watch.course","watch.arrive","watch.return"],
+	"visit":["rights"],
+	"blank":["admin"]
+}
+const REACTIONS = {"gift":"r","poke":"f","panic":"f","lost":"f","blocked":"f","home":"r","parade":"r","watch.calm":"r","watch.shock":"f","watch.return":"r"}
+const FIELDS = {"hunger":"hunger","energy":"ui.energy","r":"r","f":"f","b":"b"}
+const TOOLS = {"land":["radius","power"],"spell":["cost","radius","power"],"hand":["radius"],"build":["cost"],"sail":[],"view":[],"road":["radius","power"],"grove":["radius"]}
+var checkpoint := {}
+var person := 0
+var seed := 73
+var history := []
+var quiet := false
+
+func cases(book)->Dictionary:
+	var list := {}
+	for key in ROUTES:
+		if key=="mail":
+			for i in Sim.Land.KEYS.size():
+				list["mail/"+str(i)] = book.t("lab.mail")+"   "+str(i+1)
+		elif key=="voyage":
+			for i in book.voyages.size():
+				list["voyage/"+str(i)] = book.t("watch."+book.voyages[i].key)
+		else:
+			list[key] = book.t("lab."+key)
+	return list
+
+func allowed(app)->bool:
+	return OS.is_debug_build() and app.lab and app.playing and app.actor=="host" and not app.net.peer and app.sim.s.test
+
+func log_entry(e):
+	history.push_front(e.duplicate(true))
+	if history.size()>300:
+		history.pop_back()
+
+func record(sim,id:String,detail=null):
+	sim.event("admin",Vector2.ZERO,"host",[id,detail])
+
+func unlock(sim,id:String)->bool:
+	if not sim.s.test or not OS.is_debug_build() or (id!="*" and not sim.book.actions.has(id)):
+		return false
+	var known = sim.s.players.host.known
+	for key in sim.book.actions:
+		if (id=="*" or id==key) and key not in known:
+			known.append(key)
+			sim.event("unlock",Vector2.ZERO,"host",key)
+	record(sim,"unlock",id)
+	return true
+
+func change(sim,index:int,key:String,value:float)->bool:
+	if not sim.s.test or not OS.is_debug_build() or index<0 or index>=sim.s.folk.size() or not sim.book.number(value,0,100):
+		return false
+	var m = sim.s.folk[index]
+	if key in FIELDS:
+		if key in ["energy","hunger"]:
+			m[key] = value
+		else:
+			m.links.host[key] = value
+			sim.belief.review("host")
+	elif key in REACTIONS:
+		m.links.host.last = sim.s.time-sim.cfg.cooldown-1.
+		sim.belief.notice(m,"host",REACTIONS[key],key)
+	elif key in ["fruit","plum","wood","relic"]:
+		if not sim.spawn(key,m.p):
+			return false
+	else:
+		return false
+	record(sim,key,[index,value])
+	return true
+
+func command(app,id:String,arg=null)->bool:
+	if not allowed(app):
+		return false
+	var sim = app.sim
+	match id:
+		"mark":
+			checkpoint = {snapshot=Archive.snapshot(sim),actions=app.book.actions.duplicate(true),rate=app.rate,last=sim.last.duplicate()}
+		"back","reset":
+			if id=="back" and checkpoint.is_empty():
+				return false
+			var data = checkpoint.snapshot.duplicate(true) if id=="back" else Archive.snapshot(app.original)
+			var before = app.book.actions
+			app.book.actions = (checkpoint.actions if id=="back" else app.definitions).duplicate(true)
+			var copy = Archive.restore(data,app.book)
+			if not copy:
+				app.book.actions = before
+				return false
+			copy.s.test = true
+			app.rate = checkpoint.rate if id=="back" else 1.
+			copy.last = checkpoint.last.duplicate() if id=="back" else app.original.last.duplicate()
+			app.activate(copy)
+		"step":
+			if arg not in [1,10,100,600]:
+				return false
+			quiet = true
+			for i in arg:
+				sim.tick(.1)
+			quiet = false
+		"unlock":
+			quiet = true
+			var result = unlock(sim,arg)
+			quiet = false
+			return result
+		"stock":
+			sim.s.wood = 9999.
+			sim.s.players.host.e = sim.cfg.cap
+		"seals":
+			credit(sim)
+		"redo","undo":
+			if not sim.restore_ground("host",id=="redo"):
+				return false
+		"fuel":
+			if sim.s.watch.mode!="active" or not sim.book.number(arg,0,150):
+				return false
+			sim.s.watch.fuel = sim.watch.rules.burn*arg/100.
+		"scenario","trial":
+			if not arg is String:
+				return false
+			var world = trial(app.book,arg) if id=="trial" else prepare(app.book,arg)
+			if not world or not Archive.valid(Archive.snapshot(world),app.book):
+				return false
+			app.rate = 1.
+			person = 0
+			app.activate(world)
+			history.clear()
+			for e in world.s.events:
+				log_entry(e)
+			if id=="scenario":
+				open_scene(app,arg.get_slice("/",0))
+			else:
+				app.ui.use(arg)
+				if app.book.actions[arg].type=="sail":
+					app.follow_ship()
+		_: return false
+	record(app.sim,id,arg)
+	return true
+
+# Give a tool its actual context without weakening the gameplay validators.
+func trial(book,id:String):
+	if not OS.is_debug_build() or not book.actions.has(id):
+		return null
+	var a = book.actions[id]
+	var key := "gift"
+	if a.get("context") in ["course","ship"]:
+		key = "voyage/0"
+	elif "invite" in a.effects:
+		key = "kitchen"
+	elif "sow" in a.effects or "appoint" in a.effects:
+		key = "orchard"
+	elif "graft" in a.effects or "ripen" in a.effects:
+		key = "cargo"
+	elif "shelter" in a.effects:
+		key = "storm"
+	var sim = prepare(book,key)
+	if not sim:
+		return null
+	sim.s.wood = 9999.
+	sim.s.players.host.e = sim.cfg.cap
+	unlock(sim,"*")
+	if "sow" in a.effects and sim.act("host","core:patron",sim.s.folk[0].p,0)!="":
+		return null
+	if "chorus" in a.effects and sim.act("host","core:hut",Vector2(-4,-3))!="":
+		return null
+	return sim
+
+func open_scene(app,id:String):
+	var s = app.sim.s
+	match id:
+		"seat","coast": app.ui.show_page("atlas")
+		"kitchen","dinner":
+			app.ui.house_id = s.houses.front().id
+			app.ui.show_page("life")
+		"cargo": app.ui.show_page("watch")
+		"voyage","dark","fire": app.follow_ship()
+		"orchard": app.appoint(0)
+		"festival","council": app.ui.show_page("council")
+		"storm": app.equip("core:boo")
+		"visit": app.ui.show_page("rights")
+		"mail": app.stage.aim = s.post.p
+		"blank": app.ui.show_page("game")
+
+func credit(sim):
+	# A test round has three completed requests. Preserve the accounting
+	# invariant that marks plus purchases match all completed requests.
+	var finished = sim.book.council.completed(sim.s.council)
+	sim.s.council.round += 1
+	sim.s.council.banked += 3
+	sim.s.council.marks += 3-finished
+	sim.s.council.progress.clear()
+
+func build(sim,id:String,p:Vector2)->bool:
+	if sim.act("host",id,p)!="":
+		return false
+	for i in 1500:
+		sim.tick(.1)
+		if sim.s.houses.back().progress>=1.:
+			return true
+	return false
+
+func prepare(book,key:String):
+	if not OS.is_debug_build() or not cases(book).has(key):
+		return null
+	var sim = Sim.new()
+	var id = key.get_slice("/",0)
+	var number = int(key.get_slice("/",1))
+	sim.new_world(book,seed if id=="blank" else 73)
+	var s = sim.s
+	s.test = true
+	s.hour = .15
+	var m = s.folk[0]
+	match id:
+		"blank","gift": return sim
+		"visit":
+			sim.belief.join("guest")
+			return sim
+		"storm":
+			sim.admin("host","f",50)
+			sim.admin("host","e",100)
+			unlock(sim,"*")
+			return sim
+		"orchard":
+			sim.act("host","core:hand",sim.item(1).p,1)
+			sim.act("host","core:hand",m.p,1)
+			for i in 12:
+				sim.tick(.1)
+			return sim
+	s.wood = 100.
+	if not build(sim,"core:hut",Vector2(-4,-3)):
+		return null
+	sim.admin("host","b",12)
+	if id=="coast":
+		s.post.index = 1
+		s.watch.won = 1
+		return sim
+	if id=="kitchen":
+		sim.act("host","life.open",Vector2.ZERO,s.houses[0].id)
+		for i in 6000:
+			sim.tick(.1)
+			if sim.village.guests(s)==s.folk.size() and s.life.renown>0:
+				break
+		s.hour = .18
+		return sim
+	if id=="mail":
+		s.built = 3
+		s.shards = 3
+		s.post.index = number
+		sim.tick(.1)
+		unlock(sim,"core:bank")
+		sim.spawn("fruit",s.post.p)
+		return sim
+	if id in ["council","festival"]:
+		s.built = 3
+		s.post.index = 3
+		s.watch.won = 3
+		s.shards = 3
+		for i in 12:
+			credit(sim)
+		if id=="festival":
+			for path in book.council.data.paths:
+				for level in path.levels:
+					if sim.act("host","council."+level.id,Vector2.ZERO)!="":
+						return null
+		sim.belief.review("host")
+		return sim
+	if not build(sim,sim.watch.TOWER,Vector2(0,10)):
+		return null
+	s.hour = .15
+	if id=="cargo":
+		for i in 2:
+			credit(sim)
+		for lid in ["guild","prayer","oil"]:
+			sim.act("host","council."+lid,Vector2.ZERO)
+		s.post.index = 1
+		m.links.host.last = -100.
+		sim.belief.notice(m,"host","r","gift")
+		sim.act("host","core:patron",m.p,0)
+		m.p = Vector2(-3,1)
+		sim.act("host","core:plant",m.p)
+		sim.orchard.tend(sim,m)
+		sim.act("host","core:graft",m.p,0)
+		s.time += sim.cfg.ripen
+		sim.orchard.tick(sim)
+		sim.act("host","core:paved",Vector2.ZERO,-1,{points=PackedVector2Array([Vector2(-4,-1),Vector2(-2,3),Vector2(0,8)])})
+		return sim
+	if id=="fire":
+		if not seventh(sim,true):
+			return null
+		for i in 1200:
+			sim.tick(.1)
+			if s.seat.phase=="ready":
+				break
+		if sim.act("host","seat.toggle",Vector2.ZERO)!="" or sim.act("host","watch.start",Vector2.ZERO)!="":
+			return null
+		s.watch.fuel = 8.
+		if sim.watch.pilot(sim,"host",sim.watch.next_target(s.watch))!="":
+			return null
+		return sim
+	if id in ["seat","dinner"]:
+		return seventh(sim,id=="dinner")
+	var chapter = book.voyages[number]
+	s.watch.won = number
+	s.built = maxi(s.built,int(chapter.built))
+	s.shards = int(chapter.shards)
+	s.post.index = int(chapter.post)
+	sim.belief.review("host")
+	if sim.act("host","watch.start",Vector2.ZERO)!="":
+		return null
+	if id=="dark":
+		s.watch.fuel = 1.
+		sim.watch.pilot(sim,"host",sim.watch.next_target(s.watch))
+	return sim
+
+func seventh(sim,dinner:bool):
+	var s = sim.s
+	s.shards = 3
+	s.post.index = 1
+	s.watch.won = 1
+	sim.admin("host","b",50)
+	for i in sim.coast.SITES.size():
+		if sim.act("host","coast.claim",Vector2.ZERO,i)!="":
+			return null
+		if not build(sim,sim.coast.PLANS[i],sim.coast.SITES[i]):
+			return null
+	var hut = s.houses.front()
+	sim.act("host","life.open",hut.p,hut.id)
+	for i in 6000:
+		sim.tick(.1)
+		if sim.village.guests(s)>=sim.book.founders and hut.kitchen.job.is_empty():
+			break
+	if not dinner:
+		return sim
+	if sim.act("host","seat.send",Vector2.ZERO)!="":
+		return null
+	s.watch.won += 1
+	sim.hearth.welcome(sim,sim.watch.tower(sim).p)
+	var chef = s.folk[0]
+	chef.energy = 95.
+	chef.hunger = 10.
+	chef.p = sim.land.safe(Vector2(-3,0))
+	sim.react(chef,"idle",0.)
+	sim.spawn("fruit",chef.p)
+	sim.act("host","core:invite",Vector2.ZERO,s.folk.back().id,{chef=0})
+	hut.kitchen.due = s.time+6.
+	return sim

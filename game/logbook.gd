@@ -40,7 +40,7 @@ func refresh():
 	var s = app.sim.s
 	var w = s.watch
 	var b = app.sim.watch.tower(app.sim)
-	var signature = [s.supplies.size(),w.mode,w.won,w.rescued,s.built,s.shards,s.post.index,int(b.get("progress",-1)*100)]
+	var signature = [s.seat.enabled,s.seat.used,s.supplies.size(),w.mode,w.won,w.rescued,s.built,s.shards,s.post.index,int(b.get("progress",-1)*100)]
 	if signature!=stamp:
 		stamp = signature
 		for child in side.get_children():
@@ -68,7 +68,7 @@ func fill(b:Dictionary):
 		line(t("report."+prev.key),ui.CREAM,16)
 		line(t("reward."+prev.key),ui.MINT,16)
 		if w.cargo==2:
-			line(t("cargo.return",{name=app.book.names[w.donor]})+"  "+t("cargo.reply"+str(w.donor%6)),ui.HONEY,15)
+			line(t("cargo.return",{name=app.book.names[w.donor]})+"  "+t("cargo.reply"+str(w.donor)),ui.HONEY,15)
 		if w.record>0:
 			line(t("watch.record",{s=snappedf(w.record,.1)}),ui.MINT,16)
 		side.add_child(HSeparator.new())
@@ -85,7 +85,7 @@ func fill(b:Dictionary):
 		logs = ui.button(row,t("watch.cost",{n=int(rules.logs)}),app.order.bind("watch.logs"),false,225,17)
 		spark = ui.button(row,t("watch.strike",{n=int(rules.spark)}),app.order.bind("watch.spark"),false,225,17)
 		duty = ui.label(side,"",16,ui.HONEY)
-		line(t("watch.warn"),ui.MINT,16)
+		line(t(("seat.spent" if s.seat.used else "seat.live") if s.seat.enabled else "watch.warn",{n=int(rules.logs)}),ui.MINT,16)
 		var actions = ui.stack(side,true)
 		ui.button(actions,t("watch.follow"),app.follow_ship,false,225,17)
 		ui.button(actions,t("watch.abort"),ui.show_page.bind("watch.confirm"),false,225,17).disabled = app.net.guest

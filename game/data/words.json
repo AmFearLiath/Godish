@@ -1,4 +1,396 @@
 {
+	"lab.fire": {
+		"de": "Yrsas Feuerwache",
+		"en": "Yrsa’s fire watch"
+	},
+	"lab.desc.fire": {
+		"de": "Yrsa hat gegessen und ist im Dienst. Das Schiff ist auf Kurs. Prüfe Holz und Feuer im Logbuch (J). Nach wenigen Sekunden legt sie einmal nach.",
+		"en": "Yrsa has eaten and is on duty. The ship is under way. Check timber and fuel in the logbook (J). She will refuel once in a few seconds."
+	},
+	"seat.live": {
+		"de": "Yrsa wacht. Bei 20 % Glut legt sie einmal für {n} Holz nach. Abschalten im Atlas (M).",
+		"en": "Yrsa is on duty. At 20% fuel she adds {n} timber once. Disable in the atlas (M)."
+	},
+	"seat.spent": {
+		"de": "Yrsa hat bereits nachgelegt. Weiteres Holz musst du selbst besorgen.",
+		"en": "Yrsa has already refuelled once. Further refills are up to you."
+	},
+	"seat.wait": {
+		"de": "Yrsa braucht ein Essen ohne Zehnt. Die Küche lädt von selbst Gäste ein. Lass sie teilen (L).",
+		"en": "Yrsa needs a meal without a tithe. The kitchen invites guests on its own. Let them share (L)."
+	},
+	"seat.note": {
+		"de": "Post aus dem Hain",
+		"en": "Grove mail"
+	},
+	"seat.duty": {
+		"de": "Feuerwache",
+		"en": "Fire watch"
+	},
+	"lab.follow": {
+		"de": "Neu laden",
+		"en": "Reload"
+	},
+	"lab.preview": {
+		"de": "Direkt zum Test",
+		"en": "Open test scene"
+	},
+	"lab.worldhint": {
+		"de": "Alle Bewohner · Respekt, Angst, Glaube und Hunger",
+		"en": "All residents · Respect, fear, belief and hunger"
+	},
+	"lab.active": {
+		"de": "Testwelt   ·   {rate}×   ·   Speichern gesperrt",
+		"en": "Test island   ·   {rate}×   ·   Saving disabled"
+	},
+	"lab.choose": {
+		"de": "Auswahl",
+		"en": "Selection"
+	},
+	"lab.desc.seat": {
+		"de": "Der Küstenbund steht. Reserviere im Atlas einen Platz und bringe Yrsa mit der nächsten Rettungsfahrt heim.",
+		"en": "The coasts are united. Reserve a seat in the atlas and bring Yrsa home on the next rescue voyage."
+	},
+	"lab.desc.dinner": {
+		"de": "Yrsa ist eingeladen. Wähle vor dem Kochen den Zehnt oder teile das Essen. Beobachte ihre Reaktion und prüfe die Feuerwache im Atlas.",
+		"en": "Yrsa has an invitation. Choose Tithe or share before cooking begins. Watch her reaction and check the atlas for fire watch."
+	},
+	"lab.desc.coast": {
+		"de": "Hebe die drei Küsten im Atlas. Prüfe die Bauziele, neuen Kräfte und den Küstenbund.",
+		"en": "Raise the three coasts in the atlas. Check building goals, new powers and the coastal league."
+	},
+	"lab.desc.kitchen": {
+		"de": "Eine Küche mit allen Tischregeln. Ändere die Regel oder rufe ein Paar mit dem Tischruf zusammen.",
+		"en": "A kitchen with all dining rules. Change the rule or bring two people together with the dinner bell."
+	},
+	"lab.desc.orchard": {
+		"de": "Eydis hat einen Kern. Pflanze ihren Baum. Verändere Respekt und Angst vor der Ernte und beobachte den Ertrag.",
+		"en": "Eydis has a seed. Plant her tree. Change respect and fear before harvest and watch the yield."
+	},
+	"lab.desc.cargo": {
+		"de": "Steinweg, veredelter Baum und eine Kiste. Starte die Versorgungsfahrt oder löse die Veredelung am Baum.",
+		"en": "Paved road, grafted tree and one crate. Launch a supply voyage or undo the graft."
+	},
+	"lab.desc.council": {
+		"de": "Alle Bedingungen sind erfüllt. Kaufe Traditionen, wechsle aktive Stufen und erfülle Ratsaufträge.",
+		"en": "All gates are open. Buy traditions, switch active levels and fulfil council requests."
+	},
+	"lab.desc.festival": {
+		"de": "Alle Traditionen sind gelernt. Wähle im Rat ein Fest und vergleiche die Wirkungen über einen Prüfpunkt.",
+		"en": "Every tradition is learned. Choose a festival and compare outcomes using a checkpoint."
+	},
+	"lab.desc.gift": {
+		"de": "Gib Eydis einen Apfel, entziehe ihr das Essen oder bringe Holz und Sonnenaugen in die Dorfmitte.",
+		"en": "Give Eydis an apple, take food away or bring timber and sun eyes to the village centre."
+	},
+	"lab.desc.storm": {
+		"de": "Alle Werkzeuge sind frei. Erschrecke das Dorf und prüfe die Wirkung von Trost auf die Bewohner.",
+		"en": "Every tool is unlocked. Scare the village and test the effect of comfort."
+	},
+	"lab.desc.dark": {
+		"de": "Der Kurs ist gesetzt. Das Feuer erlischt in wenigen Augenblicken. Lege Holz nach oder versuche es mit einem Blitz.",
+		"en": "Course set. The fire will go out in moments. Add timber or try lightning."
+	},
+	"lab.desc.mail": {
+		"de": "Füttere die Schnecke mit dem bereitliegenden Apfel und ziehe eine Landzunge zum Dorf. G findet die Post.",
+		"en": "Feed the waiting snail the nearby apple and raise a causeway to the village. G finds the courier."
+	},
+	"lab.desc.voyage": {
+		"de": "Der Segler wartet auf deinen Kurs. Öffne J für Karte, Flöße, Feuer und Abbruch.",
+		"en": "The ship awaits your course. Open J for the chart, rafts, beacon and abort command."
+	},
+	"lab.desc.visit": {
+		"de": "Schalte einzelne Besuchsrechte um. Das Protokoll zeigt jede Änderung.",
+		"en": "Toggle visitor permissions. The log shows each change."
+	},
+	"lab.desc.blank": {
+		"de": "Wähle die Inselzahl für einen reproduzierbaren Neustart mit den aktuellen Werkzeugwerten.",
+		"en": "Choose an island seed for a reproducible restart with the current tool settings."
+	},
+	"lab.seat": {
+		"de": "Das siebte Gedeck",
+		"en": "The seventh place"
+	},
+	"lab.dinner": {
+		"de": "Yrsa zu Tisch",
+		"en": "Yrsa at the table"
+	},
+	"lab.coast": {
+		"de": "Küstenausbau",
+		"en": "Coastal expansion"
+	},
+	"lab.kitchen": {
+		"de": "Gerüchteküche",
+		"en": "Rumour kitchen"
+	},
+	"lab.orchard": {
+		"de": "Patenschaft",
+		"en": "Sponsorship"
+	},
+	"lab.cargo": {
+		"de": "Proviant & Wege",
+		"en": "Cargo & roads"
+	},
+	"lab.council": {
+		"de": "Rat & Traditionen",
+		"en": "Council & traditions"
+	},
+	"lab.festival": {
+		"de": "Alle Feste",
+		"en": "All festivals"
+	},
+	"lab.gift": {
+		"de": "Hungrige Eydis",
+		"en": "Hungry Eydis"
+	},
+	"lab.storm": {
+		"de": "Angst & Trost",
+		"en": "Fear & comfort"
+	},
+	"lab.dark": {
+		"de": "Letzte Glut",
+		"en": "Last embers"
+	},
+	"lab.mail": {
+		"de": "Schneckenpost",
+		"en": "Snail mail"
+	},
+	"lab.visit": {
+		"de": "Besuchsrechte",
+		"en": "Visitor rights"
+	},
+	"lab.blank": {
+		"de": "Neue Testinsel",
+		"en": "New test island"
+	},
+	"lab.world": {
+		"de": "Welt & Zeit",
+		"en": "World & time"
+	},
+	"lab.cases": {
+		"de": "Szenarien",
+		"en": "Scenarios"
+	},
+	"lab.unlock": {
+		"de": "Alle Werkzeuge freischalten",
+		"en": "Unlock every tool"
+	},
+	"lab.equip": {
+		"de": "Freischalten & benutzen",
+		"en": "Unlock & use"
+	},
+	"lab.stock": {
+		"de": "Vorräte auffüllen",
+		"en": "Fill stores"
+	},
+	"lab.seals": {
+		"de": "Ratsrunde abschließen",
+		"en": "Complete council round"
+	},
+	"lab.redo": {
+		"de": "Wiederholen",
+		"en": "Redo"
+	},
+	"lab.step": {
+		"de": "Simulation vorspulen",
+		"en": "Advance simulation"
+	},
+	"lab.mark": {
+		"de": "Prüfpunkt setzen",
+		"en": "Set checkpoint"
+	},
+	"lab.back": {
+		"de": "Prüfpunkt laden",
+		"en": "Load checkpoint"
+	},
+	"lab.reset": {
+		"de": "Zur Startkopie",
+		"en": "Restore initial copy"
+	},
+	"lab.spawn": {
+		"de": "Beim Bewohner ablegen",
+		"en": "Place by resident"
+	},
+	"lab.react": {
+		"de": "Erinnerung & Reaktion",
+		"en": "Memory & reaction"
+	},
+	"lab.observe": {
+		"de": "Mit Kamera folgen",
+		"en": "Follow with camera"
+	},
+	"lab.go": {
+		"de": "Auslösen",
+		"en": "Trigger"
+	},
+	"lab.ready": {
+		"de": "Testkopie geändert",
+		"en": "Test copy updated"
+	},
+	"lab.filter": {
+		"de": "Name oder Ereignis-ID suchen",
+		"en": "Search by name or event ID"
+	},
+	"lab.run": {
+		"de": "Szenario starten",
+		"en": "Start scenario"
+	},
+	"lab.test": {
+		"de": "F3 · Zur Testinsel",
+		"en": "F3 · Test island"
+	},
+	"lab.warn": {
+		"de": "Ersetzt die Testkopie. Dein Prüfpunkt bleibt erhalten.",
+		"en": "Replaces the test copy. Your checkpoint is kept."
+	},
+	"lab.none": {
+		"de": "Keine Treffer",
+		"en": "No matches"
+	},
+	"lab.events": {
+		"de": "Prüfbare Ereignisse",
+		"en": "Events to test"
+	},
+	"lab.fuel": {
+		"de": "Glut %",
+		"en": "Fuel %"
+	},
+	"lab.apply": {
+		"de": "Werte setzen",
+		"en": "Set values"
+	},
+	"lab.id": {
+		"de": "Ereignis-ID, Person oder Inhalt",
+		"en": "Event ID, person or content"
+	},
+	"lab.rate": {
+		"de": "Zeitfaktor 0 pausiert die Insel. Ein Schritt entspricht 0,1 Sekunden.",
+		"en": "Rate 0 pauses the island. One step equals 0.1 seconds."
+	},
+	"lab.stub": {
+		"de": "Lokaler Rollentest ohne Verbindung. Für einen echten Besuch die Testkopie verlassen und eine Insel freigeben.",
+		"en": "Local role test without a connection. Leave the copy and host an island to test with a real guest."
+	},
+	"lab.fast": {
+		"de": "+ {n} s",
+		"en": "+ {n} s"
+	},
+	"lab.known": {
+		"de": "Werkzeuge {n}/{m}   ·   Rat {r}   ·   Küsten {k}/3",
+		"en": "Tools {n}/{m}   ·   Council {r}   ·   Coasts {k}/3"
+	},
+	"lab.ties": {
+		"de": "Beziehungen",
+		"en": "Relationships"
+	},
+	"lab.tie": {
+		"de": "Zuneigung",
+		"en": "Affinity"
+	},
+	"lab.changes": {
+		"de": "Nur die Testkopie verändert sich. F3 wechselt zwischen Werkstatt und Insel.",
+		"en": "Only the test copy changes. F3 switches between workshop and island."
+	},
+	"seat.title": {
+		"de": "Das siebte Gedeck",
+		"en": "The seventh place"
+	},
+	"seat.story.free": {
+		"de": "Sechs Bewohner. Sieben Teller. Auf dem letzten liegt ein Brief aus dem Hain. „Haltet mir den Platz frei. Ich bringe Erfahrung mit. Das letzte Schiff brannte drei Tage.“",
+		"en": "Six villagers. Seven plates. The last holds a letter from the grove. “Save me a seat. I have experience. The last ship burned for three days.”"
+	},
+	"seat.story.sent": {
+		"de": "„Eure Schnecke hat mich erreicht. Das Wasser steht mir bis zum Kinn. Beim nächsten Mal vielleicht eine Möwe.“",
+		"en": "“Your snail has reached me. The water is up to my chin. Next time, perhaps a gull.”"
+	},
+	"seat.story.guest": {
+		"de": "Yrsa kommt mit nichts als einem nassen Mantel und einem Zeugnis. Die Unterschrift des Kapitäns ist ein Brandloch.",
+		"en": "Yrsa brings a wet coat and a reference. The captain’s signature is a scorch mark."
+	},
+	"seat.story.ready": {
+		"de": "Yrsa bewacht das Feuer. Bei 20 % Glut legt sie einmal pro Fahrt für {n} Holz nach, sofern genug da ist. Das zählt als Holzverbrauch im Rat.",
+		"en": "Yrsa tends the beacon. At 20% fuel she adds {n} timber once per voyage if available. The council counts this as burning timber."
+	},
+	"seat.count": {
+		"de": "Tischgäste  {n}/4     ·     Zugestellte Briefe  {m}/1",
+		"en": "Dinner guests  {n}/4     ·     Letters delivered  {m}/1"
+	},
+	"seat.table": {
+		"de": "Das siebte Gedeck · Bewirte vier verschiedene Gäste in der Küche (L).",
+		"en": "The seventh place · Serve four different guests in the kitchen (L)."
+	},
+	"seat.mail": {
+		"de": "Das siebte Gedeck · Stelle den ersten Brief zu. G zeigt dir die Sonnenaugen oder die Post.",
+		"en": "The seventh place · Deliver one letter. G finds sun eyes or the courier."
+	},
+	"seat.ask": {
+		"de": "Im Hain wartet Post. Öffne den Atlas (M) und reserviere den siebten Platz.",
+		"en": "Mail in the grove. Open the atlas (M) and reserve the seventh seat."
+	},
+	"seat.invite": {
+		"de": "Platz für Yrsa freihalten",
+		"en": "Save Yrsa a seat"
+	},
+	"seat.send": {
+		"de": "Antwort abgeschickt. Nur die Schnecke kennt den Zustelltermin.",
+		"en": "Reply dispatched. Only the snail knows when it will arrive."
+	},
+	"seat.voyage": {
+		"de": "Hole Yrsa auf der nächsten erfolgreichen Rettungsfahrt ab (J).",
+		"en": "Bring Yrsa home on your next successful rescue voyage (J)."
+	},
+	"seat.arrive": {
+		"de": "Yrsa geht an Land. „Hat jemand trockenes Wasser?“",
+		"en": "Yrsa comes ashore. “Anyone got any dry water?”"
+	},
+	"seat.supper": {
+		"de": "Lade Yrsa als Gast zum Essen ein. Jede Tischregel außer Zehnt zählt (L).",
+		"en": "Invite Yrsa as a dinner guest. Any rule except Tithe counts (L)."
+	},
+	"seat.refuse": {
+		"de": "„Ich ertrinke fast und ihr kassiert Eintritt?“ Yrsa will ein Essen ohne Zehnt.",
+		"en": "“I nearly drown and you charge admission?” Yrsa wants a meal without a tithe."
+	},
+	"seat.learn": {
+		"de": "Yrsa bietet die Feuerwache an. Aktiviere sie im Atlas (M).",
+		"en": "Yrsa offers to mind the beacon. Enable her watch in the atlas (M)."
+	},
+	"seat.start": {
+		"de": "Feuerwache einschalten",
+		"en": "Enable fire watch"
+	},
+	"seat.stop": {
+		"de": "Feuerwache ausschalten",
+		"en": "Disable fire watch"
+	},
+	"seat.toggle": {
+		"de": "Yrsa hat den Dienstplan geändert.",
+		"en": "Yrsa has changed the rota."
+	},
+	"seat.fire": {
+		"de": "Yrsa legt Holz nach. „Diesmal brennt der richtige Turm.“",
+		"en": "Yrsa adds timber. “This time it’s the right tower.”"
+	},
+	"seat.on": {
+		"de": "Feuerwache aktiv · „Schiffe brennen erst ab morgen wieder.“",
+		"en": "Fire watch on · “Ship fires resume tomorrow.”"
+	},
+	"seat.off": {
+		"de": "Feuerwache aus · Du bist selbst für den Nachschub zuständig.",
+		"en": "Fire watch off · Refuelling is up to you."
+	},
+	"life.trait6": {
+		"de": "Feuerwächterin. Verlangt nach der Rettung erst einmal ein anständiges Essen.",
+		"en": "Beacon keeper. Expects a decent meal after being rescued."
+	},
+	"life.news.share.6": {
+		"de": "{a} teilt mit {b}. „Die Suppe ist heute weniger salzig als mein letzter Wohnsitz.“",
+		"en": "{a} shares with {b}. “The soup is less salty than my last address.”"
+	},
+	"cargo.reply6": {
+		"de": "„Schwimmt. Damit ist es dem letzten Kapitän weit voraus.“",
+		"en": "“It floats. That puts it ahead of our last captain.”"
+	},
 	"coast.goal1": {
 		"de": "Vollende eine Windmühle im goldenen Kreis der Schieferkrone. Das Baulied hilft den Siedlern.",
 		"en": "Finish a windmill inside Slate Crown’s golden circle. The Builder’s hymn helps your villagers."

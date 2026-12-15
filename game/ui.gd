@@ -35,7 +35,7 @@ func pin(key:String):
 var seed_value := 73
 var admin_tab := 0
 var selection := "core:up"
-var report:Label
+var workbench
 var filter := ""
 var profile := ConfigFile.new()
 var page := "menu"
@@ -132,6 +132,8 @@ func create_hud():
 	hud.setup(self)
 
 func show_page(key:String):
+	if key=="admin" and not app.workshop.allowed(app):
+		return
 	app.cancel()
 	if notice:
 		notice.kill()
@@ -197,9 +199,9 @@ func show_page(key:String):
 			content.add_child(ledger)
 			ledger.setup(self)
 	elif key=="admin":
-		heading(col,t(key),30)
-		admin(col)
-		button(col,t("cancel"),back)
+		workbench = preload("res://interface/workbench.gd").new()
+		col.add_child(workbench)
+		workbench.setup(self)
 	elif key=="settings":
 		settings(col)
 	appear(holder,0)
@@ -418,6 +420,8 @@ func back():
 		show_page("watch")
 	elif page=="overwrite":
 		show_page("new")
+	elif page=="rights" and app.lab:
+		show_page("admin")
 	elif page in SECTIONS or page in ["pause","admin"]:
 		show_page("game")
 	elif page=="connecting":
@@ -584,98 +588,15 @@ func objective_text()->String:
 		line = tree_line(player.patron)
 	if w.mode!="active" and s.coast.settled<s.coast.opened:
 		line = t("coast.goal"+str(s.coast.settled))
+	if w.mode!="active" and s.coast.settled==3 and s.seat.phase!="ready":
+		var hint = sim.hearth.goal(sim)
+		if hint!="seat.mail" or s.post.mode not in ["hungry","bridge","travel"]:
+			line = t(hint)
 	return line
 
 func update():
 	if page=="game":
 		hud.refresh()
-
-func admin(col):
-	var row = stack(col,true)
-	for j in 3:
-		button(row,t(["inspector","studio","log"][j]),tab.bind(j),admin_tab==j,192)
-	var sim = app.sim
-	label(col,t("info",{seed=sim.s.seed,n=sim.s.folk.size(),time=int(sim.s.time),fps=Engine.get_frames_per_second(),ms=snappedf(1000./maxf(1,Engine.get_frames_per_second()),.1),mb=int(OS.get_static_memory_usage()/1048576.),chunks=app.stage.chunks.size()}),17,MINT)
-	if admin_tab==0:
-		for m in sim.s.folk:
-			var l = m.links.host
-			label(col,t("person",{name=book.names[m.id],state=t(m.state),h=int(m.hunger),en=int(m.energy)})+"    ·    "+t("r")+" "+str(int(l.r))+"    "+t("f")+" "+str(int(l.f))+"    "+t("b")+" "+str(int(l.b))+"    ·    "+t(l.memory),15)
-		for group in [["r","f","b","e"],["hour","hunger","wood","rate"]]:
-			var line = stack(col,true,12)
-			for k in group:
-				var user = sim.s.players.host
-				var current = user.get(k,{"hour":sim.s.hour*100,"hunger":sim.s.folk[0].hunger,"wood":sim.s.wood,"rate":app.rate}.get(k,0))
-				var input = spin(line,k,current,0 if k!="rate" else 1,100 if k!="rate" else 10,1)
-				input.value_changed.connect(app.adjust.bind(k))
-		var extra = stack(col,true)
-		for k in ["fruit","plum","undo"]:
-			button(extra,t(k),app.adjust.bind(0,k),false,190)
-		button(extra,t("watch.launch"),app.watch_lab,false,190)
-		button(extra,t("orch.launch"),app.orchard_lab,false,181)
-		var trials = stack(col,true)
-		button(trials,t("cargo.lab"),app.watch_lab.bind(true),false,340,16)
-		button(trials,t("life.lab"),app.village_lab,false,262,16)
-		button(trials,t("coast.lab"),app.coast_lab,false,246,16)
-	elif admin_tab==1:
-		var select := OptionButton.new()
-		col.add_child(select)
-		var keys = book.actions.keys()
-		for k in keys:
-			select.add_item(t(k))
-		select.select(keys.find(selection))
-		select.item_selected.connect(func(i):selection=keys[i];show_page("admin"))
-		var a = book.actions[selection]
-		label(col,branch_title(selection),16,HONEY)
-		paragraph(col,t(selection+".tip"),880,17)
-		var fields := {}
-		var line = stack(col,true)
-		var editable = {"land":["radius","power"],"spell":["cost","radius","power"],"hand":["radius"],"build":["cost"],"sail":[],"view":[],"road":["radius","power"],"grove":["cost"] if "sow" in a.effects else ["radius"]}
-		for k in editable[a.type]:
-			var step_size := .01 if k=="power" and a.type=="land" else (.1 if k in ["power","radius"] else 1.)
-			var minimum := 0. if k=="cost" else (.4 if k=="radius" else (.1 if a.type=="land" else 1.))
-			var maximum := 50. if k=="cost" else (6. if k=="radius" else 8.)
-			if a.type=="road":
-				maximum = 1.5 if k=="radius" else 1.65
-				step_size = .01
-			fields[k] = spin(line,k,a[k],minimum,maximum,step_size)
-		var req = stack(col,true)
-		for k in a.need:
-			fields[k] = spin(req,k,a.need[k],0,100,1)
-		button(col,t("apply"),func():
-			var draft = a.duplicate(true)
-			for k in fields:
-				if k in draft:
-					draft[k] = fields[k].value
-				else:
-					draft.need[k] = fields[k].value
-			app.edit(selection,draft))
-		button(col,t("export"),app.export_draft)
-		if FileAccess.file_exists(app.draft_path()):
-			button(col,t("import"),app.import_draft)
-	else:
-		var query := LineEdit.new()
-		col.add_child(query)
-		query.placeholder_text = t("filters")
-		query.text = filter
-		report = label(col,"",15)
-		query.text_changed.connect(show_log)
-		show_log(filter)
-	var bottom = stack(col,true)
-	button(bottom,t("language"),language,false,180)
-	button(bottom,t("leave"),app.end_lab,false,180)
-
-func show_log(value:String):
-	filter = value
-	var lines := PackedStringArray()
-	var events = app.sim.s.events.duplicate()
-	events.reverse()
-	for e in events:
-		if value in e.kind and lines.size()<10:
-			var desc = t(e.kind)
-			if (e.kind.begins_with("orch.") or e.kind.begins_with("cargo.")) and e.detail is int and e.detail>=0 and e.detail<book.names.size():
-				desc = t(e.kind,{name=book.names[e.detail]})
-			lines.append("%d s   ·   %s   ·   %s   ·   %s   ·   %s" % [int(e.time),e.actor,desc,str(e.detail),str(e.p.snapped(Vector2.ONE*.1))])
-	report.text = "\n".join(lines)
 
 func tab(index:int):
 	admin_tab = index

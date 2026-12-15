@@ -24,13 +24,14 @@ try {
     Invoke-IslandCheck 'orchard' @('--script','res://tests/orchard.gd')
     Invoke-IslandCheck 'trails' @('--script','res://tests/trails.gd')
     Invoke-IslandCheck 'coast' @('--script','res://tests/coast.gd','--quit-after','180')
+    Invoke-IslandCheck 'workshop' @('--script','res://tests/workshop.gd','--quit-after','180')
     Invoke-IslandCheck 'village' @('--script','res://tests/village.gd','--quit-after','80')
     Invoke-IslandCheck 'recovery' @('--script','res://tests/recovery.gd','--quit-after','900')
     Invoke-IslandCheck 'restart' @('--script','res://tests/logic.gd','--','restart')
     # The scene uses real-time UI waits. Keep fast headless runs from reaching
     # the frame watchdog before the last click and audio cleanup.
     Invoke-IslandCheck 'play' @('--max-fps','80','--quit-after','4800','--','smoke')
-    foreach ($case in @('logic','play','watch','council','orchard','trails','coast','village','recovery')) {
+    foreach ($case in @('logic','play','watch','council','orchard','trails','coast','workshop','village','recovery')) {
         if (!(Select-String -LiteralPath ".run/$case.log" -Pattern 'RESULT 0')) {throw $case}
     }
     $server = Start-Process -FilePath $engine -ArgumentList "--path game --headless --log-file `"$run\host.log`" --script res://tests/visit.gd -- host" -PassThru -WindowStyle Hidden

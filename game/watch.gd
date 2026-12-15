@@ -148,6 +148,7 @@ func order(sim,actor:String,id:String)->String:
 					break
 		if rafts.size()!=int(c.rafts):
 			return "watch.shallow"
+		sim.s.seat.used = false
 		w.cargo = int(id=="watch.provision")
 		w.donor = -1
 		if w.cargo==1:
@@ -253,6 +254,7 @@ func tick(sim,dt:float):
 	if not active:
 		return
 	w.elapsed += dt
+	sim.hearth.tend(sim)
 	if w.course.is_empty() or w.fuel<=0:
 		w.velocity = 0.
 		return
@@ -327,6 +329,7 @@ func arrive(sim):
 	for actor in sim.s.players:
 		sim.belief.review(actor)
 	sim.event("watch.arrive",b.p,w.captain,w.won)
+	sim.hearth.welcome(sim,b.p)
 
 func keeper(sim)->Dictionary:
 	return sim.s.folk[sim.s.watch.won%sim.s.folk.size()]

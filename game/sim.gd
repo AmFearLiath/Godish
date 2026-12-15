@@ -22,6 +22,13 @@ var watch = preload("res://watch.gd").new()
 var mail = preload("res://mail.gd").new()
 signal happened(entry:Dictionary)
 
+var hearth = preload("res://seventh.gd").new()
+
+func resident(i:int,p:Vector2)->Dictionary:
+	return {id=i,p=p,angle=0.,hunger=78. if i==0 else 31.+i*5,energy=88.-i*4,
+		state="wave" if i==0 else "idle",wait=14. if i==0 else 1.+i*.6,links={},target=-1,
+		path=PackedVector2Array(),carry=false,prayer=0.,stuck=0.}
+
 func new_world(catalog,number:int):
 	book = catalog
 	cfg = book.tuning
@@ -32,7 +39,7 @@ func new_world(catalog,number:int):
 	future.clear()
 	rng.seed = number
 	watch.configure(book)
-	s = {watch=watch.initial(),schema=7,coast=coast.initial(),life=village.initial(book.names.size()),roads=[],supplies=PackedInt32Array(),orchard={},council=book.council.initial(),gen=1,seed=number,uid=Crypto.new().generate_random_bytes(12).hex_encode(),owner=OWNER,
+	s = {watch=watch.initial(),schema=8,seat=hearth.initial(),coast=coast.initial(),life=village.initial(book.founders),roads=[],supplies=PackedInt32Array(),orchard={},council=book.council.initial(),gen=1,seed=number,uid=Crypto.new().generate_random_bytes(12).hex_encode(),owner=OWNER,
 		time=0.,hour=0.,wood=cfg.timber,players={},folk=[],items=[],houses=[],built=0,serial=0,
 		post=mail.initial(),events=[],sequence=0,packages=book.versions.duplicate(),test=false,shards=0,steps=0}
 	locks.clear()
@@ -41,11 +48,9 @@ func new_world(catalog,number:int):
 	history.clear()
 	belief.setup(self)
 	mind.setup(self)
-	for i in book.names.size():
+	for i in book.founders:
 		var p := Vector2.ZERO if i==0 else Vector2.RIGHT.rotated(i*TAU/5)*4.1
-		s.folk.append({id=i,p=p,angle=0.,hunger=78. if i==0 else 31.+i*5,energy=88.-i*4,
-			state="wave" if i==0 else "idle",wait=14. if i==0 else 1.+i*.6,links={},target=-1,
-			path=PackedVector2Array(),carry=false,prayer=0.,stuck=0.})
+		s.folk.append(resident(i,p))
 	belief.join(OWNER)
 	spawn("fruit",Vector2(-2,1.3))
 	for i in 12:
@@ -130,6 +135,8 @@ func greet(actor:String,p:Vector2)->String:
 func act(actor:String,id:String,p:Vector2,target:=-1,options:Dictionary={})->String:
 	if not s.players.has(actor) or not p.is_finite():
 		return "invalid"
+	if id in hearth.ORDERS:
+		return hearth.order(self,actor,id)
 	if id=="coast.claim":
 		return coast.open(self,actor,target)
 	if id.begins_with("life."):
@@ -431,7 +438,7 @@ func tick(dt:float):
 		mind.step(m,dt)
 
 func admin(actor:String,key:String,value:float)->bool:
-	if actor!=OWNER or not OS.is_debug_build() or not is_finite(value) or value<0 or value>100:
+	if actor!=OWNER or not OS.is_debug_build() or not is_finite(value) or value<0 or value>(99999 if key=="wood" else 100):
 		return false
 	match key:
 		"r","f","b":

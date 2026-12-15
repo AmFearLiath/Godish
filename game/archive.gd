@@ -12,7 +12,7 @@ static func valid(data,book)->bool:
 	if not data is Dictionary or not data.get("state") is Dictionary or not data.get("heights") is PackedFloat32Array or not data.get("rng") is int:
 		return false
 	var s = data.state
-	if s.get("schema")!=7 or s.get("gen")!=1 or s.get("packages")!=book.versions or data.heights.size()!=(Sim.Land.N+1)**2:
+	if s.get("schema")!=8 or s.get("gen")!=1 or s.get("packages")!=book.versions or data.heights.size()!=(Sim.Land.N+1)**2:
 		return false
 	if not s.get("seed") is int or not s.get("uid") is String or s.get("owner")!="host" or not s.get("test") is bool:
 		return false
@@ -34,7 +34,7 @@ static func valid(data,book)->bool:
 	for key in ["folk","items","houses","events"]:
 		if not s.get(key) is Array or s[key].size()>256:
 			return false
-	if s.folk.size()!=book.names.size() or s.items.size()>book.tuning.max_objects or not s.get("players") is Dictionary or not s.players.has("host"):
+	if s.folk.size() not in [book.founders,book.names.size()] or s.items.size()>book.tuning.max_objects or not s.get("players") is Dictionary or not s.players.has("host"):
 		return false
 	for actor in s.players:
 		var u = s.players[actor]
@@ -81,7 +81,7 @@ static func valid(data,book)->bool:
 	for b in s.houses:
 		if not book.actions.has(b.get("plan")) or book.actions[b.plan].type!="build" or not s.players.has(b.get("actor")) or not book.number(b.get("progress"),0,1) or not book.number(b.get("clock"),0,100):
 			return false
-	return preload("res://coast.gd").new().valid(s) and Village.new().valid(s,book) and preload("res://roads.gd").new().valid(s,book) and watch_valid(s,book) and book.council.valid(s,book)
+	return preload("res://coast.gd").new().valid(s) and Village.new().valid(s,book) and preload("res://seventh.gd").new().valid(s,book) and preload("res://roads.gd").new().valid(s,book) and watch_valid(s,book) and book.council.valid(s,book)
 
 static func watch_valid(s,book)->bool:
 	var w = s.get("watch")
@@ -168,7 +168,7 @@ static func restore(data,book):
 	if data is Dictionary and data.get("state") is Dictionary and data.state.get("schema")==5:
 		data = data.duplicate(true)
 		data.state.schema = 6
-		data.state.life = Village.initial(book.names.size())
+		data.state.life = Village.initial(book.founders)
 	if data is Dictionary and data.get("state") is Dictionary and data.state.get("schema")==6:
 		if not data.get("heights") is PackedFloat32Array:
 			return null
@@ -185,6 +185,10 @@ static func restore(data,book):
 			data.heights = field
 		data.state.coast = preload("res://coast.gd").initial()
 		data.state.schema = 7
+	if data is Dictionary and data.get("state") is Dictionary and data.state.get("schema")==7:
+		data = data.duplicate(true)
+		data.state.schema = 8
+		data.state.seat = preload("res://seventh.gd").initial()
 	if not valid(data,book):
 		return null
 	var sim = Sim.new()

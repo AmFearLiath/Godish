@@ -6,6 +6,7 @@ var coast
 var selection := 0
 var map
 var side
+var seat_button
 var claim_button
 var build_button
 var signature := ""
@@ -39,7 +40,7 @@ func _process(dt):
 
 func fingerprint()->String:
 	var s = app.sim.s
-	return str([s.coast,s.wood,s.watch.mode,coast.gate(app.sim,selection)])
+	return str([s.coast,s.wood,s.watch.mode,coast.gate(app.sim,selection),app.sim.hearth.goal(app.sim)])
 
 func t(key:String)->String:
 	return ui.t("coast."+key)
@@ -49,6 +50,7 @@ func select(i:int):
 	map.atlas_index = i
 	map.queue_redraw()
 	signature = fingerprint()
+	seat_button = null
 	claim_button = null
 	build_button = null
 	for node in side.get_children():
@@ -68,6 +70,9 @@ func select(i:int):
 		tab.set_active(i==n)
 	ui.rule(side,456)
 	var col = ui.stack(ui.panel(side,16,"inset"),false,7)
+	if i==2 and settled:
+		seat(col)
+		return
 	var header = ui.stack(col,true,12)
 	ui.heading(header,t("name"+str(i)),26,ui.HONEY)
 	if raised:
@@ -103,6 +108,45 @@ func select(i:int):
 		build_button.disabled = app.net.guest and not app.sim.rights.get("build",false)
 		var activate = ui.button(buttons,t("use"),locate.bind(tool),settled,137,16)
 		activate.disabled = app.net.guest and not app.sim.rights.get(app.book.actions[tool].type,false)
+
+func seat(col):
+	var sim = app.sim
+	var v = sim.s.seat
+	var goal = sim.hearth.goal(sim)
+	ui.heading(col,ui.t("seat.title"),25,ui.HONEY)
+	ui.paragraph(col,ui.t("seat.story."+v.phase,{n=int(sim.watch.rules.logs)}),418,16,ui.CREAM)
+	ui.rule(col,415)
+	ui.paragraph(col,ui.t(goal),418,16,ui.HONEY)
+	if v.phase=="free":
+		ui.left(ui.label(col,ui.t("seat.count",{n=mini(4,sim.village.guests(sim.s)),m=mini(1,sim.s.post.index)}),16,ui.MINT))
+	if v.phase in ["free","ready"]:
+		var id := "seat.send" if v.phase=="free" else "seat.toggle"
+		seat_button = ui.button(col,ui.t("seat.invite" if v.phase=="free" else ("seat.stop" if v.enabled else "seat.start")),order.bind(id),true)
+		seat_button.disabled = app.net.guest or (v.phase=="free" and goal!="seat.ask")
+	elif v.phase=="sent":
+		ui.button(col,ui.t("watch")+"    J",ui.show_page.bind("watch"),true)
+	else:
+		ui.button(col,ui.t("life")+"    L",ui.show_page.bind("life"),true)
+	var links = ui.stack(side,true,8)
+	ui.button(links,t("here"),locate.bind("core:hand"),false,136,16)
+	ui.button(links,ui.t("core:ripen"),locate.bind("core:ripen"),false,136,16).disabled = app.net.guest and not sim.rights.get("spell",false)
+	if v.phase in ["guest","ready"]:
+		ui.button(links,app.book.names.back(),find_guest,false,136,16)
+	else:
+		ui.button(links,ui.t("life")+"   L",ui.show_page.bind("life"),false,136,16)
+
+func find_guest():
+	app.equip("core:hand")
+	app.stage.spirit.stop(app.stage)
+	app.stage.focus_id = app.book.founders
+	app.stage.aim = app.sim.s.folk.back().p
+	app.stage.distance = 7.
+
+func order(id:String):
+	var error = app.sim.act(app.actor,id,Vector2.ZERO)
+	if error!="":
+		ui.flash(ui.t(error))
+	select(selection)
 
 func build(plan:String):
 	if plan not in app.sim.s.players[app.actor].known:

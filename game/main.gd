@@ -19,6 +19,7 @@ var painting := false
 var tracking := false
 var playing := false
 var lab := false
+var workshop = preload("res://workshop.gd").new()
 var original
 var definitions := {}
 var rate := 1.
@@ -98,6 +99,9 @@ func menu():
 
 func activate(world,who:="host"):
 	sim = world
+	ui.person = 0
+	stage.resident = -1
+	accumulator = 0.
 	actor = who
 	ui.discoveries.clear()
 	ui.notices.clear()
@@ -158,6 +162,8 @@ func leave(application:bool,discard:=false):
 	if closing:
 		return
 	leave_application = application
+	if lab:
+		end_lab()
 	if not discard and playing and not net.guest and not lab and not save_slot(false):
 		ui.show_page("save.failed")
 		return
@@ -191,7 +197,7 @@ func _notification(what):
 		cancel()
 
 func host_local():
-	if net.open(sim,false):
+	if not lab and net.open(sim,false):
 		ui.show_page("rights")
 	else:
 		ui.flash(book.t("netfail"))
@@ -203,17 +209,35 @@ func join_local():
 		ui.flash(book.t("netfail"))
 
 func start_lab():
-	if net.peer or not OS.is_debug_build() or lab:
+	if not playing or net.peer or not OS.is_debug_build() or lab or sim.s.test:
 		return
+	cancel()
+	var copy = Archive.restore(Archive.snapshot(sim),book)
+	if not copy:
+		ui.flash(book.t("failure"))
+		return
+	copy.last = sim.last.duplicate()
+	workshop.checkpoint.clear()
+	workshop.history.clear()
+	for e in sim.s.events:
+		workshop.log_entry(e)
+	workshop.person = 0
+	workshop.seed = sim.s.seed
+	ui.admin_tab = 0
+	ui.filter = ""
 	original = sim
 	definitions = book.actions.duplicate(true)
 	lab = true
-	var copy = Archive.restore(Archive.snapshot(sim),book)
 	copy.s.test = true
 	activate(copy)
+	workshop.record(sim,"start")
 	ui.show_page("admin")
 
 func end_lab():
+	if not lab:
+		return
+	workshop.checkpoint.clear()
+	workshop.history.clear()
 	book.actions = definitions
 	rate = 1.
 	lab = false
@@ -223,10 +247,10 @@ func end_lab():
 	original = null
 
 func adjust(value:float,key:String):
-	if not lab:
+	if not workshop.allowed(self) or not is_finite(value):
 		return
 	if key=="rate":
-		rate = clampf(value,1.,10.)
+		rate = clampf(value,0.,20.)
 		sim.event("admin",Vector2.ZERO,actor,[key,rate])
 	elif not sim.admin(actor,key,value):
 		ui.flash(book.t("invalid"))
@@ -281,18 +305,7 @@ func export_draft():
 	ui.flash(book.t("draft" if f else "failure"))
 
 func orchard_lab():
-	if not lab:
-		return
-	var world = Sim.new()
-	world.new_world(book,73)
-	world.s.test = true
-	var m = world.s.folk[0]
-	world.act("host","core:hand",world.item(1).p,1)
-	world.act("host","core:hand",m.p,1)
-	for i in 12:
-		world.tick(.1)
-	activate(world)
-	appoint(m.id)
+	workshop.command(self,"scenario","orchard")
 
 func appoint(id:int):
 	var m = sim.s.folk[id]
@@ -304,81 +317,13 @@ func appoint(id:int):
 		ui.flash(book.t(err))
 
 func coast_lab():
-	if not lab:
-		return
-	var world = Sim.new()
-	world.new_world(book,73)
-	world.s.test = true
-	world.s.wood = 100
-	world.act("host","core:hut",Vector2(-4,-3))
-	for i in 400:
-		world.tick(.1)
-	world.s.post.index = 1
-	world.s.watch.won = 1
-	world.admin("host","b",12)
-	world.s.hour = .15
-	activate(world)
-	ui.show_page("atlas")
+	workshop.command(self,"scenario","coast")
 
 func village_lab():
-	if not lab:
-		return
-	var world = Sim.new()
-	world.new_world(book,73)
-	world.s.test = true
-	world.s.wood = 40
-	world.act("host","core:hut",Vector2(-4,-3))
-	for i in 400:
-		world.tick(.1)
-	for m in world.s.folk:
-		m.links.host.b = maxf(9.,m.links.host.b)
-	world.belief.review("host")
-	var hut = world.s.houses.front()
-	world.act("host","life.open",hut.p,hut.id)
-	for i in 6000:
-		world.tick(.1)
-		if world.village.guests(world.s)==world.s.folk.size() and world.s.life.renown>0:
-			break
-	world.s.hour = .18
-	activate(world)
-	ui.house_id = hut.id
-	ui.show_page("life")
+	workshop.command(self,"scenario","kitchen")
 
 func watch_lab(supply:=false):
-	if not lab:
-		return
-	var world = Sim.new()
-	world.new_world(book,73)
-	world.admin("host","wood",100)
-	for pair in [["core:hut",Vector2(-4,-3)],[world.watch.TOWER,Vector2(0,10)]]:
-		if world.act("host",pair[0],pair[1])!="":
-			ui.flash(book.t("invalid"))
-			return
-		for i in 450:
-			world.tick(.1)
-			if world.s.houses.back().progress>=1:
-				break
-	world.s.test = true
-	world.s.hour = .15
-	if supply:
-		world.s.council.owned = ["guild","prayer","oil"]
-		world.s.post.index = 1
-		var m = world.s.folk[0]
-		m.links.host.last = -100.
-		world.belief.notice(m,"host","r","gift")
-		world.act("host","core:patron",m.p,0)
-		m.p = Vector2(-3,1)
-		world.act("host","core:plant",m.p)
-		world.orchard.tend(world,m)
-		world.act("host","core:graft",m.p,0)
-		world.s.time += world.cfg.ripen
-		world.orchard.tick(world)
-		world.act("host","core:paved",Vector2.ZERO,-1,{points=PackedVector2Array([Vector2(-4,-1),Vector2(-2,3),Vector2(0,8)])})
-		activate(world)
-		ui.show_page("watch")
-		return
-	activate(world)
-	order("watch.start")
+	workshop.command(self,"scenario","cargo" if supply else "voyage/0")
 
 func equip(id:String):
 	ui.show_page("game")
@@ -529,6 +474,16 @@ func action(p:Vector2,target:=-1,options:Dictionary={})->bool:
 	return code==""
 
 func outcome(e:Dictionary):
+	if lab:
+		workshop.log_entry(e)
+		if workshop.quiet:
+			return
+	if e.kind.begins_with("seat."):
+		ui.flash(book.t(e.kind))
+		sound("horn" if e.kind=="seat.arrive" else "bell")
+		stage.burst(e.p,Color("ffc272"),2.)
+		last_said = e.time
+		return
 	if e.kind.begins_with("coast."):
 		stage.burst(e.p,Color("79f6dc"),5.)
 		if e.kind=="coast.opened":
