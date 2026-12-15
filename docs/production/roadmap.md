@@ -1,6 +1,8 @@
 # Roadmap – vertikale, testbare Meilensteine
 
-**Stand 15.12.2026** · [Die Gerüchteküche](../game-design/geruechtekueche.md) verbindet eine erste freiwillige Hauserweiterung mit persönlichen Beziehungen, Huldigung und einer gezielten Einladung. Für die nächsten Schritte gilt folgende Reihenfolge.
+**Stand 15.12.2026** · Der [Gezeitenatlas](../game-design/gezeitenatlas.md) erweitert die Insel in drei Schritten. Der Hain der Sieben ist jetzt ein spielbarer Ort. Das nächste Kapitel soll einen Grund liefern, nach der ersten Ernte oder Weihe dorthin zurückzukehren.
+
+[Die Gerüchteküche](../game-design/geruechtekueche.md) verbindet eine erste freiwillige Hauserweiterung mit persönlichen Beziehungen, Huldigung und einer gezielten Einladung. Für die nächsten Schritte gilt folgende Reihenfolge.
 
 1. **Das leere Gedeck** soll eine Geschichte aus einer normalen Ernte, einer unerklärlichen Bestellung und einer Rettungsfahrt entstehen lassen. Eine diplomatische, fürsorgliche oder erpresserische Lösung bleibt auf der Insel sichtbar. Prüfen, ob Spieler den Zusammenhang zwischen einem Urteil und dem späteren Verhalten eines konkreten Menschen erklären können.
 2. **Speicher und Haushalte** sollen auf Wunsch Vorräte schützen. Wege und Lieferungen entstehen automatisch. Ein Assistent darf nach einer einfachen Vorgabe Aufgaben übernehmen. Engpässe müssen am betroffenen Ort lesbar sein. Parallel sollen Bewohner ohne ständige Eingriffe Nahrung, Schlaf und gegenseitige Hilfe organisieren.

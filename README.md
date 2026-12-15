@@ -16,6 +16,14 @@ GODISH ist ein humorvolles, visuell ausdrucksstarkes 3D-God-Game für Solo und k
 
 Wähle „Neue Insel“ und „Erschaffen“. Ziehe eine Gruppe Äpfel zur winkenden Eydis. Mit dem Mausrad zoomst du, mit gedrückter rechter Maustaste drehst du die Kamera. F3 öffnet im Solospiel eine Testkopie. Der lokale Besuch unterstützt einen Gast auf demselben Rechner.
 
+## Der Gezeitenatlas
+
+![Die drei neuen Küsten](docs/screens/coast-union.png)
+
+**M** öffnet die Karte. Hebe nach dem ersten fertigen Gebäude für sechs Holz das Fuchskap. Über die Landbrücke erreichen die Bewohner den neuen Bauplatz. Später folgen die Schieferkrone und der Hain der Sieben. In den drei Gebieten lernst du **Landzunge**, **Baulied** und **Frühlese**. Bisherige Erfolge zählen auch nach dem Laden älterer Inseln.
+
+[Gebietsziele und Werkzeugtipps](docs/game-design/gezeitenatlas.md) · Im Solospiel führt **F3 → Küstenausbau testen** zur vorbereiteten Testinsel.
+
 ## Die Gerüchteküche
 
 ![Dorfleben an der Langhütte](docs/screens/life-kitchen.png)

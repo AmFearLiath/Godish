@@ -2,6 +2,14 @@
 
 **Aktualisiert am 15.12.2026**
 
+## Sichtbarer Fortschritt im Gezeitenatlas
+
+- Küsten werden bewusst gehoben. Ein neues Werkzeug wird sofort verfügbar. Eine bleibende Leistung vor Ort öffnet den Weg zum nächsten Gebiet. Bereits erreichte Dorfziele zählen.
+- Fuchskap erlaubt jede Bauentscheidung. Die Schieferkrone nutzt ihre Windlage für eine Mühle. Im Hain sind Ernte und Altar zwei Wege zum selben Abschluss.
+- Alle drei Landbrücken gehören zum selben durchgehenden Gelände. Das Raster wächst symmetrisch. Gespeicherte Höhen und bestehende Wege behalten ihre Weltkoordinaten.
+- Nur das Heben selbst ist dauerhaft. Pinselstriche bleiben rückgängig zu machen. Die Fähigkeit Landzunge lässt sich auch für selbst gewählte Verbindungen verwenden.
+- [Regeln und Bilder](../game-design/gezeitenatlas.md) · [Testbericht](spielstand.md)
+
 ## Die Gerüchteküche und sichere Spielstände
 
 - Der erste funktionale Ausbau wird für jede Langhütte einzeln gekauft. Er lässt Schlafplätze, Haus und Baufortschritt bestehen. Der Ertrag konkurriert mit dem Bedarf des Dorfes. Ein zusätzlicher Währungszähler entfällt.

@@ -1,5 +1,9 @@
 # GODISH God Mode – Ingame-Verwaltung und Test Lab
 
+## Spielbarer Küstentest
+
+**F3 → Küstenausbau testen** öffnet eine Testwelt mit einer Langhütte, Holz und vorbereiteten Voraussetzungen für die drei Küsten. Der Atlas ist mit **M** jederzeit erreichbar. `tests/coast.gd` prüft alte Höhenfelder, Gebietskosten, Ablehnungen, zwei Wege zur letzten Belohnung im Zusammenspiel mit den Szenentests sowie den Zugriff auf Straßen und See nach der Erweiterung.
+
 ## Spielbarer Küchentest
 
 Im Solospiel **F3 → Gerüchteküche testen** wählen. Die Testinsel baut eine Langhütte und simuliert das Dorf bis zur Freischaltung des Tischrufs, höchstens zehn Spielminuten. Über **Zum Haus** das Geschehen verfolgen. Im Testmodus bleibt das Speichern gesperrt. Die automatisierten Prüfungen in `tests/village.gd` und `tests/recovery.gd` gehören zu `tools/check.ps1`. [Prüfbericht](../production/spielstand.md)

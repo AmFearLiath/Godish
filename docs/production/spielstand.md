@@ -1,5 +1,28 @@
 # GODISH · Spielstand und Prüfbericht
 
+## 15.12.2026 · Der Gezeitenatlas
+
+**Spielbar auf main** ab `8cff8ce`, aufbauend auf `0726134`. Weiterhin gelten die [proprietären Bedingungen](../../LICENSE). Starte **GODISH.cmd** und drücke auf der Insel **M**. Im Solospiel führt **F3 → Küstenausbau testen** zu einer eigenen Welt mit Holz, einer Langhütte und den vorbereiteten Dorfzielen. [Spielregeln und Bedienung](../game-design/gezeitenatlas.md) · [Karte](../screens/coast-atlas.png) · [Bauplatz](../screens/coast-cape.png) · [Küstenbund](../screens/coast-union.png)
+
+**Fortschritt** entsteht in zwei Schritten. Das Heben einer Küste bringt nutzbare Fläche und eine neue Kraft. Ein örtliches Ziel öffnet den Weg zur folgenden Küste oder zum dauerhaften Tempobonus. Am Fuchskap zählt jedes fertige Gebäude, an der Schieferkrone eine Windmühle. Im Hain der Sieben zählen die Ernte eines Patenbaums oder ein Augenaltar. Im Atlas werden bestehende Erfolge berücksichtigt. Ein Kompass links oben zeigt die Zahl der erreichten Siedlungsziele oder den aktuellen Baufortschritt. Die Kräfte Landzunge, Baulied und Frühlese verwenden die vorhandene Werkzeugleiste und die persönlichen Schnellplätze.
+
+### Umsetzung und Gestaltung
+
+* `coast.gd` prüft die Voraussetzungen, erhebt einmalig Holz und vergibt die Inselziele. Der Gastgeber prüft den Zugang über das gemeinsame Wegeraster. Bei einer unterbrochenen Verbindung wird die Geländeänderung zurückgenommen. Die Navigation auf See bleibt während einer Rettungsfahrt vor einer Gebietsöffnung geschützt.
+* Das Höhenfeld in `land.gd` wuchs von 97 × 97 auf 129 × 129 Stützpunkte, weiterhin in Schritten von einem halben Meter. Format 7 übernimmt ältere Inseln an denselben Weltkoordinaten. Die Prüfung vergleicht jeden der 9.409 alten Höhenwerte. Beim Aktivieren einer Welt werden die Geländemodelle erneuert, ohne die Gebäude aus dem Wegeraster zu löschen.
+* Drei prozedurale Küsten mit Landbrücken, Buchten, Felsrücken und unterschiedlichem Bewuchs nutzen die vorhandenen Pflanzen- und Gebäudemodelle. Die Küste erhält einen goldenen Zielkreis am Boden und eine ergänzende Kontur über verdeckenden Ästen. Kamera, Gelände- und Wasseroberfläche, Straßenmaske, Kurse und Seekarte unterstützen die größere Fläche. Die Grafiken für Kompass, Landzunge, Baulied und Frühlese sind vier neue eigene SVG-Dateien. Die Rückmeldungen verwenden vorhandene Klänge, Partikel und Kamerabewegungen.
+* Beim Nachstellen eines unzuverlässigen Strg-Klicks auf einen Weg verfehlten 70 von 1.200 Strahlen die Geländeoberfläche an Dreieckskanten. Ein leerer Treffer wird nun mit einem minimal versetzten Strahl überprüft, bevor die Wasserfläche als Ziel gilt. Beim gleichen Versuch blieben alle 1.200 Messungen unter drei Millimetern Abweichung. Die automatische Szenenprüfung kontrolliert sechs Positionen aus jeweils 200 Blickrichtungen mit drei Zentimetern Toleranz sowie Bearbeiten und Löschen des Wegs.
+
+### Tests und Grenzen
+
+**Godot 4.7.2 unter Windows** · `tools/check.ps1` endete mit **GODISH OK**. 588 erfolgreiche Einzelprüfungen im lokalen Lauf, davon 62 Küstenprüfungen, 97 in der Spielszene und 13 im lokalen ENet-Besuch. Einzelne ältere Spielstände für optionale Tests sind nur lokal vorhanden. Der eingeschränkte Headless-Prozess meldete weiterhin fehlenden Zugriff auf den Windows-Zertifikatsspeicher.
+
+* Auf sieben unbebauten Testinseln kamen nach allen drei Hebungen rund 582 bis 624 Quadratmeter begehbares Land hinzu. Gezählt wurden begehbare Rasterzellen zu je 0,25 m². Hänge, Postinseln, Bebauung und eigene Eingriffe beeinflussen, welcher Teil davon sich als Baugrund eignet. Auf allen sieben Karten waren die drei Ortsmitten bebaubar, ein äußerer Weg und eine Fahrt mit drei Flößen möglich.
+* Eine separate Kopie einer bestehenden Insel durchlief alle drei Siedlungsziele über den Bauweg, wurde gespeichert und erneut geladen. Anschließend erreichte der Segler in zwei weiteren Fahrten alle fünf Flöße und kehrte jeweils nach Hause zurück. In einem zweiten Durchlauf wurde eine Patenschaft vergeben, ein Baum im Hain gepflanzt und der Küstenbund durch Frühlese erreicht. Eine eigene Prüfung deckt den Ernteweg mit einem veredelten Baum ab.
+* **92 erfolgreiche Prüfungen im separaten Grafiklauf** mit Vulkan Forward+, RTX 3060 Laptop GPU und deaktiviertem VSync. Die Kamera am Schiff erreichte bei 1920 × 1080 über 300 Bilder durchschnittlich 224,1 Bilder/s. Die mittlere Bildzeit lag bei 4,46 ms, das 95. Perzentil bei 4,93 ms und der höchste Wert bei 5,18 ms. Am Ende wurden 372 Zeichenaufrufe und rund 305 MiB Grafikspeicher gemeldet. Die Messung lief parallel zu Headless-Prüfungen. Für die Leistung bei großer Bevölkerung stehen Messungen noch aus.
+
+**Grenzen und nächster Schritt** · Die drei Küsten erweitern dieselbe Insel mit sechs Bewohnern und gemeinsamem Vorrat. Getrennte Siedlungen, Zuzug und die Geschichte um das siebte Gedeck sind geplant. Vor weiterem Wachstum sollen Spieltests zeigen, ob die zusätzlichen Laufwege und der Küstenbonus im Alltag gut zusammenspielen.
+
 ## 15.12.2026 · Die Gerüchteküche und sichere Spielstände
 
 Auf `main` bauen die Spielstände ab `f5cecd8` und das Dorfleben ab `7461889` auf `87218c6` auf. [Proprietäre Lizenz für autorisierte Tests und Entwicklung](../../LICENSE) · [Anleitung und Regeln](../game-design/geruechtekueche.md) · [Entscheidungen](decisions.md) · [Roadmap](roadmap.md)
