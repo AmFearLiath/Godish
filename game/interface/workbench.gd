@@ -47,9 +47,9 @@ func setup(hud):
 	stats = ui.label(top,"",15,ui.MINT)
 	_process(0.)
 	var nav = ui.stack(self,true,8)
-	for id in ["lab.world","studio","inspector","lab.cases","log"]:
+	for id in ["lab.world","studio","inspector","lab.cases","log","ui.audio"]:
 		var idx = tabs.size()
-		tabs.append(ui.button(nav,t(id),ui.tab.bind(idx),ui.admin_tab==idx,192,17))
+		tabs.append(ui.button(nav,t(id),ui.tab.bind(idx),ui.admin_tab==idx,156,16))
 	ui.rule(self)
 	content = ui.stack(self,true,16)
 	content.size_flags_vertical = Control.SIZE_EXPAND_FILL
@@ -59,6 +59,7 @@ func setup(hud):
 		2: inspector()
 		3: scenarios()
 		4: journal()
+		5: listen()
 	ui.rule(self)
 	var footer = ui.stack(self,true,10)
 	ui.button(footer,t("language"),ui.language,false,120,16)
@@ -68,6 +69,23 @@ func setup(hud):
 	ui.spacer(footer)
 	ui.button(footer,t("leave"),app.end_lab,false,170,16)
 	ui.button(footer,t("lab.test"),ui.back,true,172,16)
+
+func listen():
+	var menus = card("ui.menuvolume","seal")
+	var effects = card("ui.fx","core:hand")
+	ui.paragraph(menus,t("cue.mix"),436,16)
+	var row
+	var count := 0
+	for key in app.CUES:
+		var parent = menus
+		if key not in ["menu","open","close"]:
+			if count%2==0:
+				row = ui.stack(effects,true,8)
+			count += 1
+			parent = row
+		var b = ui.button(parent,t("cue."+key),app.sound.bind(key),false,215,16)
+		b.set_meta("preview",true)
+		actions[key] = b
 
 func card(title:String,glyph:String,width:=490):
 	var frame = ui.panel(content,16,"inset")

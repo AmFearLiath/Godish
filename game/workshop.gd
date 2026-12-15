@@ -13,7 +13,13 @@ const ROUTES = {
 	"cargo":["cargo.grafted","cargo.free","cargo.box","cargo.served","road.changed"],
 	"council":["c.adopt","c.seal","c.next"],
 	"festival":["c.festival"],
-	"gift":["pick","drop","stock","found","gift","lost","unlock","action","presence"],
+	"logs":["stock"],
+	"hamlet":["craft.improve","craft.move","craft.teach","craft.gift","craft.heal"],
+	"freight":["craft.reserve","craft.load","craft.stored"],
+	"shortage":["craft.reserve"],
+	"full":["craft.stored"],
+	"blocked":["craft.load"],
+	"gift":["pick","drop","found","gift","lost","unlock","action","presence"],
 	"storm":["poke","panic","watch.calm"],
 	"dark":["watch.dark","watch.logs","watch.spark","watch.shock","watch.blocked"],
 	"mail":["postwake","postmeal","postride","parade","letter","postdone"],
@@ -195,6 +201,12 @@ func open_scene(app,id:String):
 		"storm": app.equip("core:boo")
 		"visit": app.ui.show_page("rights")
 		"mail": app.stage.aim = s.post.p
+		"logs": app.show_timber()
+		"hamlet": app.stage.distance = 25.
+		"freight","full","shortage","blocked":
+			app.ui.house_id = s.freight.mill
+			app.stage.aim = app.sim.craft.house(s,s.freight.mill).p
+			app.ui.show_page("inspect")
 		"blank": app.ui.show_page("game")
 
 func credit(sim):
@@ -227,7 +239,7 @@ func prepare(book,key:String):
 	s.hour = .15
 	var m = s.folk[0]
 	match id:
-		"blank","gift": return sim
+		"blank","gift","logs": return sim
 		"visit":
 			sim.belief.join("guest")
 			return sim
@@ -246,6 +258,12 @@ func prepare(book,key:String):
 	if not build(sim,"core:hut",Vector2(-4,-3)):
 		return null
 	sim.admin("host","b",12)
+	if id=="hamlet":
+		for spec in [["yard",Vector2(4,-3)],["herbs",Vector2(4,3)],["school",Vector2(-4,3)]]:
+			if not build(sim,"core:"+spec[0],spec[1]):
+				return null
+		s.players.host.e = 100.
+		return sim
 	if id=="coast":
 		s.post.index = 1
 		s.watch.won = 1
@@ -300,13 +318,15 @@ func prepare(book,key:String):
 		sim.orchard.tick(sim)
 		sim.act("host","core:paved",Vector2.ZERO,-1,{points=PackedVector2Array([Vector2(-4,-1),Vector2(-2,3),Vector2(0,8)])})
 		return sim
-	if id=="fire":
+	if id in ["fire","freight","full","shortage","blocked"]:
 		if not seventh(sim,true):
 			return null
 		for i in 1200:
 			sim.tick(.1)
 			if s.seat.phase=="ready":
 				break
+		if id!="fire":
+			return delivery(sim,id)
 		if sim.act("host","seat.toggle",Vector2.ZERO)!="" or sim.act("host","watch.start",Vector2.ZERO)!="":
 			return null
 		s.watch.fuel = 8.
@@ -326,6 +346,36 @@ func prepare(book,key:String):
 	if id=="dark":
 		s.watch.fuel = 1.
 		sim.watch.pilot(sim,"host",sim.watch.next_target(s.watch))
+	return sim
+
+func delivery(sim,id:String):
+	var s = sim.s
+	s.wood = 50.
+	var site = Vector2(4,3)
+	if not build(sim,"core:yard",site):
+		return null
+	var mill = s.houses.filter(func(x):return x.plan=="core:mill").front()
+	for cmd in ["craft.improve","craft.reserve"]:
+		if sim.act("host",cmd,mill.p,mill.id)!="":
+			return null
+	match id:
+		"shortage":
+			s.wood = 0.
+		"blocked":
+			var land = sim.land
+			for z in land.N+1:
+				for x in land.N+1:
+					var d = (Vector2(x,z)*land.STEP-land.OFFSET).distance_to(site)
+					if d>=3. and d<4.2:
+						land.heights[z*(land.N+1)+x] = -2.
+			land.refresh()
+			sim.adapt("host",false)
+			sim.craft.tick(sim)
+		"full":
+			for i in 2000:
+				sim.tick(.1)
+				if s.freight.phase=="full":
+					break
 	return sim
 
 func seventh(sim,dinner:bool):

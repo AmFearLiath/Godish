@@ -179,9 +179,15 @@ func person_details():
 	history.custom_minimum_size.x = 378
 	history.visible = history.text!=""
 	var commands = ui.stack(details,true,7)
-	ui.button(commands,t("core:follow"),follow.bind(m.id),true,156,16)
-	appoint = ui.tile(commands,"pip",t("core:patron"),sponsor.bind(m.id),200,42,26,16)
+	ui.button(commands,t("core:follow"),follow.bind(m.id),true,98,15)
+	appoint = ui.tile(commands,"pip",t("core:patron"),sponsor.bind(m.id),145,42,22,15)
+	ui.button(commands,t("core:inspect"),visit.bind(m.id),false,114,15)
 	refresh_patron(m)
+
+func visit(id:int):
+	ui.person = id
+	ui.house_id = -1
+	ui.show_page("inspect")
 
 func relations(id:int)->String:
 	var opinions = app.sim.s.life.people[id].ties

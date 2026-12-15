@@ -147,7 +147,7 @@ func valid(id:String,d,tree:Dictionary=groups)->bool:
 	for key in d.need:
 		if key not in ["r","f","b","built","voyages","patron","research","post","diners","coasts"] or not number(d.need[key],0,100):
 			return false
-	var allowed := {"road":["trail","pave"],"grove":["appoint","sow","graft","invite"],"view":["inspect","follow","track"],"land":["lift","sink","level","grade","terrace","bank"],"build":["rest","produce","pray","signal"],"spell":["grow","fruit","wood","plum","scare","shelter","chorus","ripen"],"sail":["pilot"],"hand":[]}
+	var allowed := {"road":["trail","pave"],"grove":["appoint","sow","graft","invite"],"view":["inspect","follow","track"],"land":["lift","sink","level","grade","terrace","bank"],"build":["rest","produce","pray","signal","timber","clinic","class","harvest","forge","baths"],"spell":["grow","fruit","wood","plum","scare","shelter","chorus","ripen"],"sail":["pilot"],"hand":[]}
 	if not allowed.has(d.get("type")):
 		return false
 	for effect in d.effects:
@@ -160,4 +160,4 @@ func valid(id:String,d,tree:Dictionary=groups)->bool:
 	return d.type=="hand" or not d.effects.is_empty()
 
 func profile()->String:
-	return JSON.stringify([8,names,versions,groups,actions,plants,tuning,watch_rules,voyages,council.data]).sha256_text()
+	return JSON.stringify([9,names,versions,groups,actions,plants,tuning,watch_rules,voyages,council.data]).sha256_text()

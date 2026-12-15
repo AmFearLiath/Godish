@@ -31,11 +31,17 @@ func track(key:String,caption:String,description:String,progress:String,done:boo
 		var frame = ui.panel(tasks,0)
 		frame.add_theme_stylebox_override("panel",glass())
 		var row = ui.stack(frame,true,8)
-		var pin = ui.tile(row,"pin","",ui.pin.bind(key),34,34,19)
+		var pin = ui.tile(row,"pin","",ui.pin.bind(key),29,29,16)
 		pin.focus_mode = FOCUS_NONE
 		pin.size_flags_vertical = SIZE_SHRINK_CENTER
 		var text_box = ui.stack(row,false,2)
-		data = {node=frame,button=pin,head=ui.left(ui.caps(text_box,caption,12,ui.HONEY,1)),body=ui.paragraph(text_box,"",302,15,ui.CREAM),stamp="",until=0,tween=null,showing=false}
+		data = {node=frame,button=pin,head=ui.left(ui.caps(text_box,caption,12,ui.HONEY,1)),body=ui.paragraph(text_box,"",255,14,ui.CREAM),stamp="",until=0,tween=null,showing=false}
+		if key=="stock":
+			data.body.mouse_filter = MOUSE_FILTER_STOP
+			data.body.mouse_default_cursor_shape = CURSOR_POINTING_HAND
+			data.body.gui_input.connect(func(e):
+				if e is InputEventMouseButton and e.pressed and e.button_index==MOUSE_BUTTON_LEFT:
+					app.show_timber())
 		cards[key] = data
 		frame.hide()
 	var stamp := description+progress+str(done)
@@ -64,7 +70,7 @@ func track(key:String,caption:String,description:String,progress:String,done:boo
 	data.button.set_active(fixed)
 	data.button.tooltip_text = t("bar.unpin" if fixed else "bar.pin")
 	var alert:bool = key=="guide" and app.sim.s.watch.mode=="active" and (app.sim.s.watch.blocked or app.sim.s.watch.fuel<=0)
-	var display:bool = fixed or alert or (ui.prefs.goals and now<data.until)
+	var display:bool = (key=="stock" and not done and ui.prefs.goals and (saw_wood() or app.wood_guide)) or fixed or alert or (ui.prefs.goals and now<data.until)
 	if display==data.showing:
 		return
 	data.showing = display
@@ -81,6 +87,9 @@ func track(key:String,caption:String,description:String,progress:String,done:boo
 		data.tween = data.node.create_tween()
 		data.tween.tween_property(data.node,"modulate:a",0.,.26)
 		data.tween.tween_callback(data.node.hide)
+
+func saw_wood()->bool:
+	return app.sim.s.time>12. or app.sim.s.built>0 or app.sim.s.council.round>0
 
 func objectives(s):
 	var c = s.council
@@ -100,7 +109,7 @@ func t(key:String,params:={})->String:
 	return ui.t(key,params)
 
 func shortcut(parent,key:String,caption:String,call:Callable,width:int,description:String):
-	var b = ui.tile(parent,key,caption,call,width,42)
+	var b = ui.tile(parent,key,caption,call,width,35,20,14)
 	b.focus_mode = Control.FOCUS_NONE
 	b.mouse_entered.connect(enter.bind(description))
 	b.mouse_exited.connect(enter.bind(""))
@@ -118,81 +127,65 @@ func setup(hud):
 	ui.veil(self,2)
 	var w:float = size.x
 	var h:float = size.y
-	var crest = ui.button(self,"",ui.show_page.bind("island"))
-	ui.bare(crest)
-	crest.focus_mode = Control.FOCUS_NONE
-	crest.position = Vector2(w-419,18)
-	crest.size = Vector2(400,82)
-	crest.mouse_entered.connect(enter.bind("ui.isle"))
-	crest.mouse_exited.connect(enter.bind(""))
-	crest.add_theme_stylebox_override("normal",glass())
-	crest.add_theme_stylebox_override("hover",ui.box(Color("192426de"),ui.EDGE,8))
-	var row = ui.stack(crest,true,13)
-	row.position = Vector2(14,8)
-	row.mouse_filter = MOUSE_FILTER_IGNORE
-	ui.icon(row,"seal",56)
-	var group = ui.stack(row,false,3)
-	group.mouse_filter = MOUSE_FILTER_IGNORE
-	title = ui.left(ui.heading(group,"",22))
-	var values = ui.stack(group,true,6)
-	values.alignment = BoxContainer.ALIGNMENT_BEGIN
-	values.mouse_filter = MOUSE_FILTER_IGNORE
-	for axis in ["b","r","f"]:
-		ui.icon(values,axis,19,{"b":ui.HONEY,"r":Color("9bd3bc"),"f":Color("e89b79")}[axis])
-		stats[axis] = ui.left(ui.label(values,"",16))
-		stats[axis].custom_minimum_size.x = 32
-	status = stats.b
-	tasks = ui.stack(self,false,4)
-	tasks.position = Vector2(w-391,164)
-	tasks.alignment = BoxContainer.ALIGNMENT_BEGIN
-	tasks.mouse_filter = MOUSE_FILTER_IGNORE
-	council_button = ui.button(self,"",ui.show_page.bind("council"),false,157,15)
-	council_button.focus_mode = Control.FOCUS_NONE
-	var info = ui.panel(self,6)
-	info.add_theme_stylebox_override("panel",glass())
-	var top = ui.stack(info,true,8)
-	ui.spacer(top,4)
-	for axis in ["wood","e"]:
-		ui.icon(top,axis,22,ui.HONEY if axis=="wood" else Color("94d7cb"))
-		stats[axis] = ui.label(top,"",18)
-		stats[axis].custom_minimum_size.x = 32
-	ui.icon(top,"rule",15)
-	logbook = shortcut(top,"watch:guide",t("ui.watch")+"   J",ui.show_page.bind("watch"),161,"watch")
-	shortcut(top,"pause","",ui.show_page.bind("pause"),41,"pause")
+	var info = ui.panel(self,9,"oak")
 	info.name = "Supplies"
 	info.set_anchors_preset(PRESET_TOP_RIGHT)
-	info.offset_top = 91
-	info.offset_right = -19
-	info.offset_left = -419
-	info.offset_bottom = 145
+	info.offset_top = 14
+	info.offset_right = -16
+	info.offset_left = -340
 	info.grow_horizontal = GROW_DIRECTION_BEGIN
-	info.mouse_entered.connect(func():if hover=="": enter("wood"))
+	var group = ui.stack(info,false,3)
+	var crest = ui.stack(group,true,7)
+	var crest_link = ui.tile(crest,"seal","I",ui.show_page.bind("island"),44,30,20,13)
+	crest_link.mouse_entered.connect(enter.bind("ui.isle"))
+	crest_link.mouse_exited.connect(enter.bind(""))
+	title = ui.left(ui.heading(crest,"",18,ui.HONEY))
+	ui.spacer(crest)
+	day = ui.label(crest,"",13,ui.MINT)
+	var values = ui.stack(group,true,4)
+	for axis in ["b","r","f","e","wood"]:
+		if axis=="wood":
+			var timber = ui.tile(values,"wood","K",app.show_timber,45,29,20,13)
+			timber.tooltip_text = t("wood.find")
+			timber.name = "Timber"
+		else:
+			ui.icon(values,axis,17,{"b":ui.HONEY,"r":Color("9bd3bc"),"f":Color("e89b79"),"e":Color("94d7cb")}[axis])
+		stats[axis] = ui.left(ui.label(values,"",15))
+		stats[axis].custom_minimum_size.x = 28
+	status = stats.b
+	info.mouse_entered.connect(enter.bind("wood"))
 	info.mouse_exited.connect(enter.bind(""))
-	flight = ui.tile(self,"seal","V",app.flight,64,42,23)
-	flight.focus_mode = FOCUS_NONE
-	flight.position = Vector2(w-419,149)
-	flight.mouse_entered.connect(enter.bind("flight"))
-	flight.mouse_exited.connect(enter.bind(""))
-	day = ui.plaque(self,-187,150,1.,14)
-	day.add_theme_stylebox_override("normal",glass())
-	tasks.position.y = 201
-	day.mouse_filter = MOUSE_FILTER_STOP
+	tasks = ui.stack(self,false,5)
+	tasks.position = Vector2(w-340,105)
+	tasks.alignment = BoxContainer.ALIGNMENT_BEGIN
+	tasks.mouse_filter = MOUSE_FILTER_IGNORE
+	var ribbon = ui.panel(self,5,"oak")
+	ribbon.position = Vector2(16,14)
+	var top = ui.stack(ribbon,true,3)
+	atlas_button = ui.tile(top,"atlas","M",ui.show_page.bind("atlas"),177,35,22,14)
+	council_button = ui.tile(top,"seal","R",ui.show_page.bind("council"),115,35,20,14)
+	logbook = shortcut(top,"watch:guide",t("ui.watch")+"   J",ui.show_page.bind("watch"),145,"watch")
+	shortcut(top,"book","Tab",ui.show_page.bind("powers"),65,"ui.powers")
+	shortcut(top,"kitchen","L",ui.show_page.bind("life"),50,"life")
+	flight = ui.tile(top,"seal","V",app.flight,47,35,18,14)
+	shortcut(top,"pause","",ui.show_page.bind("pause"),35,"pause")
+	for b in top.get_children():
+		b.focus_mode = FOCUS_NONE
+	for b in [atlas_button,council_button,flight]:
+		b.mouse_entered.connect(enter.bind("flight" if b==flight else ("coast.title" if b==atlas_button else "c.title")))
+		b.mouse_exited.connect(enter.bind(""))
 	if app.lab:
-		var admin = ui.button(self,t("admin")+"   F3",ui.show_page.bind("admin"),false,204,16)
-		admin.position = Vector2(18,18)
-		admin.focus_mode = Control.FOCUS_NONE
-		var lab = ui.caps(self,t("lab.active",{rate=app.rate}),13,ui.DANGER)
-		lab.position = Vector2(18,66)
-		lab.size = Vector2(400,24)
-		lab.horizontal_alignment = HORIZONTAL_ALIGNMENT_LEFT
-		lab.add_theme_constant_override("outline_size",6)
+		var admin = ui.button(self,t("admin")+"   F3",ui.show_page.bind("admin"),false,169,15)
+		admin.position = Vector2(16,69)
+		admin.focus_mode = FOCUS_NONE
+		var lab = ui.left(ui.caps(self,t("lab.active",{rate=app.rate}),12,ui.DANGER,1))
+		lab.position = Vector2(195,80)
+		lab.add_theme_constant_override("outline_size",5)
 		lab.add_theme_color_override("font_outline_color",ui.INK)
-	atlas_button = ui.tile(self,"atlas","M",ui.show_page.bind("atlas"),261,47,30,16)
-	atlas_button.position = Vector2(18,96 if app.lab else 18)
-	atlas_button.focus_mode = FOCUS_NONE
-	atlas_button.mouse_entered.connect(enter.bind("coast.title"))
-	atlas_button.mouse_exited.connect(enter.bind(""))
-	active = ui.plaque(self,0,h-140,.5,16)
+	var guide = preload("res://interface/delivery.gd").new()
+	add_child(guide)
+	guide.setup(ui)
+	active = ui.plaque(self,0,h-108,.5,16)
 	active.mouse_filter = MOUSE_FILTER_STOP
 	active.add_theme_font_override("font",ui.serif)
 	bar = preload("res://interface/action_bar.gd").new()
@@ -229,20 +222,23 @@ func refresh():
 	title.text = t(player.title)
 	for axis in ["b","r","f","wood","e"]:
 		stats[axis].text = str(int(s.wood if axis=="wood" else player[axis]))
-	day.text = "   "+t("ui.people",{seed=s.seed,n=1+int(s.time/sim.cfg.day)})+"   "
+	day.text = t("life.day",{d=1+int(s.time/sim.cfg.day)})
 	var w = s.watch
 	objectives(s)
-	council_button.text = t("c.prompt",{n=s.council.marks})
-	council_button.position = Vector2(size.x-176,149)
+	council_button.caption.text = t("c.prompt",{n=s.council.marks})
 	logbook.text = t("ui.watch")+"   J" if w.mode!="active" else "%d/%d    ·    %d s    J"%[w.rescued,w.rescued+w.rafts.size(),ceili(w.fuel)]
 	logbook.add_theme_color_override("font_color",ui.DANGER if w.mode=="active" and w.fuel<8 else ui.CREAM)
 	bar.refresh()
 	works.select()
 	works.refresh()
 	if not works.panel:
-		active.position.y = size.y-140
+		active.position.y = size.y-108
 	var text := "   "+t(app.tool)+str(ui.price(app.tool))+"   "
-	if app.tool=="core:invite":
+	if app.wood_guide:
+		text = t("wood.guide")
+	elif app.moving>=0:
+		text = t("craft.position")
+	elif app.tool=="core:invite":
 		text = t("life.choose") if app.cook<0 else t("life.pick",{name=app.book.names[app.cook]})
 	if active.text!=text:
 		active.text = text
@@ -250,6 +246,9 @@ func refresh():
 	update_hint(sim,player)
 
 func update_hint(sim,player):
+	if app.wood_guide or app.held>=0:
+		hint.hide()
+		return
 	var id := hover
 	var line := ""
 	var name_tag := ""
@@ -298,6 +297,8 @@ func update_hint(sim,player):
 				line = ui.sponsor(m.id) if app.book.actions[app.tool].get("context")=="resident" else ui.sponsor(player.patron)
 			elif sim.s.orchard.has(m.id):
 				line += "\n"+ui.tree_line(m.id)
+			if app.tool=="core:hand":
+				line += "\n"+t("craft.click")
 		elif app.stage.hover>=0:
 			var item = sim.item(app.stage.hover)
 			if item:
@@ -314,6 +315,8 @@ func update_hint(sim,player):
 					if house.plan=="core:hut" and house.progress>=1.:
 						name_tag = t("life.title") if house.has("kitchen") else name_tag
 						line += "\n"+t("life.book")
+					if app.tool=="core:hand":
+						line += "\n"+t("craft.click")
 					break
 	if line=="":
 		hint.hide()

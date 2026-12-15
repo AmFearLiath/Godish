@@ -41,10 +41,12 @@ func step(m:Dictionary,dt:float):
 		if m.p==p:
 			m.path.remove_at(0)
 		return
-	if m.state in sim.village.DUTY:
+	if m.state in sim.village.DUTY or m.state in sim.craft.DUTY:
 		return
 	if m.state in ["seek","fetch"]:
 		var x = sim.item(m.target)
+		if x and x.kind=="wood" and sim.timber_needed() and x.id==sim.bundle().get("id"):
+			x = {}
 		if x and not sim.locks.has(x.id) and not sim.village.reserved(sim.s,x.id) and m.p.distance_to(x.p)<.91:
 			sim.s.items.erase(x)
 			if x.kind=="wood":
@@ -87,7 +89,12 @@ func step(m:Dictionary,dt:float):
 				return
 			continue
 		sim.react(m,"build",1.3)
-		b.progress = minf(1,b.progress+(1.25 if sim.tradition("village","guild") else 1.)/cfg.work)
+		var speed := 1.25 if sim.tradition("village","guild") else 1.
+		if m.get("builder",false):
+			speed += .4
+		if sim.craft.has(sim.s,"core:forge"):
+			speed += .2
+		b.progress = minf(1,b.progress+speed/cfg.work)
 		if b.progress>=1:
 			sim.s.built += 1
 			for other in sim.s.folk:
@@ -126,6 +133,8 @@ func appetite(m,x)->float:
 
 func find_item(m:Dictionary,wood:bool)->bool:
 	var options = sim.s.items.filter(func(x):return not sim.locks.has(x.id) and x.kind!="relic" and (x.kind=="wood")==wood and not sim.village.reserved(sim.s,x.id))
+	if wood and sim.timber_needed():
+		options.erase(sim.bundle())
 	options.sort_custom(func(a,b):return appetite(m,a)<appetite(m,b))
 	for x in options:
 		if route(m,x.p,"fetch" if wood else "seek",x.id):

@@ -415,6 +415,114 @@
 				"coasts": 3
 			},
 			"preview": true
+		},
+		"core:yard": {
+			"type": "build",
+			"group": "core:build",
+			"asset": "yard",
+			"icon": "◇",
+			"sfx": "build",
+			"power": 1,
+			"radius": 1.6,
+			"cost": 5,
+			"need": {
+				"built": 1
+			},
+			"effects": [
+				"timber"
+			],
+			"glyph": "yard",
+			"preview": true
+		},
+		"core:herbs": {
+			"type": "build",
+			"group": "core:build",
+			"asset": "herbs",
+			"icon": "◇",
+			"sfx": "build",
+			"power": 1,
+			"radius": 1.6,
+			"cost": 7,
+			"need": {
+				"built": 2
+			},
+			"effects": [
+				"clinic"
+			],
+			"glyph": "herbs",
+			"preview": false
+		},
+		"core:school": {
+			"type": "build",
+			"group": "core:build",
+			"asset": "school",
+			"icon": "◇",
+			"sfx": "build",
+			"power": 1,
+			"radius": 1.6,
+			"cost": 9,
+			"need": {
+				"built": 3
+			},
+			"effects": [
+				"class"
+			],
+			"glyph": "school",
+			"preview": false
+		},
+		"core:garden": {
+			"type": "build",
+			"group": "core:build",
+			"asset": "garden",
+			"icon": "◇",
+			"sfx": "build",
+			"power": 1,
+			"radius": 1.6,
+			"cost": 9,
+			"need": {
+				"coasts": 1
+			},
+			"effects": [
+				"harvest"
+			],
+			"glyph": "garden",
+			"preview": false
+		},
+		"core:forge": {
+			"type": "build",
+			"group": "core:build",
+			"asset": "forge",
+			"icon": "◇",
+			"sfx": "build",
+			"power": 1,
+			"radius": 1.6,
+			"cost": 12,
+			"need": {
+				"coasts": 2
+			},
+			"effects": [
+				"forge"
+			],
+			"glyph": "forge",
+			"preview": false
+		},
+		"core:baths": {
+			"type": "build",
+			"group": "core:build",
+			"asset": "baths",
+			"icon": "◇",
+			"sfx": "build",
+			"power": 1,
+			"radius": 1.6,
+			"cost": 14,
+			"need": {
+				"coasts": 3
+			},
+			"effects": [
+				"baths"
+			],
+			"glyph": "baths",
+			"preview": false
 		}
 	},
 	"groups": {

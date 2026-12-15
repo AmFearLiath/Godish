@@ -173,4 +173,4 @@ func locate(tool:String,reveal:=false):
 	app.stage.pitch = .95
 	app.equip(tool)
 	if reveal:
-		ui.flash(ui.t("coast.opened",{name=t("name"+str(selection)),tool=ui.t(coast.TOOLS[selection])}))
+		ui.celebrate(ui.t("coast.opened",{name=t("name"+str(selection)),tool=ui.t(coast.TOOLS[selection])+"  +  "+ui.t(coast.PLANS_EXTRA[selection])}))

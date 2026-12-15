@@ -269,6 +269,13 @@ func run(app):
 		await get_tree().process_frame
 	var stage = app.stage
 	var ui = app.ui
+	if "craft" in OS.get_cmdline_user_args():
+		app.create_world()
+		await check_craft(app)
+		await app.drain_audio()
+		print("RESULT ",failures)
+		get_tree().quit(failures)
+		return
 	if "workshop" in OS.get_cmdline_user_args():
 		app.create_world()
 		await check_workshop(app)
@@ -746,6 +753,7 @@ func run(app):
 		check(app.sim.s.seed==9103 and app.sim.s.watch.won==0,"voyage isolated")
 	if not shots:
 		await check_workshop(app)
+		await check_craft(app)
 	check(app.book.missing.is_empty(),"translated keys")
 	if shots:
 		stage.distance = 24
@@ -778,6 +786,107 @@ func workshot(key:String):
 		var pic = get_viewport().get_texture().get_image()
 		check(pic.save_png("res://../.run/"+key+".png")==OK,key)
 
+func check_craft(app):
+	var ui = app.ui
+	var stage = app.stage
+	var lab = app.workshop
+	ui.prefs.language = "de"
+	ui.prefs.swap = false
+	ui.options()
+	app.start_lab()
+	ui.tab(5)
+	for key in app.CUES:
+		var b = ui.workbench.actions[key]
+		b.pressed.emit()
+	check(app.CUES.all(func(key):return app.last_sound.has(key)),"audio preview plays every cue")
+	await workshot("craft-audio")
+	check(lab.command(app,"scenario","logs"),"start timber guide")
+	app.choose("core:up")
+	press_key(KEY_K)
+	await get_tree().create_timer(.38).timeout
+	check(app.wood_guide and app.tool=="core:hand","K frames loose timber")
+	await workshot("craft-wood")
+	ui.celebrate("A")
+	ui.celebrate("B")
+	check(ui.hero.text.contains("A\nB"),"combine simultaneous milestones")
+	var sim = app.sim
+	var before = sim.s.wood
+	for i in 2:
+		var x = sim.bundle()
+		var p = stage.camera.unproject_position(sim.land.world(x.p)+Vector3.UP*.4)
+		click(p,true)
+		check(app.held==x.id,"grab marked wood "+str(i))
+		click(stage.camera.unproject_position(sim.land.world(Vector2.ZERO)),false)
+		await get_tree().process_frame
+	check(not sim.timber_needed() and sim.s.wood>=before+4,"two hand deliveries credited")
+	var terrain = Vector2(4,4)
+	var h = sim.land.height(terrain)
+	for i in 3:
+		sim.tick(.1)
+		check(sim.act("host","core:up",terrain,-1,{strength=2.})=="","fast brush stroke "+str(i))
+	check(sim.land.height(terrain)>h and sim.restore_ground("host",false),"accelerated terrain and undo")
+	check(lab.command(app,"scenario","hamlet"),"hamlet ready")
+	app.rate = 0.
+	sim = app.sim
+	sim.s.hour = .22
+	await get_tree().create_timer(.35).timeout
+	await workshot("craft-village")
+	var m = sim.s.folk[0]
+	var loc = stage.camera.unproject_position(sim.land.world(m.p)+Vector3.UP*1.04)
+	click(loc,true)
+	click(loc,false)
+	check(ui.page=="inspect" and ui.house_id==-1 and ui.person==0,"hand opens resident")
+	if ui.page=="inspect":
+		await workshot("craft-person")
+		await tap(ui.inspection.controls["craft.teach"])
+		check(m.get("builder",false),"teach from portrait")
+		ui.back()
+	var house = sim.s.houses.back()
+	await get_tree().process_frame
+	loc = stage.camera.unproject_position(sim.land.world(house.p)+Vector3.UP*1.4)
+	click(loc,true)
+	click(loc,false)
+	check(ui.page=="inspect" and ui.house_id==house.id,"hand opens school")
+	if ui.page=="inspect" and ui.house_id==house.id:
+		await tap(ui.inspection.controls["craft.improve"])
+		check(house.get("improved",false),"upgrade by button")
+		await workshot("craft-house")
+		await tap(ui.inspection.controls["craft.move"])
+		check(app.moving==house.id,"relocate preview")
+		await get_tree().process_frame
+		var goal := Vector2(0,4)
+		loc = stage.camera.unproject_position(sim.land.world(goal))
+		click(loc,true)
+		click(loc,false)
+		check(app.moving<0 and house.p.distance_to(goal)<.5 and house.improved,"relocate on map")
+	check(lab.command(app,"scenario","full"),"full reserve")
+	await get_tree().process_frame
+	await get_tree().process_frame
+	await workshot("craft-mill")
+	check(ui.page=="inspect" and get_viewport().get_visible_rect().encloses(ui.inspection.get_global_rect()),"mill card fits")
+	await tap(ui.inspection.controls["craft.reserve"])
+	check(app.sim.s.freight.phase=="off","release reserve by button")
+	ui.back()
+	ui.celebrate(app.book.t("unlock",{name=app.book.t("core:baths")}),"ui.acquired")
+	await workshot("craft-success")
+	app.rate = 0.
+	sim = app.sim
+	sim.s.wood = 100.
+	lab.quiet = true
+	for i in 3:
+		var plan = sim.coast.PLANS_EXTRA[i]
+		var point = [Vector2(4,-3),Vector2(-4,3),Vector2(0,-5)][i]
+		check(lab.build(sim,plan,point),"construct "+plan)
+	lab.quiet = false
+	sim.s.hour = .23
+	stage.aim = Vector2.ZERO
+	stage.distance = 28.
+	stage.pitch = .79
+	await get_tree().process_frame
+	await workshot("craft-district")
+	check(app.book.missing.is_empty(),"craft translations "+str(app.book.missing))
+	app.end_lab()
+
 func check_workshop(app):
 	var ui = app.ui
 	var original = app.sim
@@ -790,7 +899,7 @@ func check_workshop(app):
 	for lang in ["en","de"]:
 		ui.prefs.language = lang
 		ui.options()
-		for i in 5:
+		for i in 6:
 			ui.tab(i)
 			await get_tree().process_frame
 			await get_tree().process_frame
@@ -808,6 +917,8 @@ func check_workshop(app):
 				ui.workbench.select_tool(1)
 			if i==3:
 				check(ui.workbench.scenario_list.item_count==lab.cases(app.book).size(),"all scenarios visible "+lang)
+			if i==5:
+				check(app.CUES.all(func(key):return ui.workbench.actions.has(key)),"audio preview "+lang)
 			if i==4:
 				check(ui.workbench.events.item_count>0,"log visible "+lang)
 			var rect = ui.overlay.get_child(1).get_child(0).get_global_rect()

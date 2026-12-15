@@ -1,0 +1,146 @@
+extends PanelContainer
+
+var app
+var ui
+var sim
+var col
+var controls := {}
+var signature := ""
+var next_refresh := 0
+
+func t(key:String,params:={})->String:
+	return ui.t(key,params)
+
+func setup(hud):
+	ui = hud
+	app = ui.app
+	sim = app.sim
+	add_theme_stylebox_override("panel",ui.wood("hall",22))
+	position = Vector2(18,30)
+	refresh()
+
+func _process(_dt):
+	if not is_visible_in_tree() or not app.net.peer or Time.get_ticks_msec()<next_refresh:
+		return
+	next_refresh = Time.get_ticks_msec()+500
+	var state := str([sim.s.freight,int(sim.s.time),sim.s.houses.size()])
+	if signature!=state:
+		signature = state
+		refresh()
+
+func refresh():
+	if col:
+		remove_child(col)
+		col.queue_free()
+	controls.clear()
+	col = ui.stack(self,false,8)
+	var row = ui.stack(col,true,6)
+	var id = ui.house_id
+	var b = sim.craft.house(sim.s,id)
+	if id>=0 and not b:
+		ui.back()
+		return
+	ui.icon(row,b.plan if b else "pip",29)
+	ui.heading(row,t(b.plan) if b else app.book.names[ui.person],23,ui.HONEY)
+	ui.spacer(row)
+	ui.button(row,"×",ui.back,false,40,19)
+	var view = preload("res://interface/portrait.gd").new()
+	col.add_child(view)
+	view.setup(ui,app.book.actions[b.plan].asset if b else "",-1 if b else ui.person)
+	if b:
+		building(b)
+	else:
+		resident(sim.s.folk[ui.person])
+	if app.net.guest:
+		ui.label(col,t("craft.keeper"),14,ui.MINT)
+	reset_size()
+
+func resident(m):
+	var row = ui.stack(col,true,15)
+	ui.meter(row,"hunger",m.hunger,ui.HONEY)
+	ui.meter(row,"ui.energy",m.energy,ui.MINT)
+	ui.paragraph(col,t("life.trait"+str(m.id)),350,15)
+	var cooldown := ceili(m.get("care",0.)-sim.s.time)
+	ui.label(col,t("craft.energy",{n=int(sim.s.players.host.e)})+("   ·   "+t("craft.rest",{n=cooldown}) if cooldown>0 else ""),15,ui.HONEY)
+	if m.get("builder",false):
+		ui.caps(col,t("craft.builder"),13)
+	ui.rule(col)
+	for key in sim.craft.PEOPLE:
+		var reason = sim.craft.reason(sim,key,m)
+		var text = t(key)
+		var note = ""
+		if key!="craft.poke":
+			text += "    ·    "+str(sim.craft.COST[key])+" "+t("e")
+			note = t(key+".tip")
+		var button = ui.button(col,text,act.bind(key,m.id),false,0,16)
+		controls[key] = button
+		button.disabled = app.net.guest or reason!=""
+		button.tooltip_text = t(reason) if reason!="" else note
+		if reason in ["craft.first","craft.clinic","craft.class"]:
+			button.text = t(key)+"   ·   "+t(reason)
+			button.add_theme_font_size_override("font_size",14)
+
+	ui.button(col,t("ui.isle")+"   I",ui.show_page.bind("island"),false,0,16)
+
+func building(b):
+	var s = sim.s
+	ui.paragraph(col,t(b.plan+".tip"),352,15,ui.CREAM)
+	if b.progress<1:
+		ui.label(col,t("ui.construction",{n=int(b.progress*100)}),17,ui.HONEY)
+		return
+	var upgraded = b.get("improved",false)
+	ui.label(col,t("craft.local",{n=int(s.wood)}),16,ui.HONEY)
+	if upgraded or b.plan in ["core:mill","core:shrine","core:baths","core:yard","core:garden"]:
+		ui.label(col,t("craft.cycle",{n=maxi(0,ceili((16 if upgraded else 22)-b.clock))}),15)
+	if b.plan=="core:hut":
+		ui.button(col,t("life")+"   L",ui.show_page.bind("life"),true,0,16)
+	elif b.plan==sim.watch.TOWER:
+		ui.button(col,t("watch")+"   J",ui.show_page.bind("watch"),true,0,16)
+	elif b.plan in ["core:herbs","core:school"]:
+		ui.button(col,t("ui.isle")+"   I",ui.show_page.bind("island"),true,0,16)
+	if b.plan=="core:mill":
+		ui.paragraph(col,t("craft.explain"),352,15)
+		if upgraded and s.seat.phase=="ready":
+			var enabled:bool = s.freight.mill==b.id
+			var toggle = ui.button(col,t("craft.release" if enabled else "craft.reserve"),act.bind("craft.reserve",b.id),enabled,0,16)
+			toggle.disabled = app.net.guest
+			controls["craft.reserve"] = toggle
+	if b.id in [s.freight.mill,s.freight.yard]:
+		ui.label(col,t("craft."+s.freight.phase),15,ui.HONEY)
+		if s.freight.carrier>=0:
+			ui.button(col,t("craft.route"),follow.bind(s.freight.carrier),false,0,15)
+	ui.rule(col)
+	if s.built<3:
+		ui.label(col,t("craft.level"),14,ui.MINT)
+	if upgraded:
+		ui.caps(col,t("craft.up"),14)
+	else:
+		var upgrade = ui.button(col,t("craft.improve"),act.bind("craft.improve",b.id),false,0,16)
+		upgrade.disabled = app.net.guest or s.built<2 or s.wood<6
+		controls["craft.improve"] = upgrade
+	ui.paragraph(col,t("craft.effect"),350,14)
+	if b.plan!=sim.watch.TOWER:
+		var move = ui.button(col,t("craft.move"),relocate.bind(b),false,0,16)
+		move.disabled = app.net.guest or s.built<3 or s.wood<3
+		controls["craft.move"] = move
+	else:
+		ui.label(col,t("craft.tower"),14)
+
+func follow(id:int):
+	app.equip("core:hand")
+	app.stage.spirit.stop(app.stage)
+	app.stage.focus_id = id
+	app.stage.aim = sim.s.folk[id].p
+	app.stage.distance = 8.
+
+func relocate(b):
+	app.equip(b.plan)
+	app.moving = b.id
+	ui.update()
+
+func act(key:String,id:int):
+	var code = sim.act(app.actor,key,Vector2.ZERO,id)
+	if code!="":
+		ui.flash(t(code))
+	else:
+		refresh()

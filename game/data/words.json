@@ -1456,8 +1456,8 @@
 		"en": "Drag to the ring at the island centre. Three eyes wake the post."
 	},
 	"bar.wood": {
-		"de": "Zum Ring in der Mitte ziehen. Gibt zwei Holz.",
-		"en": "Drag to the central ring for two timber."
+		"de": "Greifen und in den goldenen Ring ziehen. Jedes lose Bündel gibt zwei Holz. K zeigt den Weg.",
+		"en": "Drag into the gold ring. Each loose bundle gives two timber. K shows the way."
 	},
 	"bar.food": {
 		"de": "Hungrigen schenken oder die Schneckenpost füttern.",
@@ -1696,8 +1696,8 @@
 		"en": "Different villagers eat your gifts"
 	},
 	"task.stock": {
-		"de": "Holzbündel von Hand ins Zentrum bringen",
-		"en": "Drag timber bundles to the centre"
+		"de": "K zeigt ein Holzbündel. Ziehe es vom Boden in den goldenen Ring.",
+		"en": "Press K to find timber. Drag the bundle on the ground into the gold ring."
 	},
 	"task.witness": {
 		"de": "Verschiedene Zeugen durch Gaben oder Schrecken prägen",
@@ -1896,8 +1896,8 @@
 		"en": "Tab   Powers      ·      I   Islanders      ·      J   Storm Watch"
 	},
 	"ui.more": {
-		"de": "G   Fundort      ·      H   Schiff      ·      F2   Anzeige",
-		"en": "G   Find      ·      H   Ship      ·      F2   HUD"
+		"de": "K   Holz zeigen      ·      G   Fundort      ·      H   Schiff      ·      F2   Anzeige",
+		"en": "K   Timber      ·      G   Find      ·      H   Ship      ·      F2   HUD"
 	},
 	"ui.single": {
 		"de": "Lokale Welt",
@@ -2296,8 +2296,8 @@
 		"en": "Grasp"
 	},
 	"core:hand.tip": {
-		"de": "Ziehen und ablegen. Antippen erschreckt. Umschalt + Klick baut eigene Häuser ab.",
-		"en": "Drag and release. Poke to scare. Shift + click dismantles your buildings."
+		"de": "Ziehen zum Greifen. Bewohner und Gebäude anklicken. Umschalt + Klick baut eigene Häuser ab.",
+		"en": "Drag to grab. Click people and buildings. Shift + click dismantles your buildings."
 	},
 	"core:up": {
 		"de": "Heben",
@@ -2524,8 +2524,8 @@
 		"en": "Not yet discovered"
 	},
 	"poor": {
-		"de": "Mehr Holz nötig. Bündel in die Mitte ziehen.",
-		"en": "Need wood. Drag bundles into the centre."
+		"de": "Holz fehlt. K zeigt ein Bündel und den Zielring.",
+		"en": "Short on timber. K shows a bundle and the target ring."
 	},
 	"tired": {
 		"de": "Zu wenig Essenz. Gebete laden sie wieder auf.",
@@ -2548,8 +2548,8 @@
 		"en": "Already in someone's hands."
 	},
 	"intro": {
-		"de": "Eydis winkt! Zieh einen Apfel zu Eydis oder tippe Eydis an.",
-		"en": "Eydis is waving! Drag an apple to Eydis or give Eydis a poke."
+		"de": "Eydis winkt! Zieh einen Apfel zu ihr oder klicke sie an und wähle „Stupsen“.",
+		"en": "Eydis is waving! Drag an apple to her or click her and choose “Poke”."
 	},
 	"help": {
 		"de": "Füttere hungrige Mythlets oder erschrecke sie. Beides schafft Glauben.",
@@ -2560,8 +2560,8 @@
 		"en": "Build a longhouse on level ground."
 	},
 	"goal2": {
-		"de": "Plane die Windmühle. Zieh Holz ins Zentrum.",
-		"en": "Plan the windmill. Drag timber to the centre."
+		"de": "Baue die Windmühle. K zeigt ein loses Holzbündel und den goldenen Zielring.",
+		"en": "Build the mill. K shows loose logs and the gold target ring."
 	},
 	"goal3": {
 		"de": "Errichte den Augenaltar. Für Glauben brauchen Taten Zeugen.",
@@ -2768,8 +2768,8 @@
 		"en": "Terrain"
 	},
 	"hand": {
-		"de": "Greifen und Antippen",
-		"en": "Grasp and poke"
+		"de": "Greifen und Ansehen",
+		"en": "Grab and inspect"
 	},
 	"spell": {
 		"de": "Wunder",
@@ -2886,5 +2886,389 @@
 	"full": {
 		"de": "Auf dieser Insel ist Platz für 64 Gebäude.",
 		"en": "This island supports 64 buildings."
+	},
+	"wood.find": {
+		"de": "Holzbündel zeigen   K",
+		"en": "Locate timber   K"
+	},
+	"wood.grab": {
+		"de": "1   Bündel greifen",
+		"en": "1   Grab bundle"
+	},
+	"wood.zone": {
+		"de": "2   Hier ablegen",
+		"en": "2   Drop here"
+	},
+	"wood.wait": {
+		"de": "Kein freies Bündel. Warte auf Nachschub oder verbrauche lose Vorräte.",
+		"en": "No loose timber. Wait for more or use loose supplies."
+	},
+	"wood.delivered": {
+		"de": "+2 Holz   ·   Bündel {n}/{max}",
+		"en": "+2 timber   ·   Bundles {n}/{max}"
+	},
+	"wood.guide": {
+		"de": "Halte die Maustaste am markierten Bündel gedrückt und ziehe es in den goldenen Ring.",
+		"en": "Hold the mouse button on the marked bundle and drag it into the gold ring."
+	},
+	"wood.dock": {
+		"de": "Holz  K",
+		"en": "Timber  K"
+	},
+	"ui.menuvolume": {
+		"de": "Menü und Schaltflächen",
+		"en": "Menus and buttons"
+	},
+	"ui.acquired": {
+		"de": "Freigeschaltet",
+		"en": "Unlocked"
+	},
+	"ui.achievement": {
+		"de": "Meilenstein",
+		"en": "Milestone"
+	},
+	"ui.visit": {
+		"de": "Ansehen",
+		"en": "Inspect"
+	},
+	"lab.logs": {
+		"de": "Bündel ins Lager",
+		"en": "Timber delivery"
+	},
+	"lab.desc.logs": {
+		"de": "Ziehe das umreifte Holz vom Boden in den goldenen Ring. K zeigt dir das nächste Bündel. Der Rat zählt jedes Bündel einzeln.",
+		"en": "Drag the bound timber from the ground to the gold ring. K shows another bundle. Council credit is per bundle."
+	},
+	"core:yard": {
+		"de": "Holzlager",
+		"en": "Timber yard"
+	},
+	"core:yard.tip": {
+		"de": "Legt alle 22 s ein loses Bündel vor die Tür, wenn dort Platz ist. Nimmt später Yrsas Reserve auf.",
+		"en": "Sets out a loose bundle every 22 s if the entrance is clear. Later holds Yrsa’s reserve."
+	},
+	"core:herbs": {
+		"de": "Kräuterhaus",
+		"en": "Herbalist"
+	},
+	"core:herbs.tip": {
+		"de": "Erlaubt dir, erschöpfte oder verängstigte Bewohner zu pflegen. Klicke sie mit der Hand an.",
+		"en": "Lets you tend tired or frightened people. Click them with the hand."
+	},
+	"core:school": {
+		"de": "Lehrhalle",
+		"en": "Schoolhouse"
+	},
+	"core:school.tip": {
+		"de": "Unterricht macht aus Bewohnern Baumeister. Jeder gelernte Handgriff bringt beim Bauen 40 % des Grundtempos zusätzlich.",
+		"en": "Train villagers as builders. Each trained worker adds 40% of the base construction rate to their own work."
+	},
+	"core:garden": {
+		"de": "Obstlaube",
+		"en": "Fruit bower"
+	},
+	"core:garden.tip": {
+		"de": "Legt alle 22 s einen Apfel bereit, wenn der letzte abgeholt ist. Ideal neben einer Küche.",
+		"en": "Sets out an apple every 22 s once the last one is gone. Best near a kitchen."
+	},
+	"core:forge": {
+		"de": "Schmiede",
+		"en": "Smithy"
+	},
+	"core:forge.tip": {
+		"de": "Gute Werkzeuge bringen allen beim Bauen 20 % des Grundtempos zusätzlich. Eine Schmiede genügt.",
+		"en": "Good tools add 20% of the base construction rate for all. One smithy is enough."
+	},
+	"core:baths": {
+		"de": "Badehaus",
+		"en": "Bathhouse"
+	},
+	"core:baths.tip": {
+		"de": "Alle 22 s erhalten Bewohner im Umkreis von 6 m je 18 Kraft. Seife folgt mit der nächsten Epoche.",
+		"en": "Restores 18 stamina within 6 m every 22 s. Soap arrives next era."
+	},
+	"craft.poke": {
+		"de": "Stupsen",
+		"en": "Poke"
+	},
+	"craft.gift": {
+		"de": "Belohnen",
+		"en": "Reward"
+	},
+	"craft.gift.tip": {
+		"de": "18 weniger Hunger, 4 Respekt und 2 Glaube.",
+		"en": "Reduces hunger by 18, adds 4 respect and 2 belief."
+	},
+	"craft.heal": {
+		"de": "Pflegen",
+		"en": "Tend"
+	},
+	"craft.heal.tip": {
+		"de": "Gibt 50 Kraft zurück und nimmt 10 Angst.",
+		"en": "Restores 50 stamina and reduces fear by 10."
+	},
+	"craft.teach": {
+		"de": "Bauen lehren",
+		"en": "Teach building"
+	},
+	"craft.teach.tip": {
+		"de": "Dauerhaft 40 % des Grundtempos mehr beim Bauen.",
+		"en": "Permanently adds 40% of the base construction rate."
+	},
+	"craft.builder": {
+		"de": "Baumeister",
+		"en": "Master builder"
+	},
+	"craft.first": {
+		"de": "Erst ein Gebäude vollenden.",
+		"en": "Complete one building first."
+	},
+	"craft.clinic": {
+		"de": "Benötigt ein fertiges Kräuterhaus.",
+		"en": "Requires a completed herbalist."
+	},
+	"craft.class": {
+		"de": "Benötigt eine fertige Lehrhalle.",
+		"en": "Requires a completed schoolhouse."
+	},
+	"craft.learned": {
+		"de": "Schon ausgebildet.",
+		"en": "Already trained."
+	},
+	"craft.cool": {
+		"de": "Lass die letzte Zuwendung erst wirken.",
+		"en": "Give the last kindness time to work."
+	},
+	"craft.wait": {
+		"de": "Nächste Zuwendung in {n} s",
+		"en": "Next kindness in {n} s"
+	},
+	"craft.gift.done": {
+		"de": "{name} hebt die Belohnung für schlechte Zeiten auf. Also bis gleich.",
+		"en": "{name} saves the reward for hard times. Any minute now."
+	},
+	"craft.heal.done": {
+		"de": "{name} ist wieder auf den Beinen. Der Arzt berechnet auch das Hinlegen.",
+		"en": "{name} is back on their feet. The doctor also bills for lying down."
+	},
+	"craft.teach.done": {
+		"de": "{name} beherrscht das Bauhandwerk. Die Rechnung kommt separat.",
+		"en": "{name} has mastered construction. The invoice will follow."
+	},
+	"craft.improve": {
+		"de": "Ausbauen  ·  6 Holz",
+		"en": "Upgrade  ·  6 timber"
+	},
+	"craft.improve.done": {
+		"de": "Ausgebaut · Laterne und Wimpel angebracht",
+		"en": "Upgraded · Lantern and pennant fitted"
+	},
+	"craft.move": {
+		"de": "Versetzen  ·  3 Holz",
+		"en": "Relocate  ·  3 timber"
+	},
+	"craft.move.done": {
+		"de": "Gebäude versetzt. Der Ausblick kostet jetzt extra.",
+		"en": "Relocated. The view costs extra."
+	},
+	"craft.position": {
+		"de": "Neuen Bauplatz anklicken   ·   Rechtsklick bricht ab",
+		"en": "Click a new site   ·   Right-click to cancel"
+	},
+	"craft.level": {
+		"de": "Ausbau ab 2 Bauten   ·   Versetzen ab 3",
+		"en": "Upgrade at 2 buildings   ·   Move at 3"
+	},
+	"craft.up": {
+		"de": "Stufe II   ·   Laterne und Wimpel",
+		"en": "Tier II   ·   Lantern and pennant"
+	},
+	"craft.effect": {
+		"de": "Stufe II spendet alle 16 s Kraft im Umkreis und verkürzt die Produktion von 22 auf 16 s.",
+		"en": "Tier II restores stamina nearby every 16 s and shortens production cycles from 22 to 16 s."
+	},
+	"craft.cycle": {
+		"de": "Nächster Durchgang in {n} s",
+		"en": "Next cycle in {n} s"
+	},
+	"craft.tower": {
+		"de": "Das Leuchtfeuer bleibt am Ankerplatz.",
+		"en": "The beacon stays at the anchorage."
+	},
+	"craft.reserve": {
+		"de": "Holz für Yrsa reservieren",
+		"en": "Reserve timber for Yrsa"
+	},
+	"craft.release": {
+		"de": "Reserve freigeben",
+		"en": "Release reserve"
+	},
+	"craft.reserve.done": {
+		"de": "Lieferplan geändert",
+		"en": "Delivery plan changed"
+	},
+	"craft.explain": {
+		"de": "Ab Yrsas Feuerwache liefert die ausgebaute Mühle 3 Holz an das nächste Holzlager. Yrsa nutzt diesen Vorrat zuerst.",
+		"en": "Once Yrsa learns fire watch, an upgraded mill sends 3 timber to the nearest yard. Yrsa uses this supply first."
+	},
+	"craft.noyard": {
+		"de": "Baue zuerst ein Holzlager.",
+		"en": "Build a timber yard first."
+	},
+	"craft.pending": {
+		"de": "Wartet auf drei Holz",
+		"en": "Waiting for three timber"
+	},
+	"craft.waiting": {
+		"de": "Wartet auf einen Träger",
+		"en": "Waiting for a porter"
+	},
+	"craft.path": {
+		"de": "Lieferweg unterbrochen · Verbindung prüfen",
+		"en": "Delivery blocked · Check access"
+	},
+	"craft.fetch": {
+		"de": "Holz abholen",
+		"en": "Collecting timber"
+	},
+	"craft.haul": {
+		"de": "Holz liefern",
+		"en": "Delivering timber"
+	},
+	"craft.carry": {
+		"de": "Holz unterwegs",
+		"en": "Timber in transit"
+	},
+	"craft.full": {
+		"de": "Reserve voll · 3 Holz für die Feuerwache",
+		"en": "Full reserve · 3 timber for fire watch"
+	},
+	"craft.load": {
+		"de": "{name} bringt drei Holz von der Mühle ins Lager.",
+		"en": "{name} is taking three timber from the mill to the yard."
+	},
+	"craft.stored": {
+		"de": "{name} hat Yrsas Reserve eingelagert.",
+		"en": "{name} has stocked Yrsa’s reserve."
+	},
+	"craft.route": {
+		"de": "Dem Träger folgen",
+		"en": "Follow the porter"
+	},
+	"craft.local": {
+		"de": "Vorrat   ·   {n} Holz",
+		"en": "Stores   ·   {n} timber"
+	},
+	"craft.keeper": {
+		"de": "Nur der Gastgeber verwaltet das Dorf.",
+		"en": "Only the host can manage the village."
+	},
+	"lab.hamlet": {
+		"de": "Bauen und Unterricht",
+		"en": "Construction and teaching"
+	},
+	"lab.desc.hamlet": {
+		"de": "Klicke mit der Hand Gebäude und Bewohner an. Probiere Ausbau, Umzug, Pflege, Belohnung und Unterricht.",
+		"en": "Click buildings and people with the hand. Try upgrades, moving, care, rewards and teaching."
+	},
+	"lab.freight": {
+		"de": "Yrsas Holzlieferung",
+		"en": "Yrsa’s delivery"
+	},
+	"lab.desc.freight": {
+		"de": "Die ausgebaute Mühle versorgt das Holzlager. Verfolge den Träger oder gib die Reserve wieder frei.",
+		"en": "The upgraded mill supplies the timber yard. Follow the porter or release the reserve."
+	},
+	"lab.shortage": {
+		"de": "Holzmangel",
+		"en": "Timber shortage"
+	},
+	"lab.desc.shortage": {
+		"de": "Es fehlt Bauholz. Fülle den Vorrat auf und prüfe, ob die Mühle die Lieferung wieder aufnimmt.",
+		"en": "Timber is short. Fill stores and see if the mill resumes deliveries."
+	},
+	"lab.full": {
+		"de": "Volles Holzlager",
+		"en": "Stocked timber yard"
+	},
+	"lab.desc.full": {
+		"de": "Drei Holz liegen bereit. Gib die Reserve an der Mühle frei oder starte mit Yrsa eine Rettungsfahrt.",
+		"en": "Three timber are ready. Release them at the mill or start a rescue voyage with Yrsa."
+	},
+	"lab.blocked": {
+		"de": "Lieferweg unterbrochen",
+		"en": "Delivery cut off"
+	},
+	"lab.desc.blocked": {
+		"de": "Das Holzlager ist abgeschnitten. Ziehe eine Landzunge zum Lager oder versetze es zurück ins Dorf.",
+		"en": "The yard is cut off. Raise a causeway or move the yard back to the village."
+	},
+	"cue.menu": {
+		"de": "Holztaste · 3 Varianten",
+		"en": "Wood key · 3 variations"
+	},
+	"cue.open": {
+		"de": "Seite öffnen",
+		"en": "Open page"
+	},
+	"cue.close": {
+		"de": "Seite schließen",
+		"en": "Close page"
+	},
+	"cue.pick": {
+		"de": "Aufheben",
+		"en": "Pick up"
+	},
+	"cue.drop": {
+		"de": "Ablegen",
+		"en": "Put down"
+	},
+	"cue.no": {
+		"de": "Nicht möglich",
+		"en": "Unavailable"
+	},
+	"cue.grow": {
+		"de": "Wachstum",
+		"en": "Growth"
+	},
+	"cue.bell": {
+		"de": "Entdeckung",
+		"en": "Discovery"
+	},
+	"cue.earth": {
+		"de": "Erde bewegen",
+		"en": "Shape earth"
+	},
+	"cue.quake": {
+		"de": "Beben",
+		"en": "Quake"
+	},
+	"cue.laugh": {
+		"de": "Streich",
+		"en": "Mischief"
+	},
+	"cue.build": {
+		"de": "Bauen",
+		"en": "Build"
+	},
+	"cue.horn": {
+		"de": "Schiffshorn",
+		"en": "Ship horn"
+	},
+	"cue.mix": {
+		"de": "Lautstärke unter Einstellungen → Klang. Der Holzknopf wechselt bei jedem Anschlag.",
+		"en": "Adjust volume in Settings → Audio. The wooden button changes with every press."
+	},
+	"craft.energy": {
+		"de": "{n} Essenz",
+		"en": "{n} essence"
+	},
+	"craft.rest": {
+		"de": "Zuwendung in {n} s",
+		"en": "Care in {n} s"
+	},
+	"craft.click": {
+		"de": "Anklicken für Details und Aktionen",
+		"en": "Click for details and actions"
 	}
 }

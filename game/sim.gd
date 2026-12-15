@@ -4,6 +4,7 @@ const OWNER = "host"
 const GUEST = "guest"
 var land := Land.new()
 var coast = preload("res://coast.gd").new()
+var craft = preload("res://craft.gd").new()
 var village = preload("res://village.gd").new()
 var belief = preload("res://belief.gd").new()
 var orchard = preload("res://orchard.gd").new()
@@ -39,7 +40,7 @@ func new_world(catalog,number:int):
 	future.clear()
 	rng.seed = number
 	watch.configure(book)
-	s = {watch=watch.initial(),schema=8,seat=hearth.initial(),coast=coast.initial(),life=village.initial(book.founders),roads=[],supplies=PackedInt32Array(),orchard={},council=book.council.initial(),gen=1,seed=number,uid=Crypto.new().generate_random_bytes(12).hex_encode(),owner=OWNER,
+	s = {watch=watch.initial(),schema=9,freight=craft.initial(),seat=hearth.initial(),coast=coast.initial(),life=village.initial(book.founders),roads=[],supplies=PackedInt32Array(),orchard={},council=book.council.initial(),gen=1,seed=number,uid=Crypto.new().generate_random_bytes(12).hex_encode(),owner=OWNER,
 		time=0.,hour=0.,wood=cfg.timber,players={},folk=[],items=[],houses=[],built=0,serial=0,
 		post=mail.initial(),events=[],sequence=0,packages=book.versions.duplicate(),test=false,shards=0,steps=0}
 	locks.clear()
@@ -135,6 +136,8 @@ func greet(actor:String,p:Vector2)->String:
 func act(actor:String,id:String,p:Vector2,target:=-1,options:Dictionary={})->String:
 	if not s.players.has(actor) or not p.is_finite():
 		return "invalid"
+	if id.begins_with("craft."):
+		return craft.order(self,actor,id,target,p)
 	if id in hearth.ORDERS:
 		return hearth.order(self,actor,id)
 	if id=="coast.claim":
@@ -170,14 +173,14 @@ func act(actor:String,id:String,p:Vector2,target:=-1,options:Dictionary={})->Str
 		return watch.pilot(self,actor,p)
 	if a.type=="hand":
 		return hand(actor,p,target,a.radius)
-	if s.time-last.get(actor,-10.)<(.124 if a.type=="land" else .32):
+	if s.time-last.get(actor,-10.)<(.075 if a.type=="land" else .32):
 		return "wait"
 	if a.type=="land":
 		var old = land.heights.duplicate()
 		var radius = options.get("radius",a.radius)
 		var strength = options.get("strength",1.)
 		var height = options.get("height",clampf(land.height(p),-2.,7.))
-		if not book.number(radius,.4,maxf(a.radius,brush_limit())) or not book.number(strength,.05,1.) or not book.number(height,-2,7):
+		if not book.number(radius,.4,maxf(a.radius,brush_limit())) or not book.number(strength,.05,2.) or not book.number(height,-2,7):
 			return "invalid"
 		if not land.sculpt(p,radius,(-a.power if "sink" in a.effects else a.power)*strength,"level" in a.effects,s.houses,height if "grade" in a.effects else INF,"terrace" in a.effects,"bank" in a.effects):
 			return "protected"
@@ -238,6 +241,8 @@ func recycle(actor:String,p:Vector2)->String:
 			s.watch.mode = "idle"
 			s.watch.cargo = 0
 			s.watch.donor = -1
+		if b.id in [s.freight.yard,s.freight.mill]:
+			craft.stop(self)
 		village.cancel(self,b)
 		s.houses.erase(b)
 		s.wood += floorf(book.actions[b.plan].cost*.5)
@@ -299,6 +304,17 @@ func adapt(actor:String,observed:bool):
 	for x in s.items:
 		x.p = land.safe(x.p)
 	orchard.redirect(self)
+
+func timber_needed()->bool:
+	var requests = book.council.requests(s.council)
+	return requests.has("stock") and book.council.count(s.council,"stock")<requests.stock
+
+func bundle()->Dictionary:
+	var best := {}
+	for x in s.items:
+		if x.kind=="wood" and not locks.has(x.id) and (best.is_empty() or x.p.length_squared()<best.p.length_squared()):
+			best = x
+	return best
 
 func hand(actor:String,p:Vector2,target:int,radius:float)->String:
 	if target<0:
@@ -409,6 +425,8 @@ func tick(dt:float):
 	orchard.tick(self)
 	mail.tick(self,dt)
 	watch.tick(self,dt)
+	if int(old)!=int(s.time) and timber_needed() and not s.items.any(func(x):return x.kind=="wood"):
+		spawn("wood",Vector2(-3,2))
 	if int(old/cfg.regrow)!=int(s.time/cfg.regrow):
 		for kind in ["wood","fruit"]:
 			if s.items.filter(func(x):return x.kind==kind).size()<7:
@@ -417,8 +435,9 @@ func tick(dt:float):
 		if b.progress<1:
 			continue
 		b.clock += dt
-		if b.clock>22:
+		if b.clock>(16. if b.get("improved",false) else 22.):
 			b.clock = 0.
+			craft.service(self,b)
 			if "produce" in book.actions[b.plan].effects:
 				s.wood += 2
 				if tradition("village","table"):
@@ -433,6 +452,7 @@ func tick(dt:float):
 			if "pray" in book.actions[b.plan].effects:
 				for player in s.players.values():
 					player.e = minf(cfg.cap,player.e+cfg.prayer)
+	craft.tick(self)
 	village.tick(self)
 	for m in s.folk:
 		mind.step(m,dt)

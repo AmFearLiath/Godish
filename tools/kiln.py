@@ -520,4 +520,139 @@ for i in range(12):
         panel([d*.91+up*3.22,d*.93+up*2.34+radial(i*tau/12+1.57)*.22,d*.93+up*1.827,d*.93+up*2.34-radial(i*tau/12+1.57)*.22],"842f21")
 lathe([(0,3.54,0,1.19,1.19),(0,3.683,0,1.28,1.28),(0,3.71,0,.64,.64),(0,4.13,0,.72,.72)],"49362a",16)
 finish("beacon")
+
+# Outbuildings. Each module has its own footprint, roof and working frontage.
+boards=["70513b","75543a","64452f","876044","483122"]
+def framed(w,d,h,rise,palette,open_front=False):
+    for sign in (-1,1):
+        for end in (-1,1):
+            x,z=w*end,d*sign
+            stem((x,-.21,z),(x,h+.07,z),.087,"473225")
+            stem((x,h-.52,z),(x*.6,h,z),.063,"714328")
+            rock((x,.03,z),.19,.25,.19,"625a50")
+        for i in range(round(h/.144)):
+            y=i*.144
+            stem((w*sign,y,-d),(w*sign,y,d),.085,rng.choice(boards),n=7)
+            if sign<0 or not open_front:
+                stem((-w,y,d*sign),(w,y,d*sign),.085,rng.choice(boards),n=7)
+        for end in (-1,1):
+            stem((sign*(w+.22),h-.05,end*(d+.31)),(0,h+rise+.09,end*(d+.31)),.082,"41271c")
+        for row in range(13):
+            for i in range(10):
+                dz=(2*d+.51)/10
+                z=-(d+.29)+i*dz+.055*(row%2)
+                def shingle(a,b):
+                    return (sign*((w+.23)*(1-a)+.028),h+a*rise+R(-.024,.024),b)
+                a=row/13
+                b=a+.098
+                panel([shingle(a,z),shingle(b,z),shingle(b,z+dz+.016),shingle(a,z+dz+.016)],rng.choice(palette),[.47,.96,1,.65])
+    for end in (-1,1):
+        z=end*d
+        for i in range(1,round(rise/.125)):
+            x=w*(1-.12*i/rise)
+            stem((-x,h+i*.12,z),(x,h+i*.12,z),.074,rng.choice(boards),n=7)
+        stem((-w-.15,h,z*1.1),(w+.15,h,z*1.1),.093,leather)
+    stem((0,h+rise+.09,-d-.4),(0,h+rise+.09,d+.4),.09,leather)
+    if not open_front:
+        for i in range(7):
+            x=(i-3)*.094
+            stem((x,0,d+.1),(x,1.43,d+.1),.06,boards[i%4])
+        for y in [.11,.98,1.43]:
+            stem((-.36,y,d+.15),(.36,y,d+.15),.041,ink)
+        for s in (-1,1):
+            x=w*s*.7
+            for i in range(-2,3):
+                u=x+.055*i
+                stem((u,.75,d+.093),(u,1.24,d+.093),.028,"ffcf78")
+            for y in [.74,1,1.25]:
+                stem((x-.19,y,d+.12),(x+.19,y,d+.12),.03,leather)
+
+def tub(x,z,r,h,contents):
+    lathe([(x,-.07,z,r*.84,r*.84),(x,h,z,r,r),(x,h,z,r-.06,r-.06),(x,h-.11,z,r-.06,r-.06)],"83542f",16)
+    for y in [.15,h-.09]:
+        hoop(x,y,z,r*(.86+.15*y/h),.035,"423732",n=18)
+    lathe([(x,h-.11,z,r-.054,r-.054),(x,h-.08,z,r-.054,r-.054)],contents)
+
+slate=["383d42","454447","545554","414242"]
+turf=["3e4a35","655f35","636332","515733"]
+red=["844732","783d2d","693327","944d33"]
+framed(1.17,.92,1.39,.69,slate,True)
+for i in range(5):
+    for j in range(7-i):
+        x=(j-(6-i)*.5)*.303
+        y=.17+i*.251
+        z=R(.9,1.17)
+        stem((x,y,-.8),(x,y,z),.163,"53311f")
+        stem((x,y,z),(x,y,z+.035),.127,rng.choice(["b18149","cf9c64","a46f38"]))
+        stem((x,y,z+.032),(x,y,z+.04),.075,"946032")
+finish("yard")
+framed(.99,.88,1.53,1.24,turf)
+for s in [-1,1]:
+    tub(1.09*s,1.07,.346,.48,"3a3020")
+    for i in range(14):
+        a=tau*i/14
+        pt=V((1.09*s,.38,1.07))
+        tip=pt+radial(a)*R(.16,.42)+up*R(.25,.68)
+        bough(pt,tip,.042,"537040")
+        egg(*tip,.068,.084,.063,rng.choice(["bdaf8e","a86880","78894e"]),n=7)
+for a,b in [((0,1.65,1.03),(0,2.3,1.03)),((-.29,1.98,1.03),(.29,1.98,1.03))]:
+    stem(a,b,.074,"e5cda3")
+finish("herbs")
+framed(1.16,1.12,1.85,1.57,red)
+for s in [-1,1]:
+    for end in [-1,1]:
+        stem((s*.31,2.87,end*.31),(s*.31,4.2,end*.31),.064,leather)
+    stem((s*1.17,.17,1.25),(s*1.17,2.65,1.25),.061,bronze)
+    panel([(s*1.23,2.5,1.29),(s*.8,2.5,1.29),(s*.8,1.76,1.29),(s*1.025,1.49,1.29),(s*1.23,1.76,1.29)],"8c3827")
+lathe([(0,3.54,0,.24,.24),(0,3.61,0,.18,.18),(0,3.96,0,.12,.12),(0,4.02,0,.05,.05)],bronze)
+lathe([(0,4.06,0,.66,.66),(0,4.15,0,.68,.68),(0,4.84,0,.046,.046)],"465959",8)
+finish("school")
+for i in range(14):
+    a=tau*i/14
+    p=radial(a)*1.24
+    rock(p,.32,.28,.31,"716654")
+    bough(p,p+up*R(.48,.8),.07,"425735")
+    for k in range(5):
+        egg(*(p+up*R(.28,.65)+radial(k*1.3)*.14),.13,.14,.12,rng.choice(["43602e","a9994c","688139"]),n=6)
+for s in [-1,1]:
+    for x in [-.79,.79]:
+        stem((x,0,.64*s),(x,2.25,.64*s),.079,leather)
+    stem((-1.14,2.13,.64*s),(1.14,2.13,.64*s),.091,"65482f")
+for i in range(9):
+    x=(i-4)*.249
+    stem((x,2.19,-1.23),(x,2.19,1.23),.061,leather)
+    for j in range(9):
+        z=(j-4)*.26
+        egg(x,R(2.16,2.28),z,.206,.138,.246,rng.choice(turf),n=6)
+        if i%2==0 and j%2==0:
+            egg(x,R(1.84,2),z,.107,.127,.106,"b34726",n=7)
+finish("garden")
+framed(.94,.88,1.57,.82,slate,True)
+for i in range(15):
+    rock((-.81,.24*i,-.37),.42-i*.012,.37,.38-i*.009,rng.choice(["544f46","675c54","574e47"]))
+for j in range(3):
+    lathe([(.39,.17+j*.23,.67,.67,.56),(.39,.37+j*.23,.67,.67,.56)],"49403a",12)
+for i in range(11):
+    rock((.4+R(-.41,.4),R(.88,1.),.72+R(-.31,.31)),.148,.109,.123,rng.choice(["f39e45","e56828","503226"]))
+hoop(-.73,.63,1.04,.45,.082,bronze,True)
+for k in range(6):
+    a=tau*k/6
+    stem((-.73,.63,1.04),(-.73+.45*cos(a),.63+.45*sin(a),1.04),.041,leather)
+finish("forge")
+tub(0,.27,1.26,.91,"36716c")
+for i in range(12):
+    rock((R(-1,1),.24,-1.02),.39,.57,.34,"554e42")
+for s in [-1,1]:
+    stem((s*.89,0,-.8),(s*.89,2.74,-.8),.089,leather)
+    panel([(s*.89,2.52,-.78),(0,2.52,-.78),(0,1.12,-.78),(s*.89,1.17,-.78)],"345461")
+stem((-1.12,2.54,-.8),(1.12,2.54,-.8),.088,bronze)
+hoop(0,1.91,-.73,.36,.038,bronze,True)
+finish("baths")
+# A lantern and a split swallowtail mark an upgrade even at a distance.
+stem((1.23,-.19,1.04),(1.23,3.15,1.04),.048,leather)
+stem((.85,2.95,1.04),(1.59,2.95,1.04),.045,bronze)
+panel([(.91,2.92,1.074),(1.54,2.92,1.074),(1.54,1.86,1.074),(1.21,2.11,1.074),(.91,1.86,1.074)],"397972")
+hoop(1.23,2.56,1.1,.171,.025,bronze,True)
+lathe([(1.23,1.1,1.17,.19,.19),(1.23,1.21,1.17,.141,.141),(1.23,1.58,1.17,.136,.136),(1.23,1.76,1.17,.036,.036)],"ffc269",8)
+finish("pennant")
 bpy.ops.export_scene.gltf(filepath=str(root/"game/assets/kiln.glb"),export_format='GLB',export_vertex_color='ACTIVE',export_materials='NONE')

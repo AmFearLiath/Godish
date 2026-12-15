@@ -2,13 +2,14 @@ extends "res://interface/skin.gd"
 
 const SECTIONS = ["powers","island","life","council","watch","atlas"]
 var atlas
+var inspection
 var house_id := -1
 var village_page
 const SETTINGS = {
 	"ui.hud":["language","size","compact","goals","tips","contrast","motion"],
 	"ui.input":["layout","swap","speed"],
 	"ui.display":["quality","shake"],
-	"ui.audio":["sound","music","fx","wind"]
+	"ui.audio":["sound","music","fx","menu_fx","wind"]
 }
 var quick := false
 var notices := {}
@@ -44,6 +45,10 @@ var person := 0
 var section := "ui.hud"
 var overlay:Control
 var toast:Label
+var hero:Label
+var hero_frame := -1
+var hero_lines := PackedStringArray()
+var celebration:Tween
 var notice:Tween
 var hud
 var ledger
@@ -73,8 +78,15 @@ func configure(game):
 	notifications.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	notifications.z_index = 10
 	get_viewport().size_changed.connect(resize_interface)
-	toast = plaque(notifications,0,85,.5,18)
-	toast.hide()
+	toast = label(notifications,"",17,CREAM)
+	hero = heading(notifications,"",32,HONEY)
+	for l in [toast,hero]:
+		l.add_theme_constant_override("outline_size",6)
+		l.add_theme_color_override("font_outline_color",Color("0c151cf0"))
+		l.add_theme_color_override("font_shadow_color",Color("000000af"))
+		l.add_theme_constant_override("shadow_offset_y",3)
+		l.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+		l.hide()
 
 func default_slots()->Array:
 	var ids = book.actions.keys().filter(func(id):return book.actions[id].get("quick",false))
@@ -105,19 +117,54 @@ func flash(line:String):
 	if notice:
 		notice.kill()
 	toast.visible = overlay.visible
-	toast.text = "    "+line+"    "
-	toast.reset_size()
-	toast.position.y = 140 if page=="game" and toast.size.x>600 else (24 if page=="game" else 10)
+	toast.text = line
 	toast.modulate.a = 0 if prefs.motion else 1
+	place_message()
 	notice = create_tween()
 	if prefs.motion:
-		notice.tween_property(toast,"modulate:a",1.,.15)
+		notice.tween_property(toast,"modulate:a",1.,.12)
 	notice.tween_interval(3.)
-	notice.tween_property(toast,"modulate:a",0.,.32 if prefs.motion else .01)
+	notice.tween_property(toast,"modulate:a",0.,.26 if prefs.motion else .01)
+	notice.tween_callback(toast.hide)
+
+func place_message():
+	var extent = get_viewport().get_visible_rect().size
+	var ingame := page=="game"
+	toast.custom_minimum_size.x = 303 if ingame else 760
+	toast.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT if ingame else HORIZONTAL_ALIGNMENT_CENTER
+	toast.reset_size()
+	toast.position = Vector2(extent.x-toast.size.x-24,extent.y-toast.size.y-123) if ingame else Vector2((extent.x-toast.size.x)/2,8)
+	hero.size.x = minf(920.,extent.x-40)
+	hero.position = Vector2((extent.x-hero.size.x)*.5,extent.y*.37)
+
+func celebrate(line:String,kind:="ui.achievement"):
+	if page!="game":
+		flash(line)
+		return
+	if celebration:
+		celebration.kill()
+	# One build may finish and grant several plans in the same tick.
+	var frame := Engine.get_process_frames()
+	if frame!=hero_frame:
+		hero_lines.clear()
+	hero_frame = frame
+	if line not in hero_lines:
+		hero_lines.append(line)
+	hero.text = "◆   "+t(kind if hero_lines.size()==1 else "ui.achievement").to_upper()+"   ◆\n"+"\n".join(hero_lines.slice(-4))
+	hero.show()
+	hero.modulate.a = 0. if prefs.motion else 1.
+	place_message()
+	celebration = create_tween()
+	if prefs.motion:
+		celebration.tween_property(hero,"modulate:a",1.,.24)
+	celebration.tween_interval(2.4)
+	celebration.tween_property(hero,"modulate:a",0.,.55 if prefs.motion else .01)
+	celebration.tween_callback(hero.hide)
 
 func resize_interface():
 	if not is_instance_valid(overlay):
 		return
+	place_message()
 	overlay.size = get_viewport().get_visible_rect().size/overlay.scale
 	if page=="game":
 		hud.hide()
@@ -137,6 +184,8 @@ func show_page(key:String):
 	app.cancel()
 	if notice:
 		notice.kill()
+	hero.hide()
+	hero_lines.clear()
 	toast.text = ""
 	toast.hide()
 	if overlay:
@@ -149,11 +198,18 @@ func show_page(key:String):
 	var factor:float = [.85,1.,1.18][prefs.size] if key=="game" else 1.
 	overlay.size = get_viewport().get_visible_rect().size/factor
 	overlay.scale = Vector2.ONE*factor
+	if app.playing and (page=="game")!=(key=="game"):
+		app.sound("close" if key=="game" else "open")
 	page = key
 	if key=="game":
 		create_hud()
 		return
 	Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
+	if key=="inspect":
+		inspection = preload("res://interface/inspect.gd").new()
+		overlay.add_child(inspection)
+		inspection.setup(self)
+		return
 	var narrow:bool = key in ["menu","new","pause","rights","connecting","watch.confirm","overwrite","save.failed"]
 	veil(overlay,1 if narrow else 0)
 	if narrow:
@@ -334,9 +390,9 @@ func settings(col):
 	left(caps(area,t(section),15))
 	for key in SETTINGS[section]:
 		var line = stack(area,true,14)
-		var translated = {"language":"ui.language","size":"ui.size","motion":"ui.motion","tips":"ui.tips","layout":"bind","speed":"ui.speed","goals":"ui.goals","contrast":"ui.contrast","compact":"ui.compact","music":"ui.music","wind":"ui.wind","fx":"ui.fx","shake":"ui.shake"}
+		var translated = {"language":"ui.language","size":"ui.size","motion":"ui.motion","tips":"ui.tips","layout":"bind","speed":"ui.speed","goals":"ui.goals","contrast":"ui.contrast","compact":"ui.compact","music":"ui.music","wind":"ui.wind","fx":"ui.fx","menu_fx":"ui.menuvolume","shake":"ui.shake"}
 		left(label(line,t(translated.get(key,key)),19)).size_flags_horizontal = Control.SIZE_EXPAND_FILL
-		if key in ["music","fx","wind","speed"]:
+		if key in ["music","fx","menu_fx","wind","speed"]:
 			var v := HSlider.new()
 			line.add_child(v)
 			v.custom_minimum_size = Vector2(231,42)
@@ -422,7 +478,7 @@ func back():
 		show_page("new")
 	elif page=="rights" and app.lab:
 		show_page("admin")
-	elif page in SECTIONS or page in ["pause","admin"]:
+	elif page in SECTIONS or page in ["pause","admin","inspect"]:
 		show_page("game")
 	elif page=="connecting":
 		app.net.close()

@@ -16,7 +16,7 @@ var app
 var book
 var prefs := {"sound":true,"quality":true,"speed":1.0,"swap":false,"layout":0,"language":"de",
 	"size":1,"motion":true,"contrast":false,"goals":true,"tips":true,"compact":false,
-	"music":80,"fx":85,"wind":80,"shake":true,"slots":[]}
+	"music":80,"fx":85,"menu_fx":65,"wind":80,"shake":true,"slots":[]}
 
 func t(key:String,params:Dictionary={})->String:
 	return book.t(key,params)
@@ -156,7 +156,8 @@ func prepare(parent,node:Button,line:String,call:Callable,active:bool,width:int,
 	node.add_theme_color_override("font_pressed_color",HONEY)
 	highlight(node,active)
 	node.pressed.connect(func():
-		app.sound("pick")
+		if not node.has_meta("preview"):
+			app.sound("menu")
 		call.call())
 	return node
 

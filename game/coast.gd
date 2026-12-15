@@ -3,6 +3,7 @@ extends RefCounted
 const Land = preload("res://land.gd")
 const SITES = Land.COASTS
 const COST = [6,12,18]
+const PLANS_EXTRA = ["core:garden","core:forge","core:baths"]
 const TOOLS = ["core:bank","core:chorus","core:ripen"]
 const RADIUS = 6.5
 const PLANS = ["core:hut","core:mill","core:shrine"]

@@ -70,6 +70,14 @@ func requests(s):
 			pin.tooltip_text = t("bar.unpin" if ui.pinned(key) else "bar.pin")
 		var caption = ui.paragraph(line,t("c.firstgift" if key=="gift" and total==1 else "task."+key),268,16,ui.PALE if n==total else ui.CREAM)
 		caption.custom_minimum_size.y = 47
+		if key=="stock" and n<total:
+			caption.mouse_filter = MOUSE_FILTER_STOP
+			caption.mouse_default_cursor_shape = CURSOR_POINTING_HAND
+			caption.add_theme_color_override("font_color",ui.HONEY)
+			caption.tooltip_text = t("wood.find")
+			caption.gui_input.connect(func(e):
+				if e is InputEventMouseButton and e.pressed and e.button_index==MOUSE_BUTTON_LEFT:
+					app.show_timber())
 		ui.label(line,str(n)+" / "+str(total),16,ui.HONEY)
 	ui.rule(col)
 	var done = rules.completed(c)

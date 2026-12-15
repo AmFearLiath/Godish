@@ -28,6 +28,7 @@ var kick := 0.
 var last_count := -1
 var road_map
 var road_revision := -1
+var moving := false
 var brush_size := 1.
 var last_sites := []
 
@@ -45,7 +46,7 @@ func _ready():
 		mat.shader = preload("res://glaze.gdshader")
 		mat.set_shader_parameter("grain",grain)
 		mat.set_shader_parameter("mineral",obj.name in ["stone","sun","moon","beacon"])
-		mat.set_shader_parameter("thatch",obj.name in ["hut","mill","wood"])
+		mat.set_shader_parameter("thatch",obj.name in ["hut","mill","wood","yard","herbs","school","forge","garden","baths","pennant"])
 		if obj.name.begins_with("tree"):
 			mat.set_shader_parameter("canopy",true)
 			canopies.append(mat)
@@ -284,7 +285,7 @@ func puppet(n:int)->Node3D:
 func animate(node:Node3D,m:Dictionary,dt:float):
 	var body = node.get_child(0)
 	var running:bool = m.state=="flee"
-	var walk:bool = m.state in ["walk","fetch","flee","seek"] or (m.state.begins_with("life.") and not m.path.is_empty())
+	var walk:bool = m.state in ["walk","fetch","flee","seek"] or ((m.state.begins_with("life.") or m.state.begins_with("craft.")) and not m.path.is_empty())
 	var t:float = time*(12. if running else 6.7)+m.id
 	var swing := sin(t) if walk else 0.
 	var sleep:bool = m.state=="sleep"
@@ -303,12 +304,12 @@ func animate(node:Node3D,m:Dictionary,dt:float):
 		var raised:bool = (m.state=="wave" and s==1) or m.state in ["joy","pray"]
 		var angle := 1.43+.28*sin(t+s*.71) if raised else .21+.031*sin(t*.54)
 		arm.rotation.z = lerpf(arm.rotation.z,s*angle,smooth_factor)
-		arm.rotation.x = lerpf(arm.rotation.x,-.89 if m.carry or m.state in ["eat","life.bring"] else (-.47 if raised else swing*s*.43),smooth_factor)
+		arm.rotation.x = lerpf(arm.rotation.x,-.89 if m.carry or m.state in ["eat","life.bring","craft.haul"] else (-.47 if raised else swing*s*.43),smooth_factor)
 		arm.get_child(0).rotation.z = lerpf(arm.get_child(0).rotation.z,s*1.03 if raised else 0.,smooth_factor)
 		arm.get_child(0).rotation.x = lerpf(arm.get_child(0).rotation.x,-.86 if raised or m.state=="eat" else (-.94 if m.carry or running else -.21),smooth_factor)
 		leg.rotation.x = lerpf(leg.rotation.x,-1.28 if sleep else -swing*s*.48,smooth_factor)
 		leg.get_child(0).rotation.x = lerpf(leg.get_child(0).rotation.x,1.55 if sleep else maxf(0,cos(t)*s)*.57*float(walk),smooth_factor)
-	body.get_child(4).visible = m.carry or m.state=="life.bring"
+	body.get_child(4).visible = m.carry or m.state in ["life.bring","craft.haul"]
 	body.get_child(4).mesh = meshes[("plum" if m.get("ingredient")=="plum" else "fruit") if m.state=="life.bring" else "wood"]
 	body.get_child(4).position = Vector3(0,1.04,.42)
 	body.get_child(4).scale = Vector3.ONE*.65
@@ -432,7 +433,7 @@ func show_world(sim,dt:float,actor:String,tool:String,held:int,playing:bool,net)
 		eye.scale = Vector3.ONE*clampf(distance/18.,.55,2.4)*(1+profile.b*.002)
 		lamp.light_energy = 4. if hover>=0 or resident>=0 else 1.8
 		if ghost.visible:
-			var allowed:bool = sim.orchard.clear_site(sim,profile.patron,point) if planting else sim.s.wood>=a.cost and sim.foundation(point)
+			var allowed:bool = sim.orchard.clear_site(sim,profile.patron,point) if planting else sim.s.wood>=(3 if moving else a.cost) and sim.foundation(point)
 			if allowed and tool==sim.watch.TOWER:
 				allowed = point.length()>=8 and sim.watch.tower(sim).is_empty()
 			var crop := "fruit"
@@ -515,11 +516,21 @@ func show_world(sim,dt:float,actor:String,tool:String,held:int,playing:bool,net)
 		var home = dolls[b.id]
 		home.mesh = meshes[asset]
 		if b.has("kitchen"):
-			if home.get_child_count()==0:
+			if not home.has_node("Kitchen"):
 				var kitchen = preload("res://hearth.gd").new()
+				kitchen.name = "Kitchen"
 				home.add_child(kitchen)
 				kitchen.build(self)
-			home.get_child(0).animate(b.kitchen,time,env.ssao_enabled)
+			home.get_node("Kitchen").animate(b.kitchen,time,env.ssao_enabled)
+		if b.get("improved",false) and not home.has_node("Pennant"):
+			var flag = model("pennant",home)
+			flag.name = "Pennant"
+			var glow := OmniLight3D.new()
+			glow.light_color = Color("ffaf53")
+			glow.light_energy = 1.3
+			glow.omni_range = 3.2
+			glow.position = Vector3(1.23,1.36,1.45)
+			flag.add_child(glow)
 		home.position = land.world(b.p)
 		home.scale.y = lerpf(home.scale.y,.17+.83*b.progress,minf(1,dt*6))
 		if shrine:

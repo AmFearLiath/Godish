@@ -36,7 +36,7 @@ func _initialize():
 	legacy.state.packages.erase("watch")
 	legacy.state.built = 1
 	var old = Archive.restore(legacy,book)
-	check(old and old.s.schema==8 and old.s.watch.mode=="idle" and Watch.TOWER in old.s.players.host.known and legacy.state.schema==1,"v1 migration")
+	check(old and old.s.schema==9 and old.s.watch.mode=="idle" and Watch.TOWER in old.s.players.host.known and legacy.state.schema==1,"v1 migration")
 	var real = "res://../.run/prewatch.world"
 	if FileAccess.file_exists(real):
 		old = Archive.read(real,book)

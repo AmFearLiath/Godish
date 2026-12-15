@@ -117,7 +117,7 @@ func build_error(sim,p:Vector2)->String:
 		return "watch.shallow"
 	return ""
 
-func order(sim,actor:String,id:String)->String:
+func order(sim,actor:String,id:String,automatic:=false)->String:
 	if chapters.is_empty() or not sim.s.players.has(actor):
 		return "invalid"
 	if actor!="host" and not sim.rights.get("sail",false):
@@ -189,9 +189,12 @@ func order(sim,actor:String,id:String)->String:
 	if w.fuel>rules.burn*.68:
 		return "watch.full"
 	if id=="watch.logs":
-		if sim.s.wood<rules.logs:
-			return "poor"
-		sim.s.wood -= rules.logs
+		if automatic and sim.s.freight.phase=="full":
+			sim.s.freight.phase = "pending"
+		else:
+			if sim.s.wood<rules.logs:
+				return "poor"
+			sim.s.wood -= rules.logs
 		w.logs += 1
 	elif id=="watch.spark":
 		if sim.s.players[actor].e<rules.spark:

@@ -24,6 +24,17 @@ func _initialize():
 	for key in scenarios:
 		var sim = lab.prepare(book,key)
 		check(sim and sim.s.test and Archive.valid(Archive.snapshot(sim),book),"scenario "+key)
+		if sim and key=="hamlet":
+			craftsmanship(sim,lab)
+		if sim and key=="freight":
+			logistics(sim)
+		if sim and key=="blocked":
+			check(sim.s.freight.phase=="path","disconnected yard waits")
+		if sim and key=="shortage":
+			sim.craft.tick(sim)
+			check(sim.s.freight.phase=="pending","shortage leaves timber untouched")
+		if sim and key=="full":
+			check(sim.s.freight.phase=="full","stocked yard")
 		if sim and key=="fire":
 			for i in 45:
 				sim.tick(.1)
@@ -40,6 +51,71 @@ func _initialize():
 	check(book.missing.is_empty(),"no missing keys")
 	print("RESULT ",failures)
 	quit(failures)
+
+func craftsmanship(sim,lab):
+	var s = sim.s
+	var m = s.folk[0]
+	var school = s.houses.back()
+	var cost = s.wood
+	check(sim.act("host","craft.move",Vector2.ZERO,school.id)=="uneven" and s.wood==cost,"invalid destination free")
+	check(sim.act("host","craft.improve",school.p,school.id)=="" and sim.act("host","craft.improve",school.p,school.id)=="locked" and s.wood==cost-6,"single upgrade")
+	check(sim.act("host","craft.move",Vector2(0,4),school.id)=="" and school.improved and s.wood==cost-9,"move keeps upgrade")
+	m.hunger = 65.
+	check(sim.act("host","craft.gift",m.p,0)=="" and m.hunger==47. and sim.act("host","craft.heal",m.p,0)=="craft.cool","personal cooldown")
+	s.folk[1].energy = 12.
+	check(sim.act("host","craft.heal",m.p,1)=="" and s.folk[1].energy==62.,"herbalist restores energy")
+	check(sim.act("host","craft.teach",m.p,2)=="" and sim.act("host","craft.teach",m.p,2)=="craft.learned" and s.players.host.e==75.,"tuition paid once")
+	var loaded = Archive.restore(Archive.snapshot(sim),book)
+	check(loaded and loaded.s.folk[2].builder and loaded.s.houses.back().improved,"restore school and builder")
+	var fresh = lab.prepare(book,"blank")
+	check(fresh.act("host","craft.teach",m.p,0)=="craft.class" and fresh.act("host","craft.heal",m.p,0)=="craft.clinic" and fresh.act("host","craft.gift",m.p,0)=="craft.first","early interactions gated")
+	fresh.belief.join("guest")
+	check(fresh.act("guest","craft.poke",m.p,0)=="denied","village management is local")
+	var old = Archive.snapshot(fresh)
+	old.state.schema = 8
+	old.state.erase("freight")
+	var upgraded = Archive.restore(old,book)
+	check(upgraded and upgraded.s.freight.phase=="off" and old.state.schema==8,"legacy village migrates without edits")
+	for group in [["yard","herbs","school"],["garden","forge","baths"]]:
+		for i in 3:
+			var id = "core:"+group[i]
+			var known = fresh.s.players.host.known
+			var locked = not known.has(id)
+			if group[0]=="yard":
+				fresh.s.built += 1
+			else:
+				fresh.s.coast.opened += 1
+			fresh.belief.review("host")
+			check(locked and fresh.s.players.host.known.has(id),"progressive plan "+id)
+
+func logistics(sim):
+	for i in 2000:
+		sim.tick(.1)
+		if sim.s.freight.phase=="carry":
+			break
+	check(sim.s.freight.phase=="carry","porter leaves mill")
+	var loaded = Archive.restore(Archive.snapshot(sim),book)
+	var f = sim.s.freight
+	var original = sim.s.wood
+	check(sim.act("host","craft.reserve",Vector2.ZERO,f.mill)=="" and sim.s.wood==original+3 and sim.s.freight.phase=="off","cancel returns in-flight load")
+	check(loaded and loaded.s.freight.phase=="carry","save in transit")
+	if not loaded:
+		return
+	for i in 2000:
+		loaded.tick(.1)
+		if loaded.s.freight.phase=="full":
+			break
+	check(loaded.s.freight.phase=="full","restored delivery arrives")
+	var s = loaded.s
+	check(loaded.act("host","seat.toggle",Vector2.ZERO)=="" and loaded.act("host","watch.start",Vector2.ZERO)=="","fire watch enabled")
+	s.watch.fuel = loaded.watch.rules.burn*.2
+	s.wood = 0.
+	loaded.watch.pilot(loaded,"host",loaded.watch.next_target(s.watch))
+	loaded.hearth.tend(loaded)
+	check(s.watch.logs==1 and s.seat.used and s.wood==0 and s.freight.phase=="pending","Yrsa uses reserve without charging twice")
+	var broken = Archive.snapshot(loaded)
+	broken.state.freight.carrier = 999
+	check(not Archive.valid(broken,book),"reject invalid porter")
 
 func coverage(lab):
 	var sim = Sim.new()
@@ -83,7 +159,7 @@ func coverage(lab):
 				var id = hit.get_string(1)
 				if id!="orch." and not routes.has(id):
 					missing.append(file+" "+id)
-	for event in sim.hearth.ORDERS+["watch.logs","watch.spark","orch.fruit","orch.wood","orch.plum"]:
+	for event in sim.hearth.ORDERS+["watch.logs","watch.spark","orch.fruit","orch.wood","orch.plum","craft.gift","craft.teach","craft.heal","craft.improve","craft.move","craft.reserve"]:
 		if not routes.has(event):
 			missing.append(event)
 	check(missing.is_empty(),"workshop event routes "+str(routes.size())+" missing "+str(missing))

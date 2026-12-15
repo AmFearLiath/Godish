@@ -88,6 +88,6 @@ func tend(sim):
 	var v = sim.s.seat
 	if not v.enabled or v.used or w.fuel>sim.watch.rules.burn*.2 or w.course.is_empty():
 		return
-	if sim.watch.order(sim,"host","watch.logs")=="":
+	if sim.watch.order(sim,"host","watch.logs",true)=="":
 		v.used = true
 		sim.event("seat.fire",sim.watch.tower(sim).p)

@@ -66,7 +66,7 @@ func select():
 		radius = a.radius
 		strength = 1.
 		slider(row,"radius",.5,app.sim.brush_limit(),.1,radius)
-		slider(row,"strength",.05,1.,.05,strength)
+		slider(row,"strength",.05,2.,.05,strength)
 		if "grade" in a.effects:
 			slider(row,"height",-2.,7.,.05,height)
 			panel.tooltip_text = ui.t("road.sample")
@@ -125,7 +125,7 @@ func refresh():
 	if mode=="land" and controls.has("radius"):
 		controls.radius.max_value = app.sim.brush_limit()
 	panel.visible = hud.bar.current==""
-	hud.active.position.y = size.y-140-(64 if panel.visible else 0)
+	hud.active.position.y = size.y-108-(64 if panel.visible else 0)
 	if mode=="road":
 		var valid := not line.is_empty()
 		hint.text = ui.t("road.begin" if points.is_empty() else ("road.blocked" if not valid and complete else ("road.edit" if complete else "road.end")))
@@ -134,7 +134,7 @@ func refresh():
 		delete_button.visible = complete and editing>=0
 		extend_button.visible = complete and points.size()<app.sim.roads.MAX_POINTS
 	panel.reset_size()
-	panel.position = Vector2(roundf((size.x-panel.size.x)*.5),size.y-104-panel.size.y)
+	panel.position = Vector2(roundf((size.x-panel.size.x)*.5),size.y-80-panel.size.y)
 
 func behind(p:Vector2)->bool:
 	return app.stage.camera.is_position_behind(app.sim.land.world(p))

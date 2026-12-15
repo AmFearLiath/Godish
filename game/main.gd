@@ -9,6 +9,13 @@ var sim
 var actor := "host"
 var tool := "core:hand"
 var held := -1
+var wood_guide := false
+var moving := -1
+var last_sound := {}
+var samples := {}
+var menu_variant := 0
+const CUES = ["menu","open","close","pick","drop","earth","build","no","grow","laugh","bell","quake","horn"]
+var last_stroke := 0
 var cook := -1
 var alt_pending := false
 var switch_key := KEY_ALT
@@ -73,13 +80,25 @@ func _ready():
 		runner.call_deferred("run",self)
 
 func sound(key:String):
-	if closing:
+	if closing or effects.is_empty() or key not in CUES:
 		return
+	var menu_bus := key in ["menu","open","close"]
+	var gain:float = ui.prefs.menu_fx if menu_bus else ui.prefs.fx
+	var now := Time.get_ticks_msec()
+	var cooldown:int = {"earth":175,"bell":490,"build":230,"horn":1200}.get(key,55)
+	if gain<=0 or not ui.prefs.sound or now-last_sound.get(key,-2000)<cooldown:
+		return
+	last_sound[key] = now
+	if key=="menu":
+		menu_variant = (menu_variant+1)%3
+		key += str(menu_variant)
+	if not samples.has(key):
+		samples[key] = load("res://assets/"+key+".wav")
 	var player = effects[channel]
 	channel = (channel+1)%effects.size()
-	player.stream = load("res://assets/"+key+".wav")
-	player.volume_db = (-10 if key=="earth" else -6)+linear_to_db(ui.prefs.fx/85.)
-	player.pitch_scale = randf_range(.94,1.05)
+	player.stream = samples[key]
+	player.volume_db = (-10 if key=="earth" else -6)+linear_to_db(gain/85.)
+	player.pitch_scale = randf_range(.97,1.03)
 	player.play()
 
 func menu():
@@ -280,7 +299,7 @@ func import_draft():
 	for id in safe:
 		var action_data = draft.actions.get(id)
 		# Drafts from before the command tree contain no presentation fields.
-		if action_data==null and (safe[id].type in ["grove","view","road"] or id in ["core:grade","core:terrace"]):
+		if action_data==null and (safe[id].type in ["grove","view","road","build"] or id in ["core:grade","core:terrace"]):
 			continue
 		if action_data is Dictionary and not action_data.has("group"):
 			action_data.group = safe[id].group
@@ -384,6 +403,27 @@ func plot(p:Vector2):
 			return
 	follow_ship()
 
+func show_timber():
+	if net.guest and not sim.rights.get("hand",false):
+		ui.flash(book.t("denied"))
+		return
+	equip("core:hand")
+	stage.spirit.stop(stage)
+	stage.focus_id = -1
+	tracking = false
+	wood_guide = true
+	frame_timber()
+
+func frame_timber():
+	var x = sim.bundle()
+	var p:Vector2 = x.get("p",Vector2.ZERO)
+	stage.aim = p*.5
+	stage.yaw = 0.
+	stage.pitch = 1.06
+	stage.distance = maxf(17.,p.length()*2.2)
+	if not x:
+		ui.flash(book.t("wood.wait"))
+
 func choose(id:String):
 	if not id in sim.s.players[actor].known:
 		ui.flash(book.t("locked"))
@@ -435,18 +475,26 @@ func look(effect:String,mouse:Vector2):
 		ui.person = tree_id
 		ui.show_page("island")
 		return
+	if not inspect_house(mouse):
+		ui.flash(book.t("bar.object"))
+
+func inspect_house(mouse:Vector2)->bool:
+	var nearest := INF
+	var id := -1
 	for b in sim.s.houses:
-		if stage.near_screen(sim.land.world(b.p)+Vector3.UP*1.35,mouse,1.65)<INF:
-			if b.plan=="core:hut" and b.progress>=1.:
-				ui.house_id = b.id
-				ui.show_page("life")
-				return
-			ui.power = b.plan
-			ui.show_page("powers")
-			return
-	ui.flash(book.t("bar.object"))
+		var distance = stage.near_screen(sim.land.world(b.p)+Vector3.UP*(.35+1.05*b.progress),mouse,1.45)
+		if distance<nearest:
+			id = b.id
+			nearest = distance
+	if id<0:
+		return false
+	ui.house_id = id
+	ui.show_page("inspect")
+	return true
 
 func cancel():
+	moving = -1
+	wood_guide = false
 	cook = -1
 	if ui.page=="game" and is_instance_valid(ui.hud) and ui.hud.works:
 		ui.hud.works.reset()
@@ -478,8 +526,19 @@ func outcome(e:Dictionary):
 		workshop.log_entry(e)
 		if workshop.quiet:
 			return
-	if e.kind.begins_with("seat."):
-		ui.flash(book.t(e.kind))
+	if e.kind.begins_with("craft."):
+		var transport = e.kind in ["craft.load","craft.stored"]
+		var key = e.kind if transport else e.kind+".done"
+		var person = transport or e.kind in sim.craft.PEOPLE
+		ui.flash(book.t(key,{name=book.names[e.detail] if person else ""}))
+		sound("grow" if person and not transport else "build")
+		stage.burst(e.p,Color("ffe1ad"),1.)
+		return
+	elif e.kind.begins_with("seat."):
+		if e.kind in ["seat.arrive","seat.learn"]:
+			ui.celebrate(book.t(e.kind))
+		else:
+			ui.flash(book.t(e.kind))
 		sound("horn" if e.kind=="seat.arrive" else "bell")
 		stage.burst(e.p,Color("ffc272"),2.)
 		last_said = e.time
@@ -488,10 +547,10 @@ func outcome(e:Dictionary):
 		stage.burst(e.p,Color("79f6dc"),5.)
 		if e.kind=="coast.opened":
 			sound("quake")
-			ui.flash(book.t(e.kind,{name=book.t("coast.name"+str(e.detail)),tool=book.t(sim.coast.TOOLS[e.detail])}))
+			ui.celebrate(book.t(e.kind,{name=book.t("coast.name"+str(e.detail)),tool=book.t(sim.coast.TOOLS[e.detail])+"  +  "+book.t(sim.coast.PLANS_EXTRA[e.detail])}))
 		else:
 			sound("horn")
-			ui.flash(book.t(e.kind,{name=book.t("coast.name"+str(e.detail))}))
+			ui.celebrate(book.t(e.kind,{name=book.t("coast.name"+str(e.detail))}))
 		last_said = e.time
 		return
 	if e.kind.begins_with("life."):
@@ -568,13 +627,13 @@ func outcome(e:Dictionary):
 		sound(a.sfx)
 		stage.burst(e.p,Color("d79fff") if "scare" in a.effects else Color("ffdb68"),a.radius)
 	elif e.kind in ["pick","drop"]:
-		sound("pick")
+		sound(e.kind)
 	elif e.kind in ["unlock","done"]:
 		if e.kind=="unlock" and e.actor!=actor:
 			return
 		if e.kind=="unlock":
 			ui.discoveries[e.detail] = Time.get_ticks_msec()+60000
-		ui.flash(book.t(e.kind,{name=book.t(e.detail)}))
+		ui.celebrate(book.t(e.kind,{name=book.t(e.detail)}),"ui.acquired" if e.kind=="unlock" else "ui.achievement")
 		sound("bell")
 		stage.burst(e.p,Color("87ffd1"),3.)
 		last_said = e.time
@@ -586,7 +645,20 @@ func outcome(e:Dictionary):
 		sound("bell")
 		ui.flash(book.t(e.kind))
 		stage.burst(e.p,Color("ffcc63"),3.)
-	elif e.kind in ["stock","found","gift","poke","lost","panic","home","blocked"]:
+	elif e.kind=="stock" and e.actor==actor:
+		var tasks = book.council.requests(sim.s.council)
+		var count = book.council.count(sim.s.council,"stock")
+		if tasks.has("stock") and count<tasks.stock:
+			if not net.guest:
+				count += 1
+			wood_guide = count<tasks.stock
+			ui.flash(book.t("wood.delivered",{n=count,max=int(tasks.stock)}))
+		else:
+			wood_guide = false
+			ui.flash(book.t("stock"))
+		stage.burst(e.p,Color("ffc672"),1.8)
+		sound("build")
+	elif e.kind in ["found","gift","poke","lost","panic","home","blocked"]:
 		stage.burst(e.p,Color("95ffe0") if e.kind in ["gift","home","stock","found"] else Color("ffa5da"),1.)
 		if e.time-last_said>6 or e.kind=="found":
 			ui.flash(book.t("orch.gift",{name=book.names[e.detail]}) if e.kind=="gift" else book.t(e.kind))
@@ -618,11 +690,11 @@ func _input(event):
 			else:
 				start_lab()
 			return
-		if event.keycode in [KEY_J,KEY_I,KEY_TAB,KEY_R,KEY_L,KEY_M] and (ui.page=="game" or ui.page in ui.SECTIONS):
+		if event.keycode in [KEY_J,KEY_I,KEY_TAB,KEY_R,KEY_L,KEY_M] and (ui.page in ["game","inspect"] or ui.page in ui.SECTIONS):
 			var section = {KEY_M:"atlas",KEY_L:"life",KEY_J:"watch",KEY_I:"island",KEY_TAB:"powers",KEY_R:"council"}[event.keycode]
 			if section=="powers" and ui.page=="game":
 				ui.power = tool
-			if section=="island" and stage.resident>=0:
+			if section=="island" and ui.page=="game" and stage.resident>=0:
 				ui.person = stage.resident
 			ui.show_page("game" if ui.page==section else section)
 			get_viewport().set_input_as_handled()
@@ -644,6 +716,9 @@ func _input(event):
 		if works.mode=="land" and event.ctrl_pressed and event.keycode in [KEY_Z,KEY_Y] and not net.guest:
 			works.undo(event.keycode==KEY_Y)
 			return
+		if event.keycode==KEY_K:
+			show_timber()
+			return
 		if event.keycode==KEY_V:
 			flight()
 			return
@@ -655,6 +730,7 @@ func _input(event):
 		if event.keycode==KEY_F2:
 			ui.hud.bar.close()
 			ui.overlay.visible = not ui.overlay.visible
+			ui.hero.hide()
 			ui.toast.visible = ui.overlay.visible and not ui.toast.text.is_empty()
 		if event.keycode==KEY_F5:
 			save_slot()
@@ -709,14 +785,22 @@ func _input(event):
 				stage.pick(event.position)
 				if stage.valid and not ui.hud.bar.blocks(event.position) and not get_viewport().gui_get_hovered_control():
 					var drop = stage.point
+					if sim.item(held).get("kind") in ["wood","relic"] and stage.near_screen(sim.land.world(Vector2.ZERO),event.position,.85)<INF:
+						drop = Vector2.ZERO
 					if sim.s.post.mode=="hungry" and stage.near_screen(sim.land.world(sim.s.post.p)+Vector3.UP, event.position,1.3)<INF:
 						drop = sim.s.post.p
 					action(drop,held)
 					held = -1
+					if wood_guide and not net.guest:
+						frame_timber()
 				else:
 					cancel()
 
 func _unhandled_input(event):
+	if ui.page=="inspect" and event is InputEventMouseButton and event.pressed and event.button_index in [MOUSE_BUTTON_LEFT,MOUSE_BUTTON_RIGHT]:
+		ui.back()
+		get_viewport().set_input_as_handled()
+		return
 	if not sim or ui.page!="game" or not event is InputEventMouseButton or not event.pressed:
 		return
 	if dismiss_click or ui.hud.bar.blocks(event.position):
@@ -733,6 +817,19 @@ func _unhandled_input(event):
 	elif event.button_index==(MOUSE_BUTTON_RIGHT if ui.prefs.swap else MOUSE_BUTTON_LEFT):
 		stage.pick(event.position)
 		stage.update_hover(sim,event.position)
+		if wood_guide:
+			var x = sim.bundle()
+			if x and stage.near_screen(sim.land.world(x.p)+Vector3.UP*.4,event.position,.74)<INF:
+				stage.hover = x.id
+				stage.resident = -1
+		if moving>=0:
+			if stage.valid:
+				var result = sim.act(actor,"craft.move",stage.point,moving)
+				if result=="":
+					choose("core:hand")
+				else:
+					ui.flash(book.t(result))
+			return
 		if stage.valid and ui.hud.works.click(event):
 			return
 		var selected = book.actions[tool]
@@ -774,10 +871,15 @@ func _unhandled_input(event):
 			if action(sim.item(stage.hover).p,stage.hover):
 				held = stage.hover
 		elif tool=="core:hand" and stage.resident>=0:
-			action(sim.s.folk[stage.resident].p)
+			ui.person = stage.resident
+			ui.house_id = -1
+			ui.show_page("inspect")
+		elif tool=="core:hand" and inspect_house(event.position):
+			return
 		elif stage.valid:
 			action(stage.point)
 			painting = book.actions[tool].type=="land"
+			last_stroke = Time.get_ticks_msec()
 
 func _process(dt:float):
 	if not sim:
@@ -825,8 +927,10 @@ func _process(dt:float):
 		since_save += dt
 		if since_save>60 and not lab:
 			save_slot(false)
-	if active and painting and stage.valid and Time.get_ticks_msec()-stage.last_brush>155:
+	if active and painting and stage.valid and Time.get_ticks_msec()-last_stroke>=85:
+		last_stroke = Time.get_ticks_msec()
 		action(stage.point)
 	if active:
 		stage.brush_size = ui.hud.works.radius
+	stage.moving = moving>=0
 	stage.show_world(sim,dt,actor,tool,held,active and ui.overlay.visible,net)
