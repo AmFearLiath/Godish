@@ -12,7 +12,7 @@ static func valid(data,book)->bool:
 	if not data is Dictionary or not data.get("state") is Dictionary or not data.get("heights") is PackedFloat32Array or not data.get("rng") is int:
 		return false
 	var s = data.state
-	if s.get("schema")!=6 or s.get("gen")!=1 or s.get("packages")!=book.versions or data.heights.size()!=97*97:
+	if s.get("schema")!=7 or s.get("gen")!=1 or s.get("packages")!=book.versions or data.heights.size()!=(Sim.Land.N+1)**2:
 		return false
 	if not s.get("seed") is int or not s.get("uid") is String or s.get("owner")!="host" or not s.get("test") is bool:
 		return false
@@ -55,7 +55,7 @@ static func valid(data,book)->bool:
 			return false
 	var ids := {}
 	for x in s.folk+s.items+s.houses:
-		if not x is Dictionary or not x.get("id") is int or not x.get("p") is Vector2 or not x.p.is_finite() or x.p.length()>33:
+		if not x is Dictionary or not x.get("id") is int or not x.get("p") is Vector2 or not x.p.is_finite() or x.p.length()>45:
 			return false
 	for i in s.folk.size():
 		var m = s.folk[i]
@@ -81,7 +81,7 @@ static func valid(data,book)->bool:
 	for b in s.houses:
 		if not book.actions.has(b.get("plan")) or book.actions[b.plan].type!="build" or not s.players.has(b.get("actor")) or not book.number(b.get("progress"),0,1) or not book.number(b.get("clock"),0,100):
 			return false
-	return Village.new().valid(s,book) and preload("res://roads.gd").new().valid(s,book) and watch_valid(s,book) and book.council.valid(s,book)
+	return preload("res://coast.gd").new().valid(s) and Village.new().valid(s,book) and preload("res://roads.gd").new().valid(s,book) and watch_valid(s,book) and book.council.valid(s,book)
 
 static func watch_valid(s,book)->bool:
 	var w = s.get("watch")
@@ -109,7 +109,7 @@ static func watch_valid(s,book)->bool:
 	if not book.number(w.get("angle"),-7,7) or w.wind>1 or not w.get("captain") is String:
 		return false
 	for p in [w.get("ship"),w.get("port")]+Array(w.course)+Array(w.rafts):
-		if not p is Vector2 or not p.is_finite() or maxf(absf(p.x),absf(p.y))>27:
+		if not p is Vector2 or not p.is_finite() or maxf(absf(p.x),absf(p.y))>35:
 			return false
 	var towers = s.houses.filter(func(b):return b.plan==Watch.TOWER)
 	if towers.size()>1 or (w.mode!="active" and (w.course.size() or w.rafts.size())):
@@ -169,6 +169,22 @@ static func restore(data,book):
 		data = data.duplicate(true)
 		data.state.schema = 6
 		data.state.life = Village.initial(book.names.size())
+	if data is Dictionary and data.get("state") is Dictionary and data.state.get("schema")==6:
+		if not data.get("heights") is PackedFloat32Array:
+			return null
+		data = data.duplicate(true)
+		# Embed the old square at identical world coordinates. Never resample a player's terrain.
+		if data.heights.size()==97*97:
+			var field := PackedFloat32Array()
+			field.resize((Sim.Land.N+1)**2)
+			field.fill(-5.)
+			var pad := (Sim.Land.N-96)/2
+			for y in 97:
+				for x in 97:
+					field[(y+pad)*(Sim.Land.N+1)+x+pad] = data.heights[y*97+x]
+			data.heights = field
+		data.state.coast = preload("res://coast.gd").initial()
+		data.state.schema = 7
 	if not valid(data,book):
 		return null
 	var sim = Sim.new()

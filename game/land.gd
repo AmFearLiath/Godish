@@ -1,10 +1,12 @@
 extends RefCounted
 
-const N = 96
+const N = 128
+const LIMIT = 30
+const COASTS = [Vector2(22,22),Vector2(-22,22),Vector2(-22,-22)]
 const KEYS = [Vector2(20,6), Vector2(-20,5), Vector2(1,-21)]
 const STEP = 0.5
 const SIDE = 16
-const OFFSET = Vector2(24,24)
+const OFFSET = Vector2(32,32)
 var heights := PackedFloat32Array()
 var grid := AStarGrid2D.new()
 var dirty := {}
@@ -33,7 +35,7 @@ func generate(number:int):
 				if distance<5.:
 					var islet := lerpf(.84,-.83,smoothstep(.72,2.95,distance))
 					h = lerpf(islet,h,smoothstep(3.,5.,distance))
-			heights[z*(N+1)+x] = lerpf(1.16+n*.19,h,smoothstep(5,10,d))
+			heights[z*(N+1)+x] = maxf(-12.,lerpf(1.16+n*.19,h,smoothstep(5,10,d)))
 	grid.region = Rect2i(0,0,N+1,N+1)
 	grid.diagonal_mode = AStarGrid2D.DIAGONAL_MODE_ONLY_IF_NO_OBSTACLES
 	grid.update()
@@ -66,6 +68,67 @@ func generate(number:int):
 		if d<6.:
 			size *= .46
 		flora.append([key,p,size,rng.randf()*TAU])
+
+	# Precompute vegetation with a separate stream. Submerged batches stay invisible.
+	rng.seed = number+8243
+	for i in COASTS.size():
+		for j in 2900:
+			var p:Vector2 = COASTS[i]+Vector2(rng.randf_range(-8,8),rng.randf_range(-8,8))
+			var d:float = p.distance_to(COASTS[i])
+			if d>8. or p.length()<23.:
+				continue
+			var key := "tuft"
+			var size := rng.randf_range(.55,1.18)
+			if j<74 and d>4.8 and noise.get_noise_2dv(p*1.5)>-.26:
+				if i==1 or j%4==0:
+					key = "stone"
+					size *= 1.32 if i==1 else .8
+				else:
+					key = "tree"+str(i if j%3 else rng.randi_range(0,2))
+					size *= .9
+			elif j%4==0:
+				key = "bloom"+str(i)
+			elif j%6==0:
+				key = "bloom"+str(rng.randi_range(0,2))
+			flora.append([key,p,size,rng.randf()*TAU])
+
+func emerge(index:int,number:int,protected_sites:Array):
+	var centre:Vector2 = COASTS[index]
+	var direction := centre.normalized()
+	var noise := FastNoiseLite.new()
+	noise.seed = number+index*17
+	noise.frequency = .24
+	var area := footprint(centre*.78,15.5)
+	for y in range(area.position.y,area.end.y):
+		for x in range(area.position.x,area.end.x):
+			var q := point(Vector2i(x,y))
+			var along := direction.dot(q)
+			if along<11.:
+				continue
+			var crossway := absf(direction.cross(q)+.73*sin((along-11.)*.38))
+			var n := noise.get_noise_2dv(q)
+			var radius := centre.distance_to(q)
+			var angle := (q-centre).angle()
+			var shore := radius+1.23*n+.58*sin(angle*5.+index)
+			# Each coastline has its own bays, preserving broad, level building sites.
+			if index==0:
+				shore -= 1.65*cos(2.*angle+.42)
+			elif index==1:
+				shore -= 1.45*sin(angle*3.+.24)
+			else:
+				shore += 1.44*cos(2.*angle-.65)
+			shore = maxf(shore, maxf(absf(q.x),absf(q.y))-22.5)
+			shore = minf(shore,radius+smoothstep(4.,6.,radius)*3.)
+			var high := 1.14+n*.25
+			if index==1:
+				high += 1.8*smoothstep(4.,6.,radius)*smoothstep(0.,2.8,-(q-centre).x)
+			var hill := minf(high,(7.9-shore)*.74)
+			var neck := minf(.92+.13*n,(2.25+.4*n-crossway)*.91) if along<28. else -9.
+			var level := minf(maxf(hill,neck),(30.35-maxf(absf(q.x),absf(q.y)))*.9)
+			if level<=-3.6 or level<=sample(x,y) or protected_sites.any(func(b):return q.distance_to(b.p)<1.9):
+				continue
+			heights[y*(N+1)+x] = level
+	refresh(area)
 
 func point(cell:Vector2i)->Vector2:
 	return Vector2(cell)*STEP-OFFSET
@@ -106,7 +169,7 @@ func refresh(area:=Rect2i(0,0,N+1,N+1)):
 		texture = ImageTexture.create_from_image(pixels)
 
 func walk(p:Vector2)->bool:
-	return absf(p.x)<23 and absf(p.y)<23 and not grid.is_point_solid(cell(p))
+	return absf(p.x)<31 and absf(p.y)<31 and not grid.is_point_solid(cell(p))
 
 func safe(p:Vector2)->Vector2:
 	if walk(p):
@@ -124,7 +187,7 @@ func footprint(p:Vector2,radius:float)->Rect2i:
 	var cells := ceili(radius/STEP)
 	return Rect2i(cell(p)-Vector2i.ONE*cells,Vector2i.ONE*(2*cells+1)).intersection(Rect2i(1,1,N-1,N-1))
 
-func plan(p:Vector2,radius:float,power:float,level:bool,foundations:Array,grade:=INF,terrace:=false)->Dictionary:
+func plan(p:Vector2,radius:float,power:float,level:bool,foundations:Array,grade:=INF,terrace:=false,bank:=false)->Dictionary:
 	var box := footprint(p,radius)
 	var target := height(p) if grade==INF else grade
 	var result := {}
@@ -137,14 +200,17 @@ func plan(p:Vector2,radius:float,power:float,level:bool,foundations:Array,grade:
 				continue
 			var h := sample(x,z)
 			var desired := snappedf(h,.75) if terrace else target
-			var change := (desired-h)*minf(power,1.) if level or terrace or grade!=INF else power
+			if bank:
+				desired = maxf(h,.88)
+				weight = smoothstep(radius,radius*.57,q.distance_to(p))
+			var change := (desired-h)*minf(power,1.) if bank or level or terrace or grade!=INF else power
 			var after := clampf(h+weight*change,-2,7)
 			if absf(after-h)>.00001:
 				result[c] = after
 	return result
 
-func sculpt(p:Vector2,radius:float,power:float,level:bool,foundations:Array,grade:=INF,terrace:=false)->bool:
-	var result := plan(p,radius,power,level,foundations,grade,terrace)
+func sculpt(p:Vector2,radius:float,power:float,level:bool,foundations:Array,grade:=INF,terrace:=false,bank:=false)->bool:
+	var result := plan(p,radius,power,level,foundations,grade,terrace,bank)
 	if result.is_empty():
 		return false
 	for c in result:

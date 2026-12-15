@@ -116,6 +116,7 @@ func tick(sim):
 			tree.first = kind
 		if changed and not packed:
 			sim.event("orch."+kind,tree.p,tree.actor,id)
+		sim.coast.complete(sim,tree.p,"harvest")
 
 func valid(s:Dictionary,book)->bool:
 	if not s.get("orchard") is Dictionary or s.orchard.size()>s.folk.size():
@@ -129,7 +130,7 @@ func valid(s:Dictionary,book)->bool:
 			return false
 		if not tree.get("grafted",false) is bool or not tree.get("served",0) is int or tree.get("served",0)<0:
 			return false
-		if not tree.get("p") is Vector2 or not tree.p.is_finite() or maxf(absf(tree.p.x),absf(tree.p.y))>22 or not tree.get("blocked") is bool:
+		if not tree.get("p") is Vector2 or not tree.p.is_finite() or maxf(absf(tree.p.x),absf(tree.p.y))>30 or not tree.get("blocked") is bool:
 			return false
 		if not tree.get("count") is int or tree.count<0 or not book.number(tree.get("since"),0,s.time) or not book.number(tree.get("next"),0,s.time+1000):
 			return false

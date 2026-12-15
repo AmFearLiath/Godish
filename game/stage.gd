@@ -152,7 +152,10 @@ func start(terrain:Land):
 	dolls.clear()
 	last_count = -1
 	sea.set_shader_parameter("field",land.texture)
-	land.refresh()
+	# Refresh every visual batch without clearing obstacles from a restored world.
+	for y in Land.N/Land.SIDE:
+		for x in Land.N/Land.SIDE:
+			land.dirty[Vector2i(x,y)] = true
 	rebuild([])
 	orbit(1.0)
 
@@ -201,8 +204,8 @@ func rebuild(houses:Array):
 
 func orbit(delta:float):
 	camera.fov = lerpf(camera.fov,39.,1.-exp(-delta*8.))
-	aim = aim.limit_length(39.)
-	distance = clampf(distance,4.2,63)
+	aim = aim.limit_length(51.)
+	distance = clampf(distance,4.2,114)
 	pitch = clampf(pitch,.34,1.34)
 	var target := land.world(aim)
 	var height := 1.93 if sailing else .64
@@ -324,13 +327,21 @@ func pick(mouse:Vector2):
 	var start_ray := camera.project_ray_origin(mouse)
 	var ray := camera.project_ray_normal(mouse)
 	var query := PhysicsRayQueryParameters3D.create(start_ray,start_ray+ray*160)
-	var hit := get_world_3d().direct_space_state.intersect_ray(query)
+	var space := get_world_3d().direct_space_state
+	var hit := space.intersect_ray(query)
+	# Exact shared mesh edges can miss both adjacent triangles. Retry just
+	# off the seam before interpreting an empty ray as open water.
+	if hit.is_empty():
+		var offset := Vector3(.0013,0.,.0021)
+		query.from += offset
+		query.to += offset
+		hit = space.intersect_ray(query)
 	var at = hit.get("position",Vector3.ZERO)
 	if hit.is_empty() or at.y<0:
 		at = Plane(Vector3.UP,0).intersects_ray(start_ray,ray)
 	if at!=null:
 		point = Vector2(at.x,at.z)
-	var edge := 27. if sailing else 22.
+	var edge := 35. if sailing else float(land.LIMIT)
 	valid = at!=null and absf(point.x)<=edge and absf(point.y)<=edge
 
 func near_screen(pos:Vector3,mouse:Vector2,radius:float)->float:
@@ -364,6 +375,8 @@ func show_world(sim,dt:float,actor:String,tool:String,held:int,playing:bool,net)
 	beacon_at = sim.watch.tower(sim).get("p",Vector2.INF)
 	road_map = sim.roads
 	soil.set_shader_parameter("routes",road_map.texture)
+	var coast = sim.s.coast
+	soil.set_shader_parameter("frontier",Vector3(Land.COASTS[coast.settled].x,Land.COASTS[coast.settled].y,sim.coast.RADIUS) if coast.settled<coast.opened else Vector3(99.,99.,0.))
 	var plots = sim.s.orchard.values()
 	var sites = plots.map(func(tree):return tree.p)
 	if not land.dirty.is_empty() or sim.s.houses.size()+plots.size()!=last_count or sites!=last_sites or road_revision!=road_map.revision:

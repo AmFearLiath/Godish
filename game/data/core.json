@@ -361,6 +361,60 @@
 			"need": {
 				"diners": 6
 			}
+		},
+		"core:bank": {
+			"type": "land",
+			"effects": [
+				"bank"
+			],
+			"group": "core:terrain",
+			"glyph": "bank",
+			"asset": "orbit",
+			"icon": "◇",
+			"sfx": "earth",
+			"cost": 0,
+			"power": 1,
+			"radius": 3.8,
+			"need": {
+				"coasts": 1
+			},
+			"preview": true
+		},
+		"core:chorus": {
+			"type": "spell",
+			"effects": [
+				"chorus"
+			],
+			"group": "core:magic",
+			"glyph": "chorus",
+			"asset": "orbit",
+			"icon": "◇",
+			"sfx": "build",
+			"cost": 14,
+			"power": 4,
+			"radius": 4.2,
+			"need": {
+				"coasts": 2
+			},
+			"preview": true
+		},
+		"core:ripen": {
+			"type": "spell",
+			"effects": [
+				"ripen"
+			],
+			"group": "core:magic",
+			"glyph": "ripen",
+			"asset": "orbit",
+			"icon": "◇",
+			"sfx": "grow",
+			"cost": 20,
+			"power": 1,
+			"radius": 5.2,
+			"need": {
+				"coasts": 3
+			},
+			"preview": true
 		}
 	},
 	"groups": {

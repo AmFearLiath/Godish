@@ -5,6 +5,7 @@ var title:Label
 var status:Label
 var flight:Button
 var council_button:Button
+var atlas_button
 var stats := {}
 var bar
 var works
@@ -186,6 +187,11 @@ func setup(hud):
 		lab.horizontal_alignment = HORIZONTAL_ALIGNMENT_LEFT
 		lab.add_theme_constant_override("outline_size",6)
 		lab.add_theme_color_override("font_outline_color",ui.INK)
+	atlas_button = ui.tile(self,"atlas","M",ui.show_page.bind("atlas"),261,47,30,16)
+	atlas_button.position = Vector2(18,96 if app.lab else 18)
+	atlas_button.focus_mode = FOCUS_NONE
+	atlas_button.mouse_entered.connect(enter.bind("coast.title"))
+	atlas_button.mouse_exited.connect(enter.bind(""))
 	active = ui.plaque(self,0,h-140,.5,16)
 	active.mouse_filter = MOUSE_FILTER_STOP
 	active.add_theme_font_override("font",ui.serif)
@@ -208,6 +214,15 @@ func refresh():
 	var sim = app.sim
 	var s = sim.s
 	var player = s.players[app.actor]
+	var coast_state:String = sim.coast.caption(sim)
+	var caption := t(coast_state)+"   "+str(s.coast.settled)+"/3"
+	if s.coast.opened>s.coast.settled:
+		for house in s.houses:
+			if house.progress<1. and sim.coast.qualifies(s.coast.settled,house.plan) and sim.coast.region(house.p)==s.coast.settled:
+				caption = t("coast.name"+str(s.coast.settled))+"   "+str(int(house.progress*100))+" %"
+				break
+	atlas_button.caption.text = caption+"   M"
+	atlas_button.mark(coast_state=="coast.ready",false)
 	flight.set_active(app.stage.spirit.active)
 	title.text = t(player.title)
 	for axis in ["b","r","f","wood","e"]:
@@ -259,6 +274,10 @@ func update_hint(sim,player):
 			"ui.isle":
 				name_tag += "   [I]"
 				line = t("b")+" "+status.text+"    "+t("r")+" "+stats.r.text+"    "+t("f")+" "+stats.f.text
+			"coast.title":
+				var c = sim.s.coast
+				var error:String = sim.coast.gate(sim,c.opened)
+				line = t("coast.goal"+str(c.settled)) if c.settled<c.opened else (t("coast.complete") if c.settled==3 else (t("coast.free") if error=="" else t(error)))
 			"flight": line = t("flight.help")
 			"pause": line = t("ui.save")
 			"watch": line = t("watch.fuel",{a=sim.s.watch.rescued,b=sim.s.watch.rescued+sim.s.watch.rafts.size(),s=ceili(sim.s.watch.fuel)}) if sim.s.watch.mode=="active" else t("watch."+sim.watch.chapter(sim.s.watch).key)

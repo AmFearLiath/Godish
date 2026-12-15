@@ -36,7 +36,7 @@ func _initialize():
 	legacy.state.packages.erase("watch")
 	legacy.state.built = 1
 	var old = Archive.restore(legacy,book)
-	check(old and old.s.schema==6 and old.s.watch.mode=="idle" and Watch.TOWER in old.s.players.host.known and legacy.state.schema==1,"v1 migration")
+	check(old and old.s.schema==7 and old.s.watch.mode=="idle" and Watch.TOWER in old.s.players.host.known and legacy.state.schema==1,"v1 migration")
 	var real = "res://../.run/prewatch.world"
 	if FileAccess.file_exists(real):
 		old = Archive.read(real,book)
@@ -63,7 +63,7 @@ func _initialize():
 	if w.mode!="active":
 		quit(1)
 		return
-	check(act(Watch.GUIDE)=="watch.shallow" and act(Watch.GUIDE,Vector2(28,0))=="invalid","depth and bounds")
+	check(act(Watch.GUIDE)=="watch.shallow" and act(Watch.GUIDE,Vector2(36,0))=="invalid","depth and bounds")
 	var target = w.rafts[0]
 	check(act(Watch.GUIDE,target,"guest")=="denied","helm locked")
 	sim.grant("sail",true)
@@ -72,7 +72,7 @@ func _initialize():
 	check(act(Watch.GUIDE,target,"guest")=="denied","helm revoked")
 	var height = sim.land.heights.duplicate()
 	var cell = sim.land.cell(w.port)
-	sim.land.heights[cell.y*97+cell.x] = 1.
+	sim.land.heights[cell.y*(sim.land.N+1)+cell.x] = 1.
 	sim.land.refresh()
 	sim.adapt("host",false)
 	check(w.blocked and w.course.is_empty() and act(Watch.GUIDE,target)=="watch.stranded","grounded after terrain change")

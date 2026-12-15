@@ -11,10 +11,13 @@ func check(ok,label:String):
 		print("PASS ",label)
 
 func snap(key:String):
+	if shots and "coasts" in OS.get_cmdline_user_args() and not key.begins_with("coast-"):
+		await get_tree().create_timer(.09).timeout
+		return
 	if shots and "kitchen" in OS.get_cmdline_user_args() and not key.begins_with("life-") and key not in ["ui-island","ui-powers","bar-supply"]:
 		await get_tree().create_timer(.09).timeout
 		return
-	if shots and not key.begins_with("life-") and not key.begins_with("bar-") and key not in ["oath","ui-powers","ui-compact","ui-hud","ui-island"] and not ("council" in OS.get_cmdline_user_args() and key=="council") and not ("ui" in OS.get_cmdline_user_args() and key.begins_with("ui-")) and not ("watch" in OS.get_cmdline_user_args() and key.begins_with("watch")) and not "full" in OS.get_cmdline_user_args():
+	if shots and not key.begins_with("coast-") and not key.begins_with("life-") and not key.begins_with("bar-") and key not in ["oath","ui-powers","ui-compact","ui-hud","ui-island"] and not ("council" in OS.get_cmdline_user_args() and key=="council") and not ("ui" in OS.get_cmdline_user_args() and key.begins_with("ui-")) and not ("watch" in OS.get_cmdline_user_args() and key.begins_with("watch")) and not "full" in OS.get_cmdline_user_args():
 		await get_tree().create_timer(.08).timeout
 		return
 	await get_tree().create_timer(.34 if shots else .06).timeout
@@ -69,7 +72,7 @@ func layout_checks(app):
 					if button.is_visible_in_tree() and not screen.encloses(button.get_global_rect()):
 						controls_ok = false
 						printerr("CONTROL ",lang,button.name,button.get_global_rect())
-		for key in ["menu","new","overwrite","settings","pause","rights","island","powers","life","council","watch","admin","save.failed"]:
+		for key in ["menu","new","overwrite","settings","pause","rights","island","powers","life","council","watch","atlas","admin","save.failed"]:
 			ui.show_page(key)
 			await get_tree().process_frame
 			await get_tree().process_frame
@@ -433,6 +436,18 @@ func run(app):
 	await snap("bar-path")
 	press_key(KEY_ENTER)
 	if not shots:
+		var old_yaw = stage.yaw
+		var precise := true
+		for i in 200:
+			stage.yaw = .25+(i-100)*.0001
+			stage.orbit(1.)
+			for edge in [Vector2(-4,-1),Vector2(-4,-1.2),Vector2(1,3),Vector2.ZERO,Vector2(4,2),Vector2(-3,2)]:
+				stage.pick(stage.camera.unproject_position(sim.land.world(edge)))
+				if not stage.valid or stage.point.distance_to(edge)>.03:
+					precise = false
+		stage.yaw = old_yaw
+		stage.orbit(1.)
+		check(precise,"1200 terrain picks at shared triangle edges")
 		var modify := InputEventMouseButton.new()
 		modify.position = stage.camera.unproject_position(sim.land.world(Vector2(-4,-1)))
 		modify.button_index = MOUSE_BUTTON_LEFT
@@ -589,6 +604,58 @@ func run(app):
 		if id==0:
 			check(app.cook==0 and app.sim.s.life.invite.is_empty(),"first click chooses cook")
 	check(app.sim.s.life.invite.get("guest")==1 and app.tool=="core:hand" and app.cook==-1,"second click invites guest and restores hand")
+	app.coast_lab()
+	await get_tree().process_frame
+	await get_tree().process_frame
+	check(not app.sim.land.walk(app.sim.s.houses.front().p),"activated island keeps building collision")
+	check(ui.page=="atlas" and app.sim.s.test and not ui.atlas.claim_button.disabled,"coast test island")
+	var atlas_map = ui.atlas.map
+	var chosen_point = atlas_map.get_global_transform()*atlas_map.to_map(app.sim.coast.SITES[2])
+	click(chosen_point,true)
+	click(chosen_point,false)
+	check(ui.atlas.selection==2 and ui.atlas.claim_button.disabled,"map markers preview locked coast")
+	ui.atlas.select(0)
+	for lang in 2:
+		ui.language()
+		await get_tree().process_frame
+		await get_tree().process_frame
+		var frame = ui.overlay.get_child(1).get_child(0)
+		check(get_viewport().get_visible_rect().encloses(frame.get_global_rect()),"atlas fits "+app.book.language)
+	await tap(ui.atlas.claim_button)
+	check(ui.page=="game" and app.sim.s.coast.opened==1 and "core:bank" in app.sim.s.players.host.known,"raise cape by click")
+	await get_tree().create_timer(.72).timeout
+	ui.toast.hide()
+	await snap("coast-cape")
+	press_key(KEY_M)
+	check(ui.page=="atlas" and ui.atlas.selection==0 and ui.atlas.build_button!=null,"atlas shortcut opens settlement")
+	await tap(ui.atlas.build_button)
+	await get_tree().create_timer(.68).timeout
+	var cape = app.sim.coast.SITES[0]
+	var plot_at = stage.camera.unproject_position(app.sim.land.world(cape))
+	click(plot_at,true)
+	click(plot_at,false)
+	check(app.tool=="core:hut" and app.sim.s.houses.size()==2,"atlas build link and mouse placement")
+	for i in 3:
+		if i>0:
+			check(app.sim.act("host","coast.claim",Vector2.ZERO,i)=="" and app.sim.act("host",app.sim.coast.PLANS[i],app.sim.coast.SITES[i])=="","advance coast "+str(i))
+		for j in 1600:
+			app.sim.tick(.1)
+			if app.sim.s.coast.settled>i:
+				break
+		check(app.sim.s.coast.settled==i+1,"coast settled "+str(i))
+		if i==1:
+			await tap(ui.hud.atlas_button)
+			await snap("coast-atlas")
+			ui.back()
+	app.choose("core:hand")
+	app.adjust(10,"hour")
+	stage.yaw = .1
+	stage.pitch = 1.14
+	stage.distance = 110.
+	stage.aim = Vector2(0,5.)
+	ui.toast.hide()
+	await get_tree().create_timer(.88).timeout
+	await snap("coast-union")
 	app.watch_lab(true)
 	await get_tree().process_frame
 	check(app.sim.s.test and app.sim.s.roads.size()==1 and app.sim.s.supplies.size()==1 and ui.page=="watch","supply lab isolated")

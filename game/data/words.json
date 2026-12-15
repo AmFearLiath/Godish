@@ -1,4 +1,200 @@
 {
+	"coast.goal1": {
+		"de": "Vollende eine Windmühle im goldenen Kreis der Schieferkrone. Das Baulied hilft den Siedlern.",
+		"en": "Finish a windmill inside Slate Crown’s golden circle. The Builder’s hymn helps your villagers."
+	},
+	"coast.goal2": {
+		"de": "Ernte von einem Patenbaum im goldenen Kreis oder vollende dort einen Augenaltar.",
+		"en": "Harvest from a sponsor tree inside the gold circle or finish an eye shrine there."
+	},
+	"coasts": {
+		"de": "Küsten im Atlas [M]",
+		"en": "Coasts in atlas [M]"
+	},
+	"coast.title": {
+		"de": "Gezeitenatlas",
+		"en": "Tide atlas"
+	},
+	"coast.short": {
+		"de": "Atlas",
+		"en": "Atlas"
+	},
+	"coast.ready": {
+		"de": "Land gewinnen",
+		"en": "Raise land"
+	},
+	"coast.build": {
+		"de": "Küste besiedeln",
+		"en": "Settle coast"
+	},
+	"coast.union.title": {
+		"de": "Küstenbund",
+		"en": "Coastal league"
+	},
+	"coast.opened": {
+		"de": "{name} steigt aus dem Meer. Neu in deiner Leiste · {tool}",
+		"en": "{name} rises from the sea. New on your bar · {tool}"
+	},
+	"coast.settled": {
+		"de": "{name} ist besiedelt. Im Atlas wartet die nächste Küste.  [M]",
+		"en": "{name} is settled. Find the next coast in the atlas.  [M]"
+	},
+	"coast.union": {
+		"de": "Der Küstenbund steht. Außerhalb des Dorfs läuft jetzt jeder 40 % schneller. Angeblich freiwillig.",
+		"en": "The coasts are united. Everyone walks 40% faster outside the village. Allegedly by choice."
+	},
+	"coast.name0": {
+		"de": "Fuchskap",
+		"en": "Fox Cape"
+	},
+	"coast.name1": {
+		"de": "Schieferkrone",
+		"en": "Slate Crown"
+	},
+	"coast.name2": {
+		"de": "Hain der Sieben",
+		"en": "Grove of Seven"
+	},
+	"coast.lore0": {
+		"de": "Eine Wiese, ein Wald und jede Menge Baugrund. Die Füchse haben den Kaufvertrag gefressen.",
+		"en": "A meadow, a forest and room to build. The foxes ate the deed."
+	},
+	"coast.lore1": {
+		"de": "Zwischen den Felsen steht der Wind günstig. Vor allem für alle, die sich vor der Arbeit drücken.",
+		"en": "The wind between the crags favours those who wish to be elsewhere during working hours."
+	},
+	"coast.lore2": {
+		"de": "Sechs Bewohner. Sieben Plätze am Tisch. Im Hain wartet schon jemand auf die Ernte.",
+		"en": "Six villagers. Seven places at the table. Someone in the grove is waiting for the harvest."
+	},
+	"coast.first": {
+		"de": "Lass deine Siedler das erste Gebäude vollenden.",
+		"en": "Have your villagers finish their first building."
+	},
+	"coast.second": {
+		"de": "Stelle einen Brief zu oder bewirte drei verschiedene Gäste.",
+		"en": "Deliver one letter or serve three different diners."
+	},
+	"coast.third": {
+		"de": "Schließe eine Rettungsfahrt ab oder lerne zwei Traditionen.",
+		"en": "Complete one rescue voyage or learn two traditions."
+	},
+	"coast.sailing": {
+		"de": "Bring erst den Segler nach Hause. Neue Küsten verändern die Seewege.",
+		"en": "Bring the ship home first. New coasts change sailing routes."
+	},
+	"coast.settle": {
+		"de": "Erfülle zuerst das Siedlungsziel der vorigen Küste.",
+		"en": "Meet the previous coast’s settlement goal first."
+	},
+	"coast.cut": {
+		"de": "Der Weg vom Dorf ist abgeschnitten. Verbinde die Inselmitte mit der markierten Küste. Dein Holz bleibt erhalten.",
+		"en": "The village is cut off. Connect the centre to the marked coast. Your timber is safe."
+	},
+	"coast.no_build": {
+		"de": "Ziele auf eine Baustelle unter 90 % Fortschritt.",
+		"en": "Aim at a building site below 90% completion."
+	},
+	"coast.no_tree": {
+		"de": "Ziele auf eigene gepflanzte Patenbäume, die noch reifen.",
+		"en": "Aim at your own planted sponsor trees that are still ripening."
+	},
+	"coast.claim": {
+		"de": "Land heben  ·  {n} Holz",
+		"en": "Raise coast  ·  {n} timber"
+	},
+	"coast.here": {
+		"de": "Zur Küste",
+		"en": "Visit coast"
+	},
+	"coast.hut": {
+		"de": "Hier bauen",
+		"en": "Build here"
+	},
+	"coast.goal0": {
+		"de": "Vollende einen Bau im goldenen Kreis. Die Siedler laufen selbst über die Landbrücke.",
+		"en": "Finish a building inside the gold circle. Villagers will cross the causeway on foot."
+	},
+	"coast.bonus": {
+		"de": "Besiedle alle drei Küsten für 40 % mehr Lauftempo außerhalb des Dorfes.",
+		"en": "Settle all three coasts for 40% faster travel outside the village."
+	},
+	"coast.complete": {
+		"de": "Küstenbund gegründet. Bewohner laufen ab 14 Metern Entfernung vom Inselzentrum 40 % schneller.",
+		"en": "Coastal league formed. Villagers move 40% faster beyond 14 metres from the island centre."
+	},
+	"coast.raised": {
+		"de": "Gehoben",
+		"en": "Raised"
+	},
+	"coast.home": {
+		"de": "Besiedelt",
+		"en": "Settled"
+	},
+	"coast.lock": {
+		"de": "Voraussetzung",
+		"en": "Requirement"
+	},
+	"coast.prize": {
+		"de": "Neue Kraft",
+		"en": "New power"
+	},
+	"coast.done": {
+		"de": "Gebiet erschlossen",
+		"en": "Coast settled"
+	},
+	"coast.stock": {
+		"de": "Holz im Vorrat",
+		"en": "Timber in stock"
+	},
+	"coast.authority": {
+		"de": "Nur der Gastgeber kann Land heben.",
+		"en": "Only the host can raise a coast."
+	},
+	"coast.lab": {
+		"de": "Küstenausbau testen",
+		"en": "Try coastal expansion"
+	},
+	"coast.use": {
+		"de": "Ausrüsten",
+		"en": "Equip"
+	},
+	"coast.free": {
+		"de": "Bereit zum Heben",
+		"en": "Ready to rise"
+	},
+	"coast.need": {
+		"de": "Holz fehlt. Sammle Stämme am Dorfplatz oder baue eine Mühle.",
+		"en": "Short on timber. Bring logs to the village centre or build a mill."
+	},
+	"coast.next": {
+		"de": "Weiter zu {name}",
+		"en": "Next · {name}"
+	},
+	"core:bank": {
+		"de": "Landzunge",
+		"en": "Causeway"
+	},
+	"core:bank.tip": {
+		"de": "Ziehe über Wasser, um flaches, begehbares Land zu gewinnen. Bestehende Hügel bleiben stehen.",
+		"en": "Drag over water to raise a walkable strip of land. Existing hills stay intact."
+	},
+	"core:chorus": {
+		"de": "Baulied",
+		"en": "Builder’s hymn"
+	},
+	"core:chorus.tip": {
+		"de": "Beschleunigt alle Baustellen im Kreis um 40 Prozentpunkte bis höchstens 90 %. Den letzten Nagel schlagen die Siedler ein.",
+		"en": "Adds 40 percentage points to all sites in the circle, up to 90%. Villagers hammer in the last nail."
+	},
+	"core:ripen": {
+		"de": "Frühlese",
+		"en": "Early harvest"
+	},
+	"core:ripen.tip": {
+		"de": "Lässt alle eigenen Patenbäume im Kreis sofort reifen. Räume altes Obst weg. Veredelte Bäume füllen den Schiffsvorrat.",
+		"en": "Ripen your sponsor trees in the circle instantly. Clear fallen fruit first. Grafted trees supply the ship."
+	},
 	"life.news.share.0": {
 		"de": "{b} ließ sich von {a} bedienen. Der Löffel zuckte noch zweimal Richtung Herd.",
 		"en": "{b} let {a} do the cooking. The spoon still twitched towards the stove twice."

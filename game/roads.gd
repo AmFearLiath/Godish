@@ -49,7 +49,7 @@ func valid_points(pts)->bool:
 	if not pts is PackedVector2Array or pts.size()<2 or pts.size()>MAX_POINTS:
 		return false
 	for p in pts:
-		if not p.is_finite() or maxf(absf(p.x),absf(p.y))>22:
+		if not p.is_finite() or maxf(absf(p.x),absf(p.y))>30:
 			return false
 	return true
 
@@ -172,7 +172,7 @@ func rebuild(sim):
 			var a = sim.book.actions[road.plan]
 			if ("pave" in a.effects)!=paved:
 				continue
-			var radius := roundi(a.radius*512./48.)
+			var radius := roundi(a.radius*512./64.)
 			var key := radius if paved else -radius
 			if not stamps.has(key):
 				var stamp_image := Image.create_empty(radius*2+1,radius*2+1,false,Image.FORMAT_RGBA8)
@@ -189,17 +189,17 @@ func rebuild(sim):
 				var c = land.cell(p)
 				weights[c] = maxf(weights.get(c,1.),a.power)
 			for v in curve(line):
-				var px := Vector2i((v+Vector2.ONE*24.)*(512./48.))
+				var px := Vector2i((v+Vector2.ONE*32.)*(512./64.))
 				mask.blend_rect(ink,box,px-Vector2i.ONE*radius)
-	for y in 97:
-		for x in 97:
+	for y in land.N+1:
+		for x in land.N+1:
 			var cell := Vector2i(x,y)
 			land.grid.set_point_weight_scale(cell,1.65/weights.get(cell,1.) if not weights.is_empty() else 1.)
 	texture.update(mask)
 	revision += 1
 
 func covers(p:Vector2)->bool:
-	return not weights.is_empty() and mask.get_pixelv(Vector2i((p+Vector2.ONE*24.)*(512./48.))).r>.21
+	return not weights.is_empty() and mask.get_pixelv(Vector2i((p+Vector2.ONE*32.)*(512./64.))).r>.21
 
 func speed(land,p:Vector2)->float:
 	return weights.get(land.cell(p),1.)

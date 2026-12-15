@@ -117,7 +117,7 @@ func _process(_dt):
 
 @rpc("any_peer","call_remote","unreliable_ordered")
 func pointer(p:Vector2):
-	if multiplayer.get_remote_sender_id()==remote and p.is_finite() and p.length()<36:
+	if multiplayer.get_remote_sender_id()==remote and p.is_finite() and p.length()<51:
 		other = p
 
 @rpc("authority","call_remote","reliable")

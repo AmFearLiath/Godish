@@ -107,7 +107,7 @@ func move(app,motion:Vector2,lift:float,dt:float):
 	material.albedo_color = lamp.light_color
 	sparks.emitting = app.ui.prefs.motion
 	visible = app.ui.overlay.visible
-	if t>=next_call and cam.position.y-floor_y<3.6 and here.length()<22:
+	if t>=next_call and cam.position.y-floor_y<3.6 and here.length()<44:
 		next_call = t+.55
 		if app.net.guest:
 			if app.sim.rights.get("hand",false):

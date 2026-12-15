@@ -210,7 +210,7 @@ func valid(s,book)->bool:
 			if history.count(proof)!=1:
 				return false
 			if k=="ritual":
-				if not proof is Vector2 or not proof.is_finite() or proof.length()>32:
+				if not proof is Vector2 or not proof.is_finite() or proof.length()>43:
 					return false
 			elif k=="construction":
 				if not book.actions.has(proof) or book.actions[proof].type!="build":

@@ -303,6 +303,23 @@ func appoint(id:int):
 	if err!="":
 		ui.flash(book.t(err))
 
+func coast_lab():
+	if not lab:
+		return
+	var world = Sim.new()
+	world.new_world(book,73)
+	world.s.test = true
+	world.s.wood = 100
+	world.act("host","core:hut",Vector2(-4,-3))
+	for i in 400:
+		world.tick(.1)
+	world.s.post.index = 1
+	world.s.watch.won = 1
+	world.admin("host","b",12)
+	world.s.hour = .15
+	activate(world)
+	ui.show_page("atlas")
+
 func village_lab():
 	if not lab:
 		return
@@ -512,6 +529,16 @@ func action(p:Vector2,target:=-1,options:Dictionary={})->bool:
 	return code==""
 
 func outcome(e:Dictionary):
+	if e.kind.begins_with("coast."):
+		stage.burst(e.p,Color("79f6dc"),5.)
+		if e.kind=="coast.opened":
+			sound("quake")
+			ui.flash(book.t(e.kind,{name=book.t("coast.name"+str(e.detail)),tool=book.t(sim.coast.TOOLS[e.detail])}))
+		else:
+			sound("horn")
+			ui.flash(book.t(e.kind,{name=book.t("coast.name"+str(e.detail))}))
+		last_said = e.time
+		return
 	if e.kind.begins_with("life."):
 		if e.kind=="life.invited":
 			ui.flash(book.t("life.invited",{a=book.names[e.detail.a],b=book.names[e.detail.b]}))
@@ -636,8 +663,8 @@ func _input(event):
 			else:
 				start_lab()
 			return
-		if event.keycode in [KEY_J,KEY_I,KEY_TAB,KEY_R,KEY_L] and (ui.page=="game" or ui.page in ui.SECTIONS):
-			var section = {KEY_L:"life",KEY_J:"watch",KEY_I:"island",KEY_TAB:"powers",KEY_R:"council"}[event.keycode]
+		if event.keycode in [KEY_J,KEY_I,KEY_TAB,KEY_R,KEY_L,KEY_M] and (ui.page=="game" or ui.page in ui.SECTIONS):
+			var section = {KEY_M:"atlas",KEY_L:"life",KEY_J:"watch",KEY_I:"island",KEY_TAB:"powers",KEY_R:"council"}[event.keycode]
 			if section=="powers" and ui.page=="game":
 				ui.power = tool
 			if section=="island" and stage.resident>=0:

@@ -75,6 +75,7 @@ func _process(_dt):
 				m.links.host.b = 9.
 			sim.belief.review("host")
 			sim.act("host","life.open",Vector2.ZERO,sim.s.houses.front().id)
+			sim.act("host","coast.claim",Vector2.ZERO,0)
 			phase = 2
 		if phase==2 and not link.remote:
 			phase = 3
@@ -91,9 +92,10 @@ func _process(_dt):
 		print("PASS terrain replicated")
 		phase = 12
 		link.request("core:trail",point,-1,{points=PackedVector2Array([Vector2(-2,3),Vector2(4,3)])})
-	elif phase==12 and sim.s.houses[0].has("kitchen") and not sim.land.walk(Vector2(-3,-1.5)) and sim.s.roads.size()==1 and sim.roads.speed(sim.land,Vector2(4,3))>1.:
+	elif phase==12 and sim.s.coast.opened==1 and "core:bank" in sim.s.players.guest.known and sim.land.walk(sim.coast.SITES[0]) and sim.s.houses[0].has("kitchen") and not sim.land.walk(Vector2(-3,-1.5)) and sim.s.roads.size()==1 and sim.roads.speed(sim.land,Vector2(4,3))>1.:
 		print("PASS guest builds shared road")
 		print("PASS kitchen counter replicated")
+		print("PASS guest sees raised land and unlocked causeway")
 		phase = 9
 		link.request("core:hand",sim.s.folk[0].p,-1)
 	elif phase==9 and "core:patron" in sim.s.players.guest.known:

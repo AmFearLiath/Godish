@@ -23,6 +23,7 @@ var controls := {}
 var mode := ""
 var samples_at := []
 var relief := {}
+var frontier := -1
 
 
 func setup(parent):
@@ -199,8 +200,13 @@ func preview():
 		refresh()
 
 func _process(_dt):
-	if not is_visible_in_tree() or not panel:
+	if not is_visible_in_tree():
 		return
+	var c = app.sim.s.coast
+	var target:int = c.settled if c.opened>c.settled and mode in ["hand","build","grove"] and hud.bar.current=="" else -1
+	if not panel and target<0 and frontier<0:
+		return
+	frontier = target
 	if mode=="road":
 		preview()
 	queue_redraw()
@@ -213,7 +219,7 @@ func draw_relief():
 		samples_at = parameters
 		var a = app.book.actions[key]
 		var power:float = a.power*strength*(-1. if "sink" in a.effects else 1.)
-		relief = land.plan(p,radius,power,"level" in a.effects,app.sim.s.houses,height if "grade" in a.effects else INF,"terrace" in a.effects)
+		relief = land.plan(p,radius,power,"level" in a.effects,app.sim.s.houses,height if "grade" in a.effects else INF,"terrace" in a.effects,"bank" in a.effects)
 	var visible_points := {}
 	var transform_back := get_global_transform().affine_inverse()
 	var camera = app.stage.camera
@@ -231,7 +237,25 @@ func draw_relief():
 			if visible_points.has(c+d):
 				draw_line(pixel,visible_points[c+d],tone,1.,true)
 
+func draw_frontier():
+	# Continue the ground marker across foliage without hiding the building ghost.
+	var centre:Vector2 = app.sim.coast.SITES[frontier]
+	for i in 64:
+		var angle := i*TAU/64.
+		var a:Vector2 = centre+Vector2.RIGHT.rotated(angle)*app.sim.coast.RADIUS
+		var b:Vector2 = centre+Vector2.RIGHT.rotated(angle+.074)*app.sim.coast.RADIUS
+		if behind(a) or behind(b):
+			continue
+		var start := project(a)
+		var end := project(b)
+		if end.y>size.y-146 or start.y>size.y-146 or (end.y<200 and end.x>size.x-440):
+			continue
+		draw_line(start,end,Color("2217128a"),3.2,true)
+		draw_line(start,end,Color("ffd07ecc"),1.4,true)
+
 func _draw():
+	if frontier>=0:
+		draw_frontier()
 	if not panel or not panel.visible:
 		return
 	var tint:Color = ui.HONEY

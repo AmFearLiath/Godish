@@ -3,6 +3,7 @@ const Land = preload("res://land.gd")
 const OWNER = "host"
 const GUEST = "guest"
 var land := Land.new()
+var coast = preload("res://coast.gd").new()
 var village = preload("res://village.gd").new()
 var belief = preload("res://belief.gd").new()
 var orchard = preload("res://orchard.gd").new()
@@ -31,7 +32,7 @@ func new_world(catalog,number:int):
 	future.clear()
 	rng.seed = number
 	watch.configure(book)
-	s = {watch=watch.initial(),schema=6,life=village.initial(book.names.size()),roads=[],supplies=PackedInt32Array(),orchard={},council=book.council.initial(),gen=1,seed=number,uid=Crypto.new().generate_random_bytes(12).hex_encode(),owner=OWNER,
+	s = {watch=watch.initial(),schema=7,coast=coast.initial(),life=village.initial(book.names.size()),roads=[],supplies=PackedInt32Array(),orchard={},council=book.council.initial(),gen=1,seed=number,uid=Crypto.new().generate_random_bytes(12).hex_encode(),owner=OWNER,
 		time=0.,hour=0.,wood=cfg.timber,players={},folk=[],items=[],houses=[],built=0,serial=0,
 		post=mail.initial(),events=[],sequence=0,packages=book.versions.duplicate(),test=false,shards=0,steps=0}
 	locks.clear()
@@ -101,7 +102,7 @@ func grant(cap:String,enabled:bool):
 func greet(actor:String,p:Vector2)->String:
 	if actor!=OWNER and not rights.get("hand",false):
 		return "denied"
-	if p.length()>22 or s.time-last.get("light."+actor,-10.)<.48:
+	if p.length()>43 or s.time-last.get("light."+actor,-10.)<.48:
 		return ""
 	last["light."+actor] = s.time
 	for m in s.folk:
@@ -129,6 +130,8 @@ func greet(actor:String,p:Vector2)->String:
 func act(actor:String,id:String,p:Vector2,target:=-1,options:Dictionary={})->String:
 	if not s.players.has(actor) or not p.is_finite():
 		return "invalid"
+	if id=="coast.claim":
+		return coast.open(self,actor,target)
 	if id.begins_with("life."):
 		return village.order(self,actor,id,target)
 	if id=="presence":
@@ -137,7 +140,7 @@ func act(actor:String,id:String,p:Vector2,target:=-1,options:Dictionary={})->Str
 		return book.council.order(self,actor,id)
 	if id in watch.ORDERS:
 		return watch.order(self,actor,id)
-	var limit := 27 if id==watch.GUIDE else 22
+	var limit := 35 if id==watch.GUIDE else land.LIMIT
 	if not book.actions.has(id) or absf(p.x)>limit or absf(p.y)>limit:
 		return "invalid"
 	var a = effective(book.actions[id])
@@ -166,10 +169,10 @@ func act(actor:String,id:String,p:Vector2,target:=-1,options:Dictionary={})->Str
 		var old = land.heights.duplicate()
 		var radius = options.get("radius",a.radius)
 		var strength = options.get("strength",1.)
-		var height = options.get("height",land.height(p))
+		var height = options.get("height",clampf(land.height(p),-2.,7.))
 		if not book.number(radius,.4,maxf(a.radius,brush_limit())) or not book.number(strength,.05,1.) or not book.number(height,-2,7):
 			return "invalid"
-		if not land.sculpt(p,radius,(-a.power if "sink" in a.effects else a.power)*strength,"level" in a.effects,s.houses,height if "grade" in a.effects else INF,"terrace" in a.effects):
+		if not land.sculpt(p,radius,(-a.power if "sink" in a.effects else a.power)*strength,"level" in a.effects,s.houses,height if "grade" in a.effects else INF,"terrace" in a.effects,"bank" in a.effects):
 			return "protected"
 		future.clear()
 		history.append(old)
@@ -198,9 +201,12 @@ func act(actor:String,id:String,p:Vector2,target:=-1,options:Dictionary={})->Str
 	elif a.type=="spell":
 		if user.e<a.cost:
 			return "tired"
-		if not land.walk(p):
+		if "chorus" in a.effects or "ripen" in a.effects:
+			if not coast.miracle(self,actor,p,a):
+				return "coast.no_build" if "chorus" in a.effects else "coast.no_tree"
+		elif not land.walk(p):
 			return "uneven"
-		if not cast(actor,p,a):
+		elif not cast(actor,p,a):
 			return "empty"
 		user.e -= a.cost
 		if tradition("divine","echo"):

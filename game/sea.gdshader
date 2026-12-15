@@ -14,13 +14,13 @@ void vertex(){
 	vec2 q=VERTEX.xz/350.;
 	p=q*44.+306.*pow(abs(q),vec2(12.))*sign(q);
 	VERTEX.xz=p;
-	float depth=-textureLod(field,(p*2.+48.5)/97.,0.).r;
+	float depth=-textureLod(field,(p*2.+64.5)/129.,0.).r;
 	VERTEX.y=mix(.17,1.,storm)*smoothstep(.04,.65,depth)*(.145*sin(dot(p,vec2(.72,.58))-clock*1.9)+.064*sin(p.y*1.86+clock*2.7));
 }
 void fragment(){
 	float t=TIME;
-	float d=-texture(field,(p*2.+48.5)/97.).r;
-	d=mix(d,3.8,smoothstep(22.7,25.5,max(abs(p.x),abs(p.y))));
+	float d=-texture(field,(p*2.+64.5)/129.).r;
+	d=mix(d,3.8,smoothstep(31.,33.,max(abs(p.x),abs(p.y))));
 	vec2 flow=vec2(.026,.013)*(t+drift*.45);
 	float low=texture(grain,p*.043+flow*.28).r;
 	float a=texture(grain,p*vec2(.14,.28)+flow+low*.05).r;

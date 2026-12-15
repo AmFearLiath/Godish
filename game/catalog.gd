@@ -142,9 +142,9 @@ func valid(id:String,d,tree:Dictionary=groups)->bool:
 	if not d.get("need") is Dictionary or not d.get("effects") is Array:
 		return false
 	for key in d.need:
-		if key not in ["r","f","b","built","voyages","patron","research","post","diners"] or not number(d.need[key],0,100):
+		if key not in ["r","f","b","built","voyages","patron","research","post","diners","coasts"] or not number(d.need[key],0,100):
 			return false
-	var allowed := {"road":["trail","pave"],"grove":["appoint","sow","graft","invite"],"view":["inspect","follow","track"],"land":["lift","sink","level","grade","terrace"],"build":["rest","produce","pray","signal"],"spell":["grow","fruit","wood","plum","scare","shelter"],"sail":["pilot"],"hand":[]}
+	var allowed := {"road":["trail","pave"],"grove":["appoint","sow","graft","invite"],"view":["inspect","follow","track"],"land":["lift","sink","level","grade","terrace","bank"],"build":["rest","produce","pray","signal"],"spell":["grow","fruit","wood","plum","scare","shelter","chorus","ripen"],"sail":["pilot"],"hand":[]}
 	if not allowed.has(d.get("type")):
 		return false
 	for effect in d.effects:

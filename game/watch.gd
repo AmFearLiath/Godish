@@ -2,7 +2,7 @@ extends RefCounted
 
 # Voyage state belongs to the host. The chart and the pilot both use this same
 # depth test. An offshore margin keeps a route round the editable coast.
-const ORIGIN = Vector2i(27,27)
+const ORIGIN = Vector2i(35,35)
 const TOWER = "watch:beacon"
 const GUIDE = "watch:guide"
 const HAVEN = "watch:haven"
@@ -16,7 +16,7 @@ func configure(book):
 	rules = book.watch_rules
 	chapters = book.voyages
 	revision = -1
-	chart.region = Rect2i(0,0,55,55)
+	chart.region = Rect2i(0,0,71,71)
 	chart.diagonal_mode = AStarGrid2D.DIAGONAL_MODE_ONLY_IF_NO_OBSTACLES
 	chart.update()
 
@@ -39,7 +39,7 @@ func available(sim)->bool:
 	return sim.s.built>=c.built and sim.s.shards>=c.shards and sim.s.post.index>=c.post
 
 func deep(land,p:Vector2)->bool:
-	if maxf(absf(p.x),absf(p.y))>=25.:
+	if maxf(absf(p.x),absf(p.y))>=33.:
 		return true
 	var cell = land.cell(p)
 	for offset in [Vector2i.ZERO,Vector2i.LEFT,Vector2i.RIGHT,Vector2i.UP,Vector2i.DOWN,Vector2i(-1,-1),Vector2i(1,-1),Vector2i(-1,1),Vector2i(1,1)]:
@@ -52,8 +52,8 @@ func refresh(land):
 		return
 	# Dilate shoals by one metre so a turning hull clears rocks near the waterline.
 	chart.fill_solid_region(chart.region,false)
-	for z in 55:
-		for x in 55:
+	for z in 71:
+		for x in 71:
 			var key := Vector2i(x,z)
 			if not deep(land,Vector2(key-ORIGIN)):
 				chart.fill_solid_region(Rect2i(key-Vector2i.ONE,Vector2i(3,3)),true)
@@ -103,7 +103,7 @@ func anchorage(land,p:Vector2)->Vector2:
 			var q := Vector2(centre+Vector2i(x,z))
 			var d := q.distance_to(p)
 			if d<minimum and open(q):
-				if not route(q,Vector2(27,27)).is_empty():
+				if not route(q,Vector2(ORIGIN)).is_empty():
 					best = q
 					minimum = d
 	return best
@@ -141,7 +141,7 @@ func order(sim,actor:String,id:String)->String:
 		for i in int(c.rafts):
 			var angle:float = heading+signum*(.82+.76*i+.12*(w.won%4))
 			var dir := Vector2.RIGHT.rotated(angle)
-			for k in range(20,40):
+			for k in range(20,51):
 				var q := (dir*k).round()
 				if open(q) and not route(port,q).is_empty():
 					rafts.append(q)

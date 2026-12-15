@@ -36,7 +36,8 @@ func step(m:Dictionary,dt:float):
 		var p:Vector2 = m.path[0]
 		var v:Vector2 = p-m.p
 		m.angle = atan2(v.x,v.y)
-		m.p = m.p.move_toward(p,cfg.walk*dt*(2. if m.state=="flee" else sim.roads.speed(sim.land,m.p)))
+		var pace := 1.4 if sim.s.coast.settled==sim.coast.SITES.size() and m.p.length()>14. else 1.
+		m.p = m.p.move_toward(p,cfg.walk*pace*dt*(2. if m.state=="flee" else sim.roads.speed(sim.land,m.p)))
 		if m.p==p:
 			m.path.remove_at(0)
 		return
@@ -95,6 +96,7 @@ func step(m:Dictionary,dt:float):
 			for actor in sim.s.players:
 				sim.belief.review(actor)
 			sim.event("done",b.p,b.actor,b.plan)
+			sim.coast.complete(sim,b.p,b.plan)
 		return
 	if m.prayer>26:
 		for actor in m.links:

@@ -1,6 +1,7 @@
 extends "res://interface/skin.gd"
 
-const SECTIONS = ["powers","island","life","council","watch"]
+const SECTIONS = ["powers","island","life","council","watch","atlas"]
+var atlas
 var house_id := -1
 var village_page
 const SETTINGS = {
@@ -168,14 +169,18 @@ func show_page(key:String):
 	var col = stack(margin,false,12)
 	if key in SECTIONS:
 		var nav = stack(col,true,12)
-		for entry in [["powers","book","ui.powers","Tab"],["island","seal","ui.isle","I"],["life","kitchen","life","L"],["council","seal","c.title","R"],["watch","watch:guide","watch","J"]]:
-			tile(nav,entry[1],t(entry[2])+"    "+entry[3],show_page.bind(entry[0]),165,49,23,16).set_active(key==entry[0])
+		for entry in [["powers","book","ui.powers","Tab"],["island","seal","ui.isle","I"],["life","kitchen","life","L"],["council","seal","c.title","R"],["watch","watch:guide","watch","J"],["atlas","atlas","coast.short","M"]]:
+			tile(nav,entry[1],t(entry[2])+"    "+entry[3],show_page.bind(entry[0]),139,49,20,15).set_active(key==entry[0])
 		spacer(nav)
 		button(nav,t("skip")+"   Esc",back,false,134,16)
 		rule(col)
 		var content = stack(col,true)
 		content.size_flags_vertical = Control.SIZE_EXPAND_FILL
-		if key=="life":
+		if key=="atlas":
+			atlas = preload("res://interface/atlas.gd").new()
+			content.add_child(atlas)
+			atlas.setup(self)
+		elif key=="life":
 			village_page = preload("res://interface/village_page.gd").new()
 			content.add_child(village_page)
 			village_page.setup(self)
@@ -577,6 +582,8 @@ func objective_text()->String:
 			line = t("orch.help")
 	if player.patron>=0 and w.mode!="active" and s.orchard.has(player.patron) and s.orchard[player.patron].count==0:
 		line = tree_line(player.patron)
+	if w.mode!="active" and s.coast.settled<s.coast.opened:
+		line = t("coast.goal"+str(s.coast.settled))
 	return line
 
 func update():
@@ -608,6 +615,7 @@ func admin(col):
 		var trials = stack(col,true)
 		button(trials,t("cargo.lab"),app.watch_lab.bind(true),false,340,16)
 		button(trials,t("life.lab"),app.village_lab,false,262,16)
+		button(trials,t("coast.lab"),app.coast_lab,false,246,16)
 	elif admin_tab==1:
 		var select := OptionButton.new()
 		col.add_child(select)
