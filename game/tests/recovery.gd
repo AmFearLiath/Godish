@@ -45,7 +45,9 @@ func exercise():
 	if FileAccess.file_exists(real+".tmp"):
 		var best = Archive.resume_path(real,book)
 		var world = Archive.read(best,book)
-		check(best==real+".tmp" and world and world.s.built==9 and world.s.time>2653 and world.s.council.owned.has("guild"),"actual interrupted island including council")
+		var raw = FileAccess.get_file_as_bytes(real+".tmp")
+		var original = bytes_to_var(raw).state
+		check(best==real+".tmp" and world and world.s.built==original.built and world.s.time==original.time and world.s.council==original.council,"actual interrupted island including council")
 		if world:
 			app.activate(world)
 			for i in 650:

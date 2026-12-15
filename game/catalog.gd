@@ -95,7 +95,7 @@ func register(pack:Dictionary)->bool:
 	if pack.id=="core":
 		if not pack.get("names") is Array or pack.names.size()<5 or not pack.get("balance") is Dictionary:
 			return false
-		for k in "respect fear faith cooldown hunger energy walk prayer day timber essence max_objects regrow work cap ripen harvest balance_gap".split(" "):
+		for k in "respect fear faith cooldown hunger energy walk prayer day timber essence max_objects regrow work cap ripen harvest balance_gap kitchen supper hearing".split(" "):
 			if not number(pack.balance.get(k),.01,1000):
 				return false
 		names = pack.names
@@ -142,9 +142,9 @@ func valid(id:String,d,tree:Dictionary=groups)->bool:
 	if not d.get("need") is Dictionary or not d.get("effects") is Array:
 		return false
 	for key in d.need:
-		if key not in ["r","f","b","built","voyages","patron","research","post"] or not number(d.need[key],0,100):
+		if key not in ["r","f","b","built","voyages","patron","research","post","diners"] or not number(d.need[key],0,100):
 			return false
-	var allowed := {"road":["trail","pave"],"grove":["appoint","sow","graft"],"view":["inspect","follow","track"],"land":["lift","sink","level","grade","terrace"],"build":["rest","produce","pray","signal"],"spell":["grow","fruit","wood","plum","scare","shelter"],"sail":["pilot"],"hand":[]}
+	var allowed := {"road":["trail","pave"],"grove":["appoint","sow","graft","invite"],"view":["inspect","follow","track"],"land":["lift","sink","level","grade","terrace"],"build":["rest","produce","pray","signal"],"spell":["grow","fruit","wood","plum","scare","shelter"],"sail":["pilot"],"hand":[]}
 	if not allowed.has(d.get("type")):
 		return false
 	for effect in d.effects:

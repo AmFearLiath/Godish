@@ -9,6 +9,7 @@ var sim
 var actor := "host"
 var tool := "core:hand"
 var held := -1
+var cook := -1
 var alt_pending := false
 var switch_key := KEY_ALT
 var turn_distance := 0.
@@ -302,6 +303,30 @@ func appoint(id:int):
 	if err!="":
 		ui.flash(book.t(err))
 
+func village_lab():
+	if not lab:
+		return
+	var world = Sim.new()
+	world.new_world(book,73)
+	world.s.test = true
+	world.s.wood = 40
+	world.act("host","core:hut",Vector2(-4,-3))
+	for i in 400:
+		world.tick(.1)
+	for m in world.s.folk:
+		m.links.host.b = maxf(9.,m.links.host.b)
+	world.belief.review("host")
+	var hut = world.s.houses.front()
+	world.act("host","life.open",hut.p,hut.id)
+	for i in 6000:
+		world.tick(.1)
+		if world.village.guests(world.s)==world.s.folk.size() and world.s.life.renown>0:
+			break
+	world.s.hour = .18
+	activate(world)
+	ui.house_id = hut.id
+	ui.show_page("life")
+
 func watch_lab(supply:=false):
 	if not lab:
 		return
@@ -450,12 +475,17 @@ func look(effect:String,mouse:Vector2):
 		return
 	for b in sim.s.houses:
 		if stage.near_screen(sim.land.world(b.p)+Vector3.UP*1.35,mouse,1.65)<INF:
+			if b.plan=="core:hut" and b.progress>=1.:
+				ui.house_id = b.id
+				ui.show_page("life")
+				return
 			ui.power = b.plan
 			ui.show_page("powers")
 			return
 	ui.flash(book.t("bar.object"))
 
 func cancel():
+	cook = -1
 	if ui.page=="game" and is_instance_valid(ui.hud) and ui.hud.works:
 		ui.hud.works.reset()
 	alt_pending = false
@@ -482,6 +512,19 @@ func action(p:Vector2,target:=-1,options:Dictionary={})->bool:
 	return code==""
 
 func outcome(e:Dictionary):
+	if e.kind.begins_with("life."):
+		if e.kind=="life.invited":
+			ui.flash(book.t("life.invited",{a=book.names[e.detail.a],b=book.names[e.detail.b]}))
+			sound("bell")
+		elif e.kind=="life.served":
+			stage.burst(e.p,Color("ffc272"),1.)
+			if e.time-last_said>10. and ui.page=="game":
+				ui.flash(sim.village.tell(book,{kind=e.detail.mode,a=e.detail.chef,b=e.detail.guest}))
+				last_said = e.time
+		else:
+			ui.flash(book.t(e.kind))
+			sound("build" if e.kind=="life.open" else "bell")
+		return
 	if e.kind=="road.changed":
 		sound("earth")
 		return
@@ -593,8 +636,8 @@ func _input(event):
 			else:
 				start_lab()
 			return
-		if event.keycode in [KEY_J,KEY_I,KEY_TAB,KEY_R] and (ui.page=="game" or ui.page in ui.SECTIONS):
-			var section = {KEY_J:"watch",KEY_I:"island",KEY_TAB:"powers",KEY_R:"council"}[event.keycode]
+		if event.keycode in [KEY_J,KEY_I,KEY_TAB,KEY_R,KEY_L] and (ui.page=="game" or ui.page in ui.SECTIONS):
+			var section = {KEY_L:"life",KEY_J:"watch",KEY_I:"island",KEY_TAB:"powers",KEY_R:"council"}[event.keycode]
 			if section=="powers" and ui.page=="game":
 				ui.power = tool
 			if section=="island" and stage.resident>=0:
@@ -711,6 +754,15 @@ func _unhandled_input(event):
 		if stage.valid and ui.hud.works.click(event):
 			return
 		var selected = book.actions[tool]
+		if "invite" in selected.effects:
+			if stage.resident<0:
+				ui.flash(book.t("bar.target"))
+			elif cook<0:
+				cook = stage.resident
+				ui.update()
+			elif action(sim.s.folk[stage.resident].p,stage.resident,{chef=cook}):
+				choose("core:hand")
+			return
 		if "graft" in selected.effects:
 			var id := tree_at(event.position)
 			if id>=0:

@@ -268,7 +268,7 @@ func tick(sim,dt:float):
 			break
 	var delta:Vector2 = look-w.ship
 	if delta.length()>.01:
-		w.angle = rotate_toward(w.angle,atan2(delta.x,delta.y),step*2.6)
+		w.angle = wrapf(rotate_toward(w.angle,atan2(delta.x,delta.y),step*2.6),-PI,PI)
 	var remaining:float = w.ship.distance_to(w.course[-1])
 	var limit := minf(cruise,sqrt(7.*remaining))
 	w.velocity = move_toward(w.velocity,limit,step*3.5)

@@ -1,6 +1,8 @@
 extends "res://interface/skin.gd"
 
-const SECTIONS = ["powers","island","council","watch"]
+const SECTIONS = ["powers","island","life","council","watch"]
+var house_id := -1
+var village_page
 const SETTINGS = {
 	"ui.hud":["language","size","compact","goals","tips","contrast","motion"],
 	"ui.input":["layout","swap","speed"],
@@ -166,14 +168,18 @@ func show_page(key:String):
 	var col = stack(margin,false,12)
 	if key in SECTIONS:
 		var nav = stack(col,true,12)
-		for entry in [["powers","book","ui.powers","Tab"],["island","seal","ui.isle","I"],["council","seal","c.title","R"],["watch","watch:guide","watch","J"]]:
-			tile(nav,entry[1],t(entry[2])+"    "+entry[3],show_page.bind(entry[0]),207,49,26,17).set_active(key==entry[0])
+		for entry in [["powers","book","ui.powers","Tab"],["island","seal","ui.isle","I"],["life","kitchen","life","L"],["council","seal","c.title","R"],["watch","watch:guide","watch","J"]]:
+			tile(nav,entry[1],t(entry[2])+"    "+entry[3],show_page.bind(entry[0]),165,49,23,16).set_active(key==entry[0])
 		spacer(nav)
 		button(nav,t("skip")+"   Esc",back,false,134,16)
 		rule(col)
 		var content = stack(col,true)
 		content.size_flags_vertical = Control.SIZE_EXPAND_FILL
-		if key=="council":
+		if key=="life":
+			village_page = preload("res://interface/village_page.gd").new()
+			content.add_child(village_page)
+			village_page.setup(self)
+		elif key=="council":
 			var council = preload("res://interface/council_page.gd").new()
 			content.add_child(council)
 			council.setup(self)
@@ -599,7 +605,9 @@ func admin(col):
 			button(extra,t(k),app.adjust.bind(0,k),false,190)
 		button(extra,t("watch.launch"),app.watch_lab,false,190)
 		button(extra,t("orch.launch"),app.orchard_lab,false,181)
-		button(col,t("cargo.lab"),app.watch_lab.bind(true),false,320,16)
+		var trials = stack(col,true)
+		button(trials,t("cargo.lab"),app.watch_lab.bind(true),false,340,16)
+		button(trials,t("life.lab"),app.village_lab,false,262,16)
 	elif admin_tab==1:
 		var select := OptionButton.new()
 		col.add_child(select)

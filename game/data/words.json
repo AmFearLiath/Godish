@@ -1,4 +1,408 @@
 {
+	"life.news.share.0": {
+		"de": "{b} ließ sich von {a} bedienen. Der Löffel zuckte noch zweimal Richtung Herd.",
+		"en": "{b} let {a} do the cooking. The spoon still twitched towards the stove twice."
+	},
+	"life.news.share.1": {
+		"de": "{b} lobte den Nachtisch. {a} hatte noch gar keinen gemacht.",
+		"en": "{b} praised the pudding. {a} hadn’t made any yet."
+	},
+	"life.news.share.2": {
+		"de": "{b} hob die Hälfte für einen Freund auf. {a} bekam sie zurück.",
+		"en": "{b} saved half for a friend. It went straight back to {a}."
+	},
+	"life.news.share.3": {
+		"de": "{b} bat {a} um das Rezept. „Was da war“ gilt jetzt als Mengenangabe.",
+		"en": "{b} asked {a} for the recipe. “Whatever was left” is now a unit of measure."
+	},
+	"life.news.share.4": {
+		"de": "{b} aß bei {a}. „Gute Suppe. Den Topf kriegen wir morgen wieder voll.“",
+		"en": "{b} ate at {a}’s. “Good soup. We can fill the pot again tomorrow.”"
+	},
+	"life.news.share.5": {
+		"de": "{b} nahm bei {a} nur einen Nachschlag. Es waren Zeugen da.",
+		"en": "{b} only asked {a} for seconds once. There were witnesses."
+	},
+	"life.news.meet.1": {
+		"de": "{a} fragte {b}, wo es hier schön sei. „Neben dem Essen.“",
+		"en": "{a} asked {b} for a scenic spot. “Next to the food.”"
+	},
+	"life.news.meet.2": {
+		"de": "{b} bot {a} Hilfe beim Tragen an. Es ging um ein Geheimnis.",
+		"en": "{b} offered to help {a} carry a burden. It was a secret."
+	},
+	"life.news.meet.3": {
+		"de": "{a} fragte {b} nach dem Weg. Die Antwort hatte drei Kapitel.",
+		"en": "{a} asked {b} for directions. The answer had three chapters."
+	},
+	"life.news.meet.4": {
+		"de": "{a} und {b} teilten sich die Arbeit. Das Teilen ist erledigt.",
+		"en": "{a} and {b} split the work. At least the splitting is done."
+	},
+	"life.news.meet.5": {
+		"de": "{a} grüßte {b} zuerst. {b} legt Wert auf diese Reihenfolge.",
+		"en": "{a} greeted {b} first. {b} insists that detail be recorded."
+	},
+	"life.news.levy.0": {
+		"de": "{b} kratzte den Topf aus. {a} soll dir sagen, wie das klingt.",
+		"en": "{b} scraped the pot. {a} has to tell you what that sounds like."
+	},
+	"life.news.levy.1": {
+		"de": "{b} zählte nach. „Zehnt heißt, ich kriege neun.“ {a} schwieg.",
+		"en": "{b} did the maths. “A tithe means I keep nine.” {a} said nothing."
+	},
+	"life.news.levy.2": {
+		"de": "{b} fragte {a}, wessen Portion du morgen nimmst. Für einen Freund.",
+		"en": "{b} asked {a} whose share you’re taking tomorrow. Asking for a friend."
+	},
+	"life.news.levy.3": {
+		"de": "{b} erklärte {a} den Unterschied zwischen Teilen und Verschwindenlassen.",
+		"en": "{b} taught {a} the difference between sharing and making things disappear."
+	},
+	"life.news.levy.4": {
+		"de": "{b} verlangte von {a} eine Quittung. Für die Steuererklärung im Jenseits.",
+		"en": "{b} demanded a receipt from {a}. For the tax return in the afterlife."
+	},
+	"life.news.levy.5": {
+		"de": "{b} gab {a} den leeren Teller zurück. „Für dein nächstes Fest. Schon gedeckt.“",
+		"en": "{b} returned the empty plate to {a}. “For your next feast. Already served.”"
+	},
+	"life.news.friends": {
+		"de": "{a} nennt {b} jetzt einen Freund. Die Gegenseite wurde nicht befragt.",
+		"en": "{a} now calls {b} a friend. The other party was not consulted."
+	},
+	"life.news.truce": {
+		"de": "{a} hat {b} verziehen. Beide bestreiten das unter Eid.",
+		"en": "{a} forgave {b}. Both deny it under oath."
+	},
+	"life.news.feud": {
+		"de": "{a} will mit {b} nichts mehr zu tun haben. Außer bei der Erbfolge.",
+		"en": "{a} wants nothing more to do with {b}. Except in matters of inheritance."
+	},
+	"diners": {
+		"de": "Verschiedene Tischgäste",
+		"en": "Different diners"
+	},
+	"core:invite": {
+		"de": "Tischruf",
+		"en": "Dinner bell"
+	},
+	"core:invite.tip": {
+		"de": "Erst Koch, dann Gast anklicken. Sobald beide frei sind, bekommen sie 90 Sekunden lang Vorrang an der nächsten Küche.",
+		"en": "Click a cook, then a guest. For 90 seconds the pair takes priority at the next kitchen when both are free."
+	},
+	"life.choose": {
+		"de": "Wer soll kochen?",
+		"en": "Who should cook?"
+	},
+	"life.pick": {
+		"de": "{name} kocht. Wer soll kosten?",
+		"en": "{name} cooks. Who dares taste?"
+	},
+	"life.invited": {
+		"de": "{a} kocht für {b}, sobald beide frei sind.",
+		"en": "{a} will cook for {b} when both are free."
+	},
+	"life.expire": {
+		"de": "Die Einladung ist abgelaufen. Beide behaupten, sie nie erhalten zu haben.",
+		"en": "The invitation expired. Both deny ever receiving it."
+	},
+	"life.nohome": {
+		"de": "Baue zuerst eine Küche unter L ein.",
+		"en": "Add a kitchen under L first."
+	},
+	"life.pair": {
+		"de": "Wähle zwei verschiedene Personen.",
+		"en": "Pick two different people."
+	},
+	"life.next": {
+		"de": "Tischruf ab 6 verschiedenen Gästen",
+		"en": "Dinner bell after 6 different diners"
+	},
+	"life.lab": {
+		"de": "Gerüchteküche testen",
+		"en": "Test the village kitchen"
+	},
+	"life.wait": {
+		"de": "Vorgemerkt   ·   {a} und {b}",
+		"en": "Invited   ·   {a} and {b}"
+	},
+	"life": {
+		"de": "Dorfleben",
+		"en": "Village life"
+	},
+	"life.title": {
+		"de": "Die Gerüchteküche",
+		"en": "The Rumour Mill"
+	},
+	"life.tag": {
+		"de": "Wer mit wem isst",
+		"en": "Who eats with whom"
+	},
+	"life.story": {
+		"de": "Die Insel erinnert sich",
+		"en": "The island remembers"
+	},
+	"life.none": {
+		"de": "Noch schweigt das Dorf. Genieß es.",
+		"en": "The village is still quiet. Enjoy it."
+	},
+	"life.day": {
+		"de": "Tag {d}",
+		"en": "Day {d}"
+	},
+	"life.fetch": {
+		"de": "Holt Zutaten",
+		"en": "Gathering ingredients"
+	},
+	"life.bring": {
+		"de": "Bringt Obst zur Küche",
+		"en": "Carrying fruit to the kitchen"
+	},
+	"life.visit": {
+		"de": "Geht zu Tisch",
+		"en": "Going to dinner"
+	},
+	"life.open": {
+		"de": "Die Gerüchteküche öffnet. L zeigt, wer den Löffel hält.",
+		"en": "The kitchen opens. Press L to see who holds the spoon."
+	},
+	"life.rule": {
+		"de": "Neue Tischordnung ab dem nächsten Essen.",
+		"en": "New table rules apply from the next meal."
+	},
+	"life.served": {
+		"de": "Gemeinsames Essen",
+		"en": "Shared meal"
+	},
+	"life.tribute": {
+		"de": "Drei Gäste! Opferbrot und Zehnt sind jetzt unter L verfügbar.",
+		"en": "Three diners! Press L to unlock the offering and tithe menus."
+	},
+	"life.truce": {
+		"de": "Der Friedensschmaus ist frei. Jetzt essen auch Feinde vom selben Teller.",
+		"en": "Peace suppers unlocked. Enemies can share a plate."
+	},
+	"life.unlock": {
+		"de": "Zwei Leute kennen dich. L öffnet die Gerüchteküche.",
+		"en": "Two islanders know you. Press L to open the village kitchen."
+	},
+	"life.meet": {
+		"de": "Kontakt zu Bewohnern",
+		"en": "Known islanders"
+	},
+	"life.need": {
+		"de": "Schenke etwas oder erschrecke jemanden. Zwei Leute müssen dich kennen. Eine fertige Langhütte braucht vier Holz für Herd und Tisch.",
+		"en": "Give a gift or scare someone. Two people must know you. A finished longhouse needs four timber for a hearth and table."
+	},
+	"life.cost": {
+		"de": "Küche einbauen   ·   {n} Holz",
+		"en": "Add kitchen   ·   {n} timber"
+	},
+	"life.missing": {
+		"de": "Noch keine fertige Langhütte",
+		"en": "No finished longhouse yet"
+	},
+	"life.select": {
+		"de": "Langhütte {n} von {max}",
+		"en": "Longhouse {n} of {max}"
+	},
+	"life.focus": {
+		"de": "Zum Haus",
+		"en": "Locate"
+	},
+	"life.build": {
+		"de": "Langhütte bauen",
+		"en": "Build longhouse"
+	},
+	"life.promise": {
+		"de": "Ein freier Koch, ein Gast und ein Stück Obst. Das Dorf holt die Zutaten selbst. Geschenke bleiben den Beschenkten vorbehalten. Die Betten bleiben im Haus.",
+		"en": "One free cook, one guest and a piece of fruit. Villagers fetch the ingredients themselves. Gifts stay with their recipients. The beds stay in the house."
+	},
+	"life.total": {
+		"de": "{n} Essen  ·  {g} verschiedene Gäste",
+		"en": "{n} meals  ·  {g} different diners"
+	},
+	"life.working": {
+		"de": "{a} kocht für {b}  ·  {mode}",
+		"en": "{a} is cooking for {b}  ·  {mode}"
+	},
+	"life.busy": {
+		"de": "Zwei Leute brauchen Zeit und Kraft. Hunger und Arbeit gehen vor.",
+		"en": "Two villagers need time and energy. Hunger and work come first."
+	},
+	"life.food": {
+		"de": "Kein freies Obst im Umkreis von 14 m. Eine Mühle oder ein Obstbaum hilft.",
+		"en": "No spare fruit within 14 m. A mill or orchard can help."
+	},
+	"life.path": {
+		"de": "Zugang unterbrochen. Prüfe den Weg zur Tür und zum Obst.",
+		"en": "Route interrupted. Check the path to the door and fruit."
+	},
+	"life.full": {
+		"de": "Alle satt oder selbst auf Futtersuche. Der Topf wartet.",
+		"en": "Everyone is full or foraging. The pot can wait."
+	},
+	"life.ready": {
+		"de": "Der Tisch ist gedeckt. Schließe das Buch, damit das Dorf weiterlebt.",
+		"en": "The table is set. Close the book to let the village carry on."
+	},
+	"life.rest": {
+		"de": "Die Küche räumt ab. Gleich ist wieder Platz.",
+		"en": "Clearing the table. There will be room shortly."
+	},
+	"life.share": {
+		"de": "Freie Tafel",
+		"en": "Open table"
+	},
+	"life.offer": {
+		"de": "Opferbrot",
+		"en": "Offering"
+	},
+	"life.levy": {
+		"de": "Zehnt",
+		"en": "Tithe"
+	},
+	"life.peace": {
+		"de": "Friedensschmaus",
+		"en": "Peace supper"
+	},
+	"life.share.tip": {
+		"de": "Beide essen sich satt und lernen einander schätzen. Erfahrene Köche machen größere Portionen.",
+		"en": "Both eat well and grow closer. Experienced cooks stretch the portions."
+	},
+	"life.offer.tip": {
+		"de": "Eine kleine Portion für dich. +6 Essenz und mehr Respekt. Der Gast bekommt etwas weniger.",
+		"en": "A small share for you. +6 essence and more respect. The guest eats a little less."
+	},
+	"life.levy.tip": {
+		"de": "Du bekommst +11 Essenz. Der Gast bekommt weniger, fürchtet dich und gibt dem Koch die Schuld.",
+		"en": "You get +11 essence. The guest gets less, fears you and blames the cook."
+	},
+	"life.peace.tip": {
+		"de": "Bevorzugt zerstrittene Paare, auch ohne Hunger. Beide legen einen Teil ihres Grolls ab.",
+		"en": "Prioritises rivals, even when full. Both let go of some resentment."
+	},
+	"life.first": {
+		"de": "Opferbrot und Zehnt ab 3 verschiedenen Gästen",
+		"en": "Offering and tithe after 3 different diners"
+	},
+	"life.second": {
+		"de": "Frieden ab 5 Essen und 4 verschiedenen Gästen",
+		"en": "Peace after 5 meals and 4 different diners"
+	},
+	"life.master": {
+		"de": "Alle Tischordnungen gelernt",
+		"en": "All table rules learned"
+	},
+	"life.host": {
+		"de": "Den Ausbau und die Tischordnung bestimmt der Gastgeber.",
+		"en": "Only the host can add a kitchen or set the rules."
+	},
+	"life.book": {
+		"de": "L  ·  Dorfleben",
+		"en": "L  ·  Village life"
+	},
+	"life.chef": {
+		"de": "Gekocht {n}×  ·  Zu Gast {g}×",
+		"en": "Cooked {n}×  ·  Dined {g}×"
+	},
+	"life.fond": {
+		"de": "Mag {name}",
+		"en": "Likes {name}"
+	},
+	"life.rival": {
+		"de": "Groll auf {name}",
+		"en": "Resents {name}"
+	},
+	"life.alone": {
+		"de": "Noch keine engen Bindungen",
+		"en": "No close ties yet"
+	},
+	"life.trait0": {
+		"de": "Fürsorglich. Steht oft als Erste am Herd.",
+		"en": "Caring. Often the first to volunteer as cook."
+	},
+	"life.trait1": {
+		"de": "Gefräßig. Streitet hungrig und macht Umwege für Pflaumen.",
+		"en": "Greedy. Picks fights when hungry and detours for plums."
+	},
+	"life.trait2": {
+		"de": "Nachtragend. Nimmt sich das Leid von Freunden zu Herzen.",
+		"en": "Brooding. Takes the suffering of friends to heart."
+	},
+	"life.trait3": {
+		"de": "Lehrmeisterin. Bringt neuen Gästen das Kochen bei.",
+		"en": "Mentor. Teaches new guests to cook."
+	},
+	"life.trait4": {
+		"de": "Pragmatiker. Räumt schneller ab, besonders eifrig beim Zehnt.",
+		"en": "Pragmatist. Clears up quickly and volunteers for tithe duty."
+	},
+	"life.trait5": {
+		"de": "Stolz. Verzeiht einen leeren Teller nur schwer.",
+		"en": "Proud. Finds it hard to forgive an empty plate."
+	},
+	"life.envy": {
+		"de": "Andere kriegen Obst. Ich kriege Einsicht.",
+		"en": "Others get fruit. I get perspective."
+	},
+	"life.witness": {
+		"de": "Du hast jemanden erschreckt, den ich mag.",
+		"en": "You scared someone I like."
+	},
+	"life.gloat": {
+		"de": "Dein Urteil traf ausnahmsweise die richtige Person.",
+		"en": "For once your judgement fell on the right person."
+	},
+	"life.admire": {
+		"de": "Du hast dich um jemanden gekümmert, den ich mag.",
+		"en": "You helped someone I care about."
+	},
+	"life.news.meet": {
+		"de": "{a} und {b} kamen ins Gespräch. Beide haben überlebt.",
+		"en": "{a} and {b} had a chat. Both survived."
+	},
+	"life.news.argue": {
+		"de": "{a} und {b} stritten um den letzten Bissen. Es gab keinen.",
+		"en": "{a} and {b} fought over the last bite. There wasn’t one."
+	},
+	"life.news.share": {
+		"de": "{a} teilte das Essen mit {b}. Sogar die bessere Hälfte.",
+		"en": "{a} shared a meal with {b}. Even the better half."
+	},
+	"life.news.offer": {
+		"de": "{a} buk Opferbrot. {b} durfte die Krümel behalten.",
+		"en": "{a} baked an offering. {b} got to keep the crumbs."
+	},
+	"life.news.levy": {
+		"de": "{b} sah den Zehnt. Du bekamst den größten Teil, {a} die Schuld.",
+		"en": "{b} saw the tithe. You got the biggest share. {a} got the blame."
+	},
+	"life.news.peace": {
+		"de": "{a} und {b} begruben das Kriegsbeil. Den Löffel behielten sie.",
+		"en": "{a} and {b} buried the hatchet. They kept the spoon."
+	},
+	"life.news.envy": {
+		"de": "{a} sah, wie du {b} halfst. Die Liste deiner Lieblinge wird länger.",
+		"en": "{a} saw you help {b}. The list of favourites grows."
+	},
+	"life.news.witness": {
+		"de": "{a} sah, was du {b} angetan hast. Beten ab jetzt mit offenen Augen.",
+		"en": "{a} saw what you did to {b}. Eyes open during prayers from now on."
+	},
+	"life.news.gloat": {
+		"de": "{a} sah, wie du {b} erschreckt hast. Endlich Gerechtigkeit.",
+		"en": "{a} saw you scare {b}. Justice at last."
+	},
+	"life.news.admire": {
+		"de": "{a} hat sich gemerkt, dass du {b} geholfen hast.",
+		"en": "{a} remembers that you helped {b}."
+	},
+	"life.news.lesson": {
+		"de": "{a} zeigte {b}, wie man aus einem Apfel zwei Portionen macht.",
+		"en": "{a} taught {b} how to make two portions out of one apple."
+	},
 	"save.error": {
 		"de": "Speichern fehlgeschlagen. Prüfe freien Speicherplatz und Schreibzugriff.",
 		"en": "Save failed. Check free disk space and write access."

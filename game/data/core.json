@@ -22,6 +22,9 @@
 		"cap": 100,
 		"ripen": 12,
 		"harvest": 48,
+		"kitchen": 4,
+		"supper": 28,
+		"hearing": 4.5,
 		"balance_gap": 6
 	},
 	"names": [
@@ -339,6 +342,24 @@
 			"radius": 1.65,
 			"need": {
 				"post": 1
+			}
+		},
+		"core:invite": {
+			"type": "grove",
+			"effects": [
+				"invite"
+			],
+			"context": "resident",
+			"group": "core:folk",
+			"glyph": "kitchen",
+			"asset": "orbit",
+			"icon": "◇",
+			"sfx": "bell",
+			"cost": 0,
+			"power": 1,
+			"radius": 1.55,
+			"need": {
+				"diners": 6
 			}
 		}
 	},

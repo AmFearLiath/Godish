@@ -46,6 +46,10 @@ func begin():
 			link.request("council.guild",Vector2.ZERO,-1)
 		elif phase==8 and code=="denied" and sim.s.council.marks==1:
 			print("PASS shared council and host-only spending")
+			phase = 13
+			link.request("life.open",Vector2.ZERO,sim.s.houses.front().id)
+		elif phase==13 and code=="denied":
+			print("PASS guest cannot set kitchen rules")
 			phase = 2
 		elif phase==5 and code=="denied":
 			print("PASS guest read-only after rejoin")
@@ -58,7 +62,7 @@ func _process(_dt):
 		printerr("timeout ",phase)
 		quit(1)
 	if host:
-		if link.received==1 and phase==0:
+		if link.received>=1 and phase==0:
 			sim.grant("land",true)
 			sim.grant("road",true)
 			sim.grant("sail",true)
@@ -67,6 +71,10 @@ func _process(_dt):
 			phase = 1
 		if phase==1 and sim.land.height(point)>old+.4:
 			print("PASS host confirmed terrain")
+			for m in sim.s.folk:
+				m.links.host.b = 9.
+			sim.belief.review("host")
+			sim.act("host","life.open",Vector2.ZERO,sim.s.houses.front().id)
 			phase = 2
 		if phase==2 and not link.remote:
 			phase = 3
@@ -83,8 +91,9 @@ func _process(_dt):
 		print("PASS terrain replicated")
 		phase = 12
 		link.request("core:trail",point,-1,{points=PackedVector2Array([Vector2(-2,3),Vector2(4,3)])})
-	elif phase==12 and sim.s.roads.size()==1 and sim.roads.speed(sim.land,Vector2(4,3))>1.:
+	elif phase==12 and sim.s.houses[0].has("kitchen") and not sim.land.walk(Vector2(-3,-1.5)) and sim.s.roads.size()==1 and sim.roads.speed(sim.land,Vector2(4,3))>1.:
 		print("PASS guest builds shared road")
+		print("PASS kitchen counter replicated")
 		phase = 9
 		link.request("core:hand",sim.s.folk[0].p,-1)
 	elif phase==9 and "core:patron" in sim.s.players.guest.known:

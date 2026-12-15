@@ -1,6 +1,7 @@
 extends RefCounted
 
 const Sim = preload("res://sim.gd")
+const Village = preload("res://village.gd")
 const Watch = preload("res://watch.gd")
 const LIMIT = 4000000
 
@@ -11,7 +12,7 @@ static func valid(data,book)->bool:
 	if not data is Dictionary or not data.get("state") is Dictionary or not data.get("heights") is PackedFloat32Array or not data.get("rng") is int:
 		return false
 	var s = data.state
-	if s.get("schema")!=5 or s.get("gen")!=1 or s.get("packages")!=book.versions or data.heights.size()!=97*97:
+	if s.get("schema")!=6 or s.get("gen")!=1 or s.get("packages")!=book.versions or data.heights.size()!=97*97:
 		return false
 	if not s.get("seed") is int or not s.get("uid") is String or s.get("owner")!="host" or not s.get("test") is bool:
 		return false
@@ -80,7 +81,7 @@ static func valid(data,book)->bool:
 	for b in s.houses:
 		if not book.actions.has(b.get("plan")) or book.actions[b.plan].type!="build" or not s.players.has(b.get("actor")) or not book.number(b.get("progress"),0,1) or not book.number(b.get("clock"),0,100):
 			return false
-	return preload("res://roads.gd").new().valid(s,book) and watch_valid(s,book) and book.council.valid(s,book)
+	return Village.new().valid(s,book) and preload("res://roads.gd").new().valid(s,book) and watch_valid(s,book) and book.council.valid(s,book)
 
 static func watch_valid(s,book)->bool:
 	var w = s.get("watch")
@@ -164,6 +165,10 @@ static func restore(data,book):
 		data.state.watch.donor = -1
 		data.state.watch.cargo = 0
 		data.state.watch.velocity = 0.
+	if data is Dictionary and data.get("state") is Dictionary and data.state.get("schema")==5:
+		data = data.duplicate(true)
+		data.state.schema = 6
+		data.state.life = Village.initial(book.names.size())
 	if not valid(data,book):
 		return null
 	var sim = Sim.new()

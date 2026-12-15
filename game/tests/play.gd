@@ -11,7 +11,10 @@ func check(ok,label:String):
 		print("PASS ",label)
 
 func snap(key:String):
-	if shots and not key.begins_with("bar-") and key not in ["oath","ui-powers","ui-compact","ui-hud","ui-island"] and not ("council" in OS.get_cmdline_user_args() and key=="council") and not ("ui" in OS.get_cmdline_user_args() and key.begins_with("ui-")) and not ("watch" in OS.get_cmdline_user_args() and key.begins_with("watch")) and not "full" in OS.get_cmdline_user_args():
+	if shots and "kitchen" in OS.get_cmdline_user_args() and not key.begins_with("life-") and key not in ["ui-island","ui-powers","bar-supply"]:
+		await get_tree().create_timer(.09).timeout
+		return
+	if shots and not key.begins_with("life-") and not key.begins_with("bar-") and key not in ["oath","ui-powers","ui-compact","ui-hud","ui-island"] and not ("council" in OS.get_cmdline_user_args() and key=="council") and not ("ui" in OS.get_cmdline_user_args() and key.begins_with("ui-")) and not ("watch" in OS.get_cmdline_user_args() and key.begins_with("watch")) and not "full" in OS.get_cmdline_user_args():
 		await get_tree().create_timer(.08).timeout
 		return
 	await get_tree().create_timer(.34 if shots else .06).timeout
@@ -66,7 +69,7 @@ func layout_checks(app):
 					if button.is_visible_in_tree() and not screen.encloses(button.get_global_rect()):
 						controls_ok = false
 						printerr("CONTROL ",lang,button.name,button.get_global_rect())
-		for key in ["menu","new","overwrite","settings","pause","rights","island","powers","council","watch","admin"]:
+		for key in ["menu","new","overwrite","settings","pause","rights","island","powers","life","council","watch","admin","save.failed"]:
 			ui.show_page(key)
 			await get_tree().process_frame
 			await get_tree().process_frame
@@ -547,6 +550,45 @@ func run(app):
 	await get_tree().create_timer(.6).timeout
 	await snap("arch")
 	app.start_lab()
+	app.village_lab()
+	await get_tree().process_frame
+	await get_tree().process_frame
+	var panel = ui.village_page
+	check(ui.page=="life" and panel.modes.size()==4 and "core:invite" in app.sim.s.players.host.known,"village lab progresses to dinner bell")
+	await tap(panel.modes.levy)
+	check(app.sim.s.houses.front().kitchen.mode=="levy","player chooses tithe")
+	await snap("life-chronicle")
+	for lang in 2:
+		ui.language()
+		await get_tree().process_frame
+		await get_tree().process_frame
+		var frame = ui.overlay.get_child(1).get_child(0)
+		check(get_viewport().get_visible_rect().encloses(frame.get_global_rect()),"village page fits "+app.book.language)
+	ui.village_page.locate(app.sim.s.houses[0].p)
+	await get_tree().create_timer(.62).timeout
+	var show_tips = ui.prefs.tips
+	ui.prefs.tips = false
+	ui.hud.hint.hide()
+	await snap("life-kitchen")
+	ui.prefs.tips = show_tips
+	press_key(KEY_L)
+	check(ui.page=="life","village shortcut")
+	ui.village_page.person(0)
+	await snap("life-person")
+	ui.back()
+	app.equip("core:invite")
+	stage.aim = Vector2.ZERO
+	stage.distance = 22.
+	stage.pitch = .86
+	await get_tree().create_timer(.42).timeout
+	for id in [0,1]:
+		var diner = app.sim.s.folk[id]
+		var at = stage.camera.unproject_position(app.sim.land.world(diner.p)+Vector3.UP*1.04)
+		click(at,true)
+		click(at,false)
+		if id==0:
+			check(app.cook==0 and app.sim.s.life.invite.is_empty(),"first click chooses cook")
+	check(app.sim.s.life.invite.get("guest")==1 and app.tool=="core:hand" and app.cook==-1,"second click invites guest and restores hand")
 	app.watch_lab(true)
 	await get_tree().process_frame
 	check(app.sim.s.test and app.sim.s.roads.size()==1 and app.sim.s.supplies.size()==1 and ui.page=="watch","supply lab isolated")

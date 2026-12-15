@@ -27,7 +27,7 @@ func setup(land):
 
 func prepare(sim):
 	var land = sim.land
-	var homes = sim.s.houses.map(func(b):return b.p)
+	var homes = sim.s.houses.map(func(b):return [b.p,b.has("kitchen")])
 	var plots = sim.s.orchard.values().map(func(tree):return tree.p)
 	var same:bool = homes==buildings and plots==trees
 	if stamp==land.revision and same:

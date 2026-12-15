@@ -31,11 +31,13 @@ func notice(m:Dictionary,actor:String,axis:String,reason:String):
 		link.f = maxf(0,link.f-2)
 	sim.react(m,"joy" if axis=="r" else "flee",2.3)
 	sim.event(reason,m.p,actor,m.id)
+	sim.village.witness(sim,m,actor,reason)
 	review(actor)
 
 func value(actor:String,key:String):
 	var sim = world.get_ref()
 	match key:
+		"diners": return sim.village.guests(sim.s)
 		"research": return sim.s.council.owned.size()
 		"post": return sim.s.post.index
 		"built": return sim.s.built

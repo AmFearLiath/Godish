@@ -225,6 +225,8 @@ func refresh():
 	if not works.panel:
 		active.position.y = size.y-140
 	var text := "   "+t(app.tool)+str(ui.price(app.tool))+"   "
+	if app.tool=="core:invite":
+		text = t("life.choose") if app.cook<0 else t("life.pick",{name=app.book.names[app.cook]})
 	if active.text!=text:
 		active.text = text
 		active.reset_size()
@@ -267,7 +269,9 @@ func update_hint(sim,player):
 			var m = sim.s.folk[app.stage.resident]
 			name_tag = app.book.names[m.id]+"   ·   "+t(m.state)
 			line = t("hunger")+" "+str(int(m.hunger))+"    "+t("ui.energy")+" "+str(int(m.energy))+"     [F]"
-			if app.book.actions[app.tool].type=="grove" and app.tool!="core:graft":
+			if app.tool=="core:invite":
+				line = t("life.trait"+str(m.id%6))
+			elif app.book.actions[app.tool].type=="grove" and app.tool!="core:graft":
 				line = ui.sponsor(m.id) if app.book.actions[app.tool].get("context")=="resident" else ui.sponsor(player.patron)
 			elif sim.s.orchard.has(m.id):
 				line += "\n"+ui.tree_line(m.id)
@@ -284,6 +288,9 @@ func update_hint(sim,player):
 				if house.p.distance_to(app.stage.point)<1.55:
 					name_tag = t(house.plan)
 					line = t(house.plan+".tip") if house.progress>=1. else t("ui.construction",{n=int(house.progress*100)})
+					if house.plan=="core:hut" and house.progress>=1.:
+						name_tag = t("life.title") if house.has("kitchen") else name_tag
+						line += "\n"+t("life.book")
 					break
 	if line=="":
 		hint.hide()

@@ -13,6 +13,7 @@ var history:Label
 var appoint:Button
 var last_status := ""
 var memory:Label
+var ties:Label
 var age := 0.
 
 func t(key:String,params:={})->String:
@@ -156,7 +157,11 @@ func person_details():
 	var portrait := Portrait.new()
 	details.add_child(portrait)
 	portrait.setup(ui,"",m.id)
-	ui.heading(details,app.book.names[m.id],30)
+	ui.heading(details,app.book.names[m.id],26)
+	var trait_text = ui.paragraph(details,t("life.trait"+str(m.id%6)),386,15,ui.HONEY)
+	trait_text.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	ties = ui.label(details,relations(m.id),14,ui.MINT)
+	ties.tooltip_text = t("life.chef",{n=app.sim.s.life.people[m.id].cooked,g=app.sim.s.life.people[m.id].ate})
 	var row = ui.stack(details,true,28)
 	for pair in [["hunger",ui.HONEY],["energy",Color("8fc59e")]]:
 		vitals[pair[0]] = ui.meter(row,"hunger" if pair[0]=="hunger" else "ui.energy",m[pair[0]],pair[1])
@@ -177,6 +182,23 @@ func person_details():
 	ui.button(commands,t("core:follow"),follow.bind(m.id),true,156,16)
 	appoint = ui.tile(commands,"pip",t("core:patron"),sponsor.bind(m.id),200,42,26,16)
 	refresh_patron(m)
+
+func relations(id:int)->String:
+	var opinions = app.sim.s.life.people[id].ties
+	var best := 0
+	var worst := 0
+	var friend := ""
+	var rival := ""
+	for other in opinions:
+		if opinions[other]>best:
+			best = opinions[other]
+			friend = t("life.fond",{name=app.book.names[other]})
+		if opinions[other]<worst:
+			worst = opinions[other]
+			rival = t("life.rival",{name=app.book.names[other]})
+	if friend=="" and rival=="":
+		return t("life.alone")
+	return friend+("   ·   " if friend!="" and rival!="" else "")+rival
 
 func memory_text(m)->String:
 	var key = m.links[app.actor].memory
@@ -226,6 +248,7 @@ func _process(dt):
 		for axis in ratings:
 			ratings[axis].text = t(axis)+" "+str(int(link[axis]))
 		memory.text = memory_text(m)
+		ties.text = relations(m.id)
 		refresh_patron(m)
 		history.visible = app.sim.s.orchard.has(m.id)
 		if history.visible:

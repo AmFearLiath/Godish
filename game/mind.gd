@@ -40,9 +40,11 @@ func step(m:Dictionary,dt:float):
 		if m.p==p:
 			m.path.remove_at(0)
 		return
+	if m.state in sim.village.DUTY:
+		return
 	if m.state in ["seek","fetch"]:
 		var x = sim.item(m.target)
-		if x and not sim.locks.has(x.id) and m.p.distance_to(x.p)<.91:
+		if x and not sim.locks.has(x.id) and not sim.village.reserved(sim.s,x.id) and m.p.distance_to(x.p)<.91:
 			sim.s.items.erase(x)
 			if x.kind=="wood":
 				m.carry = true
@@ -108,18 +110,21 @@ func step(m:Dictionary,dt:float):
 	if sim.s.wood<24 and sim.rng.randf()<.44 and find_item(m,true):
 		return
 	var dest:Vector2 = Vector2.RIGHT.rotated(sim.rng.randf()*TAU)*sim.rng.randf_range(1,8)
-	if not route(m,dest,"walk"):
-		sim.react(m,"idle",1.5)
-		m.stuck += 1
-		if m.stuck>=3:
-			m.p = Vector2.ZERO
-			m.stuck = 0
+	if not route(m,dest,"walk") and not route(m,m.p+dest*.35,"walk"):
+		m.stuck = minf(3.,m.stuck+1.)
+		sim.react(m,"idle",1.+m.stuck*.5)
 	else:
 		m.stuck = 0
 
+func appetite(m,x)->float:
+	var distance:float = m.p.distance_to(x.p)
+	if m.id==1 and x.kind=="plum":
+		distance -= 3.
+	return distance
+
 func find_item(m:Dictionary,wood:bool)->bool:
-	var options = sim.s.items.filter(func(x):return not sim.locks.has(x.id) and x.kind!="relic" and (x.kind=="wood")==wood)
-	options.sort_custom(func(a,b):return m.p.distance_squared_to(a.p)<m.p.distance_squared_to(b.p))
+	var options = sim.s.items.filter(func(x):return not sim.locks.has(x.id) and x.kind!="relic" and (x.kind=="wood")==wood and not sim.village.reserved(sim.s,x.id))
+	options.sort_custom(func(a,b):return appetite(m,a)<appetite(m,b))
 	for x in options:
 		if route(m,x.p,"fetch" if wood else "seek",x.id):
 			return true

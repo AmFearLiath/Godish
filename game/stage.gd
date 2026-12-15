@@ -272,7 +272,7 @@ func puppet(n:int)->Node3D:
 func animate(node:Node3D,m:Dictionary,dt:float):
 	var body = node.get_child(0)
 	var running:bool = m.state=="flee"
-	var walk:bool = m.state in ["walk","fetch","flee","seek"]
+	var walk:bool = m.state in ["walk","fetch","flee","seek"] or (m.state.begins_with("life.") and not m.path.is_empty())
 	var t:float = time*(12. if running else 6.7)+m.id
 	var swing := sin(t) if walk else 0.
 	var sleep:bool = m.state=="sleep"
@@ -291,12 +291,13 @@ func animate(node:Node3D,m:Dictionary,dt:float):
 		var raised:bool = (m.state=="wave" and s==1) or m.state in ["joy","pray"]
 		var angle := 1.43+.28*sin(t+s*.71) if raised else .21+.031*sin(t*.54)
 		arm.rotation.z = lerpf(arm.rotation.z,s*angle,smooth_factor)
-		arm.rotation.x = lerpf(arm.rotation.x,-.89 if m.carry or m.state=="eat" else (-.47 if raised else swing*s*.43),smooth_factor)
+		arm.rotation.x = lerpf(arm.rotation.x,-.89 if m.carry or m.state in ["eat","life.bring"] else (-.47 if raised else swing*s*.43),smooth_factor)
 		arm.get_child(0).rotation.z = lerpf(arm.get_child(0).rotation.z,s*1.03 if raised else 0.,smooth_factor)
 		arm.get_child(0).rotation.x = lerpf(arm.get_child(0).rotation.x,-.86 if raised or m.state=="eat" else (-.94 if m.carry or running else -.21),smooth_factor)
 		leg.rotation.x = lerpf(leg.rotation.x,-1.28 if sleep else -swing*s*.48,smooth_factor)
 		leg.get_child(0).rotation.x = lerpf(leg.get_child(0).rotation.x,1.55 if sleep else maxf(0,cos(t)*s)*.57*float(walk),smooth_factor)
-	body.get_child(4).visible = m.carry
+	body.get_child(4).visible = m.carry or m.state=="life.bring"
+	body.get_child(4).mesh = meshes[("plum" if m.get("ingredient")=="plum" else "fruit") if m.state=="life.bring" else "wood"]
 	body.get_child(4).position = Vector3(0,1.04,.42)
 	body.get_child(4).scale = Vector3.ONE*.65
 	body.get_child(4).rotation.y = PI*.5
@@ -452,7 +453,7 @@ func show_world(sim,dt:float,actor:String,tool:String,held:int,playing:bool,net)
 			dolls[key] = puppet(m.id)
 			dolls[key].position = land.world(m.p)
 		var d = dolls[key]
-		var mark:bool = playing and a.get("context")=="resident" and a.type=="grove" and sim.orchard.candidate(sim,actor,m.id)==""
+		var mark:bool = playing and a.get("context")=="resident" and a.type=="grove" and (tool=="core:invite" or sim.orchard.candidate(sim,actor,m.id)=="")
 		if mark and d.get_child_count()==1:
 			var halo := model("orbit",d)
 			halo.position.y = .12
@@ -491,6 +492,12 @@ func show_world(sim,dt:float,actor:String,tool:String,held:int,playing:bool,net)
 				light.omni_range = 6.
 		var home = dolls[b.id]
 		home.mesh = meshes[asset]
+		if b.has("kitchen"):
+			if home.get_child_count()==0:
+				var kitchen = preload("res://hearth.gd").new()
+				home.add_child(kitchen)
+				kitchen.build(self)
+			home.get_child(0).animate(b.kitchen,time,env.ssao_enabled)
 		home.position = land.world(b.p)
 		home.scale.y = lerpf(home.scale.y,.17+.83*b.progress,minf(1,dt*6))
 		if shrine:

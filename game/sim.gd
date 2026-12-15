@@ -3,6 +3,7 @@ const Land = preload("res://land.gd")
 const OWNER = "host"
 const GUEST = "guest"
 var land := Land.new()
+var village = preload("res://village.gd").new()
 var belief = preload("res://belief.gd").new()
 var orchard = preload("res://orchard.gd").new()
 var mind = preload("res://mind.gd").new()
@@ -30,7 +31,7 @@ func new_world(catalog,number:int):
 	future.clear()
 	rng.seed = number
 	watch.configure(book)
-	s = {watch=watch.initial(),schema=5,roads=[],supplies=PackedInt32Array(),orchard={},council=book.council.initial(),gen=1,seed=number,uid=Crypto.new().generate_random_bytes(12).hex_encode(),owner=OWNER,
+	s = {watch=watch.initial(),schema=6,life=village.initial(book.names.size()),roads=[],supplies=PackedInt32Array(),orchard={},council=book.council.initial(),gen=1,seed=number,uid=Crypto.new().generate_random_bytes(12).hex_encode(),owner=OWNER,
 		time=0.,hour=0.,wood=cfg.timber,players={},folk=[],items=[],houses=[],built=0,serial=0,
 		post=mail.initial(),events=[],sequence=0,packages=book.versions.duplicate(),test=false,shards=0,steps=0}
 	locks.clear()
@@ -52,8 +53,14 @@ func new_world(catalog,number:int):
 		spawn("relic",Vector2.RIGHT.rotated(i*TAU/3+.51)*13.)
 
 func spawn(kind:String,p:Vector2):
-	if s.items.size()>=cfg.max_objects:
-		return false
+	# Carried ingredients retain their place until served or dropped.
+	var occupied:int = s.items.size()
+	if occupied+s.houses.size()>=cfg.max_objects:
+		for house in s.houses:
+			if house.has("kitchen") and house.kitchen.job.get("packed",false):
+				occupied += 1
+		if occupied>=cfg.max_objects:
+			return false
 	s.serial += 1
 	s.items.append({id=s.serial,kind=kind,p=land.safe(p),gift="",born=s.time})
 	return true
@@ -122,6 +129,8 @@ func greet(actor:String,p:Vector2)->String:
 func act(actor:String,id:String,p:Vector2,target:=-1,options:Dictionary={})->String:
 	if not s.players.has(actor) or not p.is_finite():
 		return "invalid"
+	if id.begins_with("life."):
+		return village.order(self,actor,id,target)
 	if id=="presence":
 		return greet(actor,p)
 	if id.begins_with("council."):
@@ -141,6 +150,8 @@ func act(actor:String,id:String,p:Vector2,target:=-1,options:Dictionary={})->Str
 		return "locked"
 	if a.type=="road":
 		return roads.commit(self,actor,id,target,options)
+	if "invite" in a.effects:
+		return village.invite(self,actor,options.get("chef"),target)
 	if "graft" in a.effects:
 		return orchard.graft(self,actor,p,target)
 	if a.type=="grove":
@@ -214,11 +225,12 @@ func recycle(actor:String,p:Vector2)->String:
 			s.watch.mode = "idle"
 			s.watch.cargo = 0
 			s.watch.donor = -1
+		village.cancel(self,b)
 		s.houses.erase(b)
 		s.wood += floorf(book.actions[b.plan].cost*.5)
 		history.clear()
 		future.clear()
-		land.refresh(Rect2i(land.cell(b.p)-Vector2i(3,3),Vector2i(7,7)))
+		land.refresh(Rect2i(land.cell(b.p)-Vector2i(5,5),Vector2i(11,11)))
 		adapt(actor,false)
 		event("recycle",b.p,actor,b.plan)
 		return ""
@@ -257,6 +269,8 @@ func obstacles():
 			for x in range(-2,3):
 				if x*x+y*y<=5:
 					land.grid.set_point_solid(c+Vector2i(x,y))
+		if b.has("kitchen"):
+			land.grid.fill_solid_region(Rect2i(c+Vector2i(1,3),Vector2i(3,2)),true)
 
 func adapt(actor:String,observed:bool):
 	obstacles()
@@ -406,6 +420,7 @@ func tick(dt:float):
 			if "pray" in book.actions[b.plan].effects:
 				for player in s.players.values():
 					player.e = minf(cfg.cap,player.e+cfg.prayer)
+	village.tick(self)
 	for m in s.folk:
 		mind.step(m,dt)
 

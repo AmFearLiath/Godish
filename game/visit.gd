@@ -127,7 +127,8 @@ func frame(state:Dictionary,changes:PackedFloat32Array,p:Vector2,held:Dictionary
 	var prev = sim.s.sequence
 	var removed:bool = sim.s.houses.size()>state.houses.size()
 	var plots_changed:bool = sim.s.orchard.values().map(func(tree):return tree.p)!=state.orchard.values().map(func(tree):return tree.p)
-	var routes:bool = plots_changed or removed or sim.s.houses.size()!=state.houses.size() or state.roads!=sim.s.roads or not changes.is_empty()
+	var kitchens_changed:bool = sim.s.houses.filter(func(b):return b.has("kitchen")).size()!=state.houses.filter(func(b):return b.has("kitchen")).size()
+	var routes:bool = kitchens_changed or plots_changed or removed or sim.s.houses.size()!=state.houses.size() or state.roads!=sim.s.roads or not changes.is_empty()
 	other = p
 	sim.s = state
 	sim.locks = held
