@@ -2,6 +2,13 @@
 
 **Aktualisiert am 15.12.2026**
 
+## Götterwerkstatt und die siebte Bewohnerin
+
+- Die [Pflegepflicht](../../AGENTS.md) gehört zur Abnahme jedes neuen Spielsystems. Testkopien, Zeitsteuerung und Prüfpunkte bleiben lokal. Die Suche verknüpft Ereignisse mit spielbaren Situationen. Wer die Wirkung eines Werkzeugs isolieren möchte, erhält dafür eine geeignete Testinsel.
+- Der Küstenbund hat längere Wege geschaffen. Als erste neue Bewohnerin beantwortet Yrsa einen konkreten Wunsch aus dem Spiel. Sie kann eine Ladung Holz für das Feuer übernehmen. Ihre Hilfe ist freiwillig und abschaltbar, weil sie das Ergebnis eines Ratsauftrags verändern kann.
+- Ein Zehnt verschiebt ihre Zusage bis zum nächsten anständigen Essen. Damit bleibt eine schlechte erste Begegnung reparierbar. Die Küche kann auch ohne Tischruf einen Gast einladen.
+- Format 8 trennt die Zahl der Gründungsmitglieder von der Namensliste. Der siebte Mensch, die Sozialdaten, die bereits verbrauchte Feuerladung und der Eintritt in die Geschichte werden gemeinsam geprüft. Netzwerkpartner müssen dieselbe Version verwenden.
+
 ## Sichtbarer Fortschritt im Gezeitenatlas
 
 - Küsten werden bewusst gehoben. Ein neues Werkzeug wird sofort verfügbar. Eine bleibende Leistung vor Ort öffnet den Weg zum nächsten Gebiet. Bereits erreichte Dorfziele zählen.

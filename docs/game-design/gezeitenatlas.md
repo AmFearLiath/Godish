@@ -32,8 +32,8 @@ Der Atlas hat auf bereits gehobenen Küsten eigene Tasten für Kamerasprung, Bau
 
 ## Testen und Ausblick
 
-**F3 → Küstenausbau testen** startet im Solospiel eine eigene Testwelt mit vorbereiteten Voraussetzungen. Bau und Besiedlung bleiben dir überlassen. Die Testwelt kann deinen Spielstand nicht überschreiben.
+**F3 → Szenarien → Küstenausbau** startet im Solospiel eine eigene Testwelt mit vorbereiteten Voraussetzungen. Bau und Besiedlung bleiben dir überlassen. Die Testwelt kann deinen Spielstand nicht überschreiben.
 
-In diesem Abschnitt gibt es weiterhin sechs Bewohner und einen gemeinsamen Vorrat. Die neuen Gebiete liegen auf derselben Karte. Für den nächsten Schritt ist geplant, dass eine Bestellung aus dem Hain der Sieben die Herkunft einer zusätzlichen Portion aufdeckt. Die Spur soll von der [Gerüchteküche](geruechtekueche.md) über die Schneckenpost zu einer Fahrt führen. Diese Geschichte ist noch in Planung.
+Nach dem Küstenbund findest du im Hain [das siebte Gedeck](siebtes-gedeck.md). Vier Tischgäste und ein zugestellter Brief führen zu Yrsas Rettung.
 
 [Prüfbericht](../production/spielstand.md) · [Oberfläche](../technical/oberflaeche.md)

@@ -10,7 +10,7 @@ Gib Eydis einen Apfel. Nach dem Essen kannst du sie unter **Bewohner → Patensc
 
 Lege einen Weg vom Dorfplatz zur Tür eines Hauses und beobachte den nächsten Holztransport. Später wird auch die Schneckenpost die Abkürzung nehmen. Mit dem ersten Brief kommt ein Reis ins Dorf. Veredle Eydis’ Baum und begleite ihre erste Kiste bis zum Notfloß. Nach der Heimkehr verraten das Logbuch und ihre Biografie, was aus der Ernte geworden ist.
 
-Ein schneller Einstieg in diese letzte Etappe führt im Solo-Debugbuild über **F3 → Versorgungsfahrt und Steinweg testen**. Wähle im Logbuch **Proviant von Eydis**. Steuere das rote Floß und danach den goldenen Ankerplatz an. **J** öffnet die Karte auch unterwegs. In dieser Testwelt sind die Geländewerkzeuge der ersten drei Traditionen verfügbar. Die Werkstatt hält die Ausgangsinsel separat.
+Ein schneller Einstieg in diese letzte Etappe führt im Solo-Debugbuild über **F3 → Szenarien → Proviant & Wege**. Wähle im Logbuch **Proviant von Eydis**. Steuere das rote Floß und danach den goldenen Ankerplatz an. **J** öffnet die Karte auch unterwegs. In dieser Testwelt sind die Geländewerkzeuge der ersten drei Traditionen verfügbar. Die Werkstatt hält die Ausgangsinsel separat.
 
 ## Vom Pfad zum Steinweg
 

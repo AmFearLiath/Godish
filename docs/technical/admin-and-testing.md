@@ -1,15 +1,48 @@
-# GODISH God Mode – Ingame-Verwaltung und Test Lab
+# Götterwerkstatt · Administration und Spieltests
 
-## Spielbarer Küstentest
+**F3** startet im Solospiel mit der lokalen Godot-Entwicklungsversion eine Testkopie der laufenden Insel. **F3** wechselt zwischen Werkstatt und Testinsel. **Esc** schließt die Werkstatt und lässt die Kopie aktiv. **Test verwerfen** bringt dich zur ursprünglichen Insel zurück. Das kleine Schild in der Spielansicht zeigt die aktive Testwelt und den Zeitfaktor.
 
-**F3 → Küstenausbau testen** öffnet eine Testwelt mit einer Langhütte, Holz und vorbereiteten Voraussetzungen für die drei Küsten. Der Atlas ist mit **M** jederzeit erreichbar. `tests/coast.gd` prüft alte Höhenfelder, Gebietskosten, Ablehnungen, zwei Wege zur letzten Belohnung im Zusammenspiel mit den Szenentests sowie den Zugriff auf Straßen und See nach der Erweiterung.
+![Testfälle nach Ereignissen durchsuchen](../screens/workshop-cases.png)
 
-## Spielbarer Küchentest
+## In einer Minute ausprobieren
 
-Im Solospiel **F3 → Gerüchteküche testen** wählen. Die Testinsel baut eine Langhütte und simuliert das Dorf bis zur Freischaltung des Tischrufs, höchstens zehn Spielminuten. Über **Zum Haus** das Geschehen verfolgen. Im Testmodus bleibt das Speichern gesperrt. Die automatisierten Prüfungen in `tests/village.gd` und `tests/recovery.gd` gehören zu `tools/check.ps1`. [Prüfbericht](../production/spielstand.md)
+Wähle **F3 → Szenarien → Yrsa zu Tisch → Szenario starten**. Öffne vor dem ersten Essen mit **F3** die Werkstatt und setze einen Prüfpunkt. Auf der Testinsel öffnet **L** das Dorfleben. Stelle die Küche auf **Zehnt**. Nach dem Essen kannst du unter **F3 → Protokoll** nach `seat.refuse` suchen. Lade den Prüfpunkt und lass die Küche dieses Mal teilen. Das Ereignis `seat.learn` zeigt, dass Yrsa die Feuerwache anbietet. Für den direkten Vergleich auf See gibt es das Szenario **Yrsas Feuerwache**.
 
-## Zweck
-Ein integriertes Entwicklungs- und Adminsystem ermöglicht, **Werte einstellen, sofort im laufenden Spiel testen und reproduzierbar prüfen** zu können. Es ist kein bloßes Cheat-Menü. Von Anfang an Teil der Architektur, aber Funktionsumfang wird schrittweise ergänzt.
+## Die fünf Bereiche
+
+| Reiter | Was du dort tun kannst |
+| --- | --- |
+| Welt & Zeit | Tageszeit in Prozent des Tages einstellen, Holz und Essenz auffüllen, alle Werkzeuge freischalten, eine Ratsrunde mit drei Siegeln abrechnen, Gelände zurücknehmen oder wiederholen. Respekt, Angst, Glaube und Hunger wirken hier auf alle Bewohner. Bei laufender Fahrt kannst du die Glut ändern. |
+| Inhalte | Werkzeuge nach Name, Gruppe oder ID suchen, einzeln freischalten und benutzen oder mit passender Ausgangslage starten. Die Auswahl zeigt je nach Werkzeug Kosten, Stärke, Radius und Voraussetzungen. |
+| Bewohner | Eine Person auswählen, ihr folgen, Hunger, Kraft, Respekt, Angst und Glauben verändern, Zuneigung zu einer zweiten Person einstellen, Gegenstände ablegen und Reaktionen auslösen. Zuneigung wirkt nur in der gewählten Richtung. |
+| Szenarien | 20 vorbereitete Starts nach Name oder Ereignis-ID durchsuchen. Die rechte Seite nennt den Versuch und die zugehörigen Ereignisse. Eine neue Testinsel akzeptiert eine eigene Inselzahl. |
+| Protokoll | Die letzten 300 Einträge dieser Testumgebung filtern. Wähle eine Zeile für Nummer, Position und Details. Die Welt speichert weiterhin höchstens 48 letzte Ereignisse. |
+
+![Werkzeugwerte und direkter Einstieg](../screens/workshop-tools.png)
+
+**Freischalten & benutzen** lernt ein Werkzeug in der aktuellen Kopie. Ein Patenbaum braucht weiterhin eine Patenschaft, eine Fahrt ein Schiff. **Direkt zum Test** ersetzt die Kopie durch eine dafür eingerichtete Insel mit Werkzeugen und Vorräten. Beim Baulied steht eine Baustelle bereit. Beim Pflanzen ist bereits eine Patin bestimmt. **Übernehmen** ändert Werte in der laufenden Kopie. Ein Entwurf lässt sich ausdrücklich als `user://draft.json` exportieren und später in der Werkstatt wieder laden.
+
+**Zeitfaktor 0** hält die Testinsel an. Die Obergrenze ist 20×. In der Werkstatt selbst steht die Uhr. Die vier Tasten rechnen 0,1, 1, 10 oder 60 Sekunden in festen Zehntelsekunden vor. Dabei laufen die Spielregeln weiter. Effekte und Klänge der übersprungenen Zeit werden unterdrückt. Das Protokoll bleibt aktiv.
+
+**Prüfpunkt setzen** merkt sich eine Insel mit Landschaft, Bewohnern, Zufallszustand, Werkzeugdefinitionen, Aktionszeiten und Zeitfaktor im Speicher. **Prüfpunkt laden** funktioniert auch nach einem Szenariowechsel. **Zur Startkopie** setzt die Testwelt auf den ursprünglichen Stand zurück. Kamera, Gelände-Rückgängigliste, Protokoll, Besuchsrechte und persönliche Einstellungen gehören nicht zum Prüfpunkt. Ein neuer Prüfpunkt ersetzt den vorherigen. Beim Verlassen verfällt er.
+
+## Grenzen
+
+Reguläres Speichern und automatische Spielstandsicherung sind auf der Testinsel gesperrt. Persönliche Einstellungen wie Sprache, Schnellplätze und ausdrücklich exportierte Entwürfe können erhalten bleiben. Bei einem echten Netzwerkbesuch ist die Werkstatt gesperrt. **Besuchsrechte** probiert die Schalter lokal aus. Den tatsächlichen Austausch auf zwei Instanzen prüft `tests/visit.gd` im normalen Testlauf.
+
+Die Werkstatt bereitet echte Spielzustände vor. Eine Suche nach einem Ereignis öffnet den passenden Versuch. Das gewünschte Ergebnis hängt von den beschriebenen Handlungen ab. Einzelne Erinnerungen können direkt ausgelöst werden. Ein Ereigniseintrag allein ersetzt keine abgeschlossene Rettungsfahrt.
+
+## Verbindliche Pflege
+
+Die [Projektregel](../../AGENTS.md) gilt für jede weitere Änderung. `game/workshop.gd` liest die Werkzeuge aus dem Katalog, die Fahrten aus den Kapiteln und die Poststationen aus den Inselkoordinaten. Neue Abhängigkeiten bekommen einen Einstieg in `trial`. Neue Situationen erhalten einen Eintrag in `ROUTES`, einen Start in `prepare`, passende Texte in beiden Sprachen und einen Wirkungsnachweis. Die Oberfläche liegt in `game/interface/workbench.gd`.
+
+`tools/check.ps1` startet `tests/workshop.gd` und die Szenenprüfung `tests/play.gd`. Sie prüfen unter anderem alle registrierten Werkzeuge, die vorbereiteten Welten, fest benannte Ereignisse in den Simulationsskripten, Erinnerungen, Übersetzungen, Mausbedienung und die Trennung von Test und Spiel. Bei frei zusammengesetzten Ereignisnamen oder neuen Systemen außerhalb der geprüften Dateien muss die Zuordnung ausdrücklich ergänzt werden. Ein bestandener Katalogtest beweist keine vollständige Abdeckung aller möglichen Kombinationen.
+
+[Das siebte Gedeck](../game-design/siebtes-gedeck.md) · [Prüfbericht](../production/spielstand.md)
+
+## Langfristiger Entwurf
+
+Die folgenden Bereiche beschreiben die weitere Planung. Der heutige Funktionsumfang steht oben.
 
 ## Zugriffsmodell
 - Entwicklungsbuild: Debugwerkzeuge direkt aufrufbar.

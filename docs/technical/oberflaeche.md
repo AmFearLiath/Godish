@@ -4,6 +4,12 @@ Stand 15.12.2026 · [Start](../../README.md) · [Küstenstil](../game-design/art
 
 ![Bauauswahl über den Kategorien](../screens/bar-build.png)
 
+## Götterwerkstatt und Hain
+
+**F3** nutzt die Holzrahmen, Schriften und Aktionssymbole der übrigen Bücher. `interface/workbench.gd` hält Welt, Inhalte, Bewohner, Szenarien und Protokoll in einem Fenster. Testinsel und Prüfpunkt bleiben über die untere Leiste erreichbar. `workshop.gd` bereitet die Versuche vor. [Bedienung](admin-and-testing.md)
+
+Der Atlas zeigt nach Abschluss aller Küsten die Geschichte des siebten Gedecks auf der vorhandenen Seite des Hains. Der Kompass nennt den neuen Anlass. Die Bewohnerliste aktualisiert sich auch beim Besuch, sobald die siebte Person eintrifft. Die Feuerwache nutzt dieselbe Anzeige im Logbuch wie der Hinweis zum Nachlegen.
+
 ## Zwei Leisten am selben Platz
 
 **Alt kurz antippen** oder die Wechseltaste neben dem Buch anklicken. Die Beschriftung der Taste nennt das Ziel. Die Kategorien öffnen ihre Popups wie bisher. Die Schnellleiste zeigt die eigenen Plätze mit ihren Ziffern. Beide nutzen denselben Mittelpunkt. Zifferntasten funktionieren in beiden Ansichten. Der Eingabehandler wartet auf das Loslassen und verwirft den Wechsel bei Tastenkombinationen und Fokusverlust. `main.switch_key` definiert die Taste für Eingabe und Beschriftung gemeinsam.

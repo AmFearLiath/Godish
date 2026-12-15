@@ -19,7 +19,7 @@ Die erste Ernte ist nach zwölf Sekunden Wachstum möglich. Danach gibt es höch
 
 ## Probe und Balance
 
-In der Testkopie unter **F3 → Kernrecht testen** beginnt die Standortwahl mit Eydis. Die Insel im Speicher bleibt beim Verlassen der Werkstatt erhalten. Die Werkstatt kann den Preis und die Bedingungen anpassen. `data/core.json` enthält den Abstand für gemischte Ernten (`balance_gap`), die Wachstumsdauer (`ripen`) und die Erntefrist (`harvest`).
+In der Testkopie unter **F3 → Szenarien → Patenschaft** beginnt die Standortwahl mit Eydis. Die Insel im Speicher bleibt beim Verlassen der Werkstatt erhalten. Die Werkstatt kann den Preis und die Bedingungen anpassen. `data/core.json` enthält den Abstand für gemischte Ernten (`balance_gap`), die Wachstumsdauer (`ripen`) und die Erntefrist (`harvest`).
 
 Auf den Inseln 1, 73, 9103 und 9999999 ergab die geskriptete Gabe an Eydis mit sofortiger Standortwahl bei −3 / 1 die erste Ernte bei 17,4 Sekunden Inselzeit. Das Zentrum ist bei allen vier Seeds ähnlich flach. Der Test wechselt anschließend die Beziehung, unterbricht den Weg durch Absenken, stellt ihn wieder her und versetzt den Baum. Die erste und die bisher letzte Ernte bleiben zusammen mit der Anzahl und dem Tag der Patenschaft im Personenbuch erhalten.
 

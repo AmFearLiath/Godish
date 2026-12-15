@@ -24,7 +24,7 @@ Die Küche meldet fehlendes Obst, unpassierbare Wege, beschäftigte Bewohner ode
 
 ## Der Versuch mit Signy
 
-Wähle im Solospiel **F3 → Gerüchteküche testen**. Diese Insel ist eine Testkopie mit eingespielter Küche. Wähle **Zehnt**, dann den **Tischruf**. Lass Eydis für Signy kochen. Beobachte die beiden bei der Ausgabe und sieh anschließend unter **I** nach, was Signy von Eydis hält. Wiederhole die Einladung mit **Friedensschmaus**. Je nach Vorgeschichte reicht eine Portion zur Versöhnung.
+Wähle im Solospiel **F3 → Szenarien → Gerüchteküche**. Diese Insel ist eine Testkopie mit eingespielter Küche. Wähle **Zehnt**, dann den **Tischruf**. Lass Eydis für Signy kochen. Beobachte die beiden bei der Ausgabe und sieh anschließend unter **I** nach, was Signy von Eydis hält. Wiederhole die Einladung mit **Friedensschmaus**. Je nach Vorgeschichte reicht eine Portion zur Versöhnung.
 
 ![Streit und Versöhnung im Dorfleben](../screens/life-chronicle.png)
 

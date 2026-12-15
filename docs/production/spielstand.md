@@ -1,5 +1,26 @@
 # GODISH · Spielstand und Prüfbericht
 
+## 15.12.2026 · Götterwerkstatt und das siebte Gedeck
+
+**Spielbar auf main** ab `94c5875`, aufbauend auf `51c0610`. Für autorisierte Tests gelten die [proprietären Bedingungen](../../LICENSE). Starte **GODISH.cmd**, öffne eine Insel und drücke **F3**. Die [Anleitung zur Werkstatt](../technical/admin-and-testing.md) erklärt Prüfpunkte, Einstellungen und Grenzen. [Yrsas Geschichte](../game-design/siebtes-gedeck.md) beginnt nach dem Küstenbund unter **M → Hain der Sieben**.
+
+### Was sich testen lässt
+
+* Die [Götterwerkstatt](../screens/workshop-cases.png) verwaltet eine getrennte Testinsel. Über **Inhalte** lässt sich jedes der 27 Werkzeuge einzeln freischalten oder mit passender Ausgangslage starten. Die [Werkzeugansicht](../screens/workshop-tools.png) verwendet den Spielkatalog. Die fünf Reiter unterstützen auch Zeitsteuerung von 0 bis 20×, feste Simulationsschritte, Ressourcen, Beziehungen, Bedürfnisse, Erinnerungen, Gelände und einen durchsuchbaren Verlauf.
+* 20 Szenarien erschließen 67 Ereigniskennungen. Ein Szenario stellt die Ausgangslage bereit. Der Ausgang hängt weiterhin von Entscheidungen und Simulation ab. Die [Pflegepflicht](../../AGENTS.md) und die Prüfungen unter `tools/check.ps1` gehören zu jeder Erweiterung. Dynamisch zusammengesetzte Namen brauchen eine ausdrückliche Zuordnung.
+* [Yrsa](../screens/yrsa.png) kommt nach einer bestätigten Reservierung und erfolgreicher Rettungsfahrt dauerhaft an Land. Vier verschiedene Tischgäste und ein Brief sind nötig. Ein Essen ohne Zehnt schaltet die freiwillige Feuerwache frei. Der Gastgeber entscheidet über die Automatik. Yrsa verwendet eine abgewandelte Version des vorhandenen Figurenmodells. Die Werkstatt nutzt die Holzrahmen, Schriften und Symbole des Spiels.
+
+### Prüfung unter Godot 4.7.2 auf Windows
+
+**752 erfolgreiche Einzelprüfungen** im vollständigen lokalen Lauf mit `GODISH OK`. Darin enthalten sind 143 Prüfungen in `tests/workshop.gd`, 118 in der Spielszene und 13 beim lokalen ENet-Besuch. Zusätzlich verliefen 28 Prüfungen in einem separaten Grafiklauf auf der RTX 3060 Laptop GPU bei 1920 × 1080 erfolgreich, einschließlich sieben Bildschirmaufnahmen. Die Werkzeuge und Szenarien waren bei leerem Suchfeld vollständig sichtbar. Die Layoutprüfung umfasst beide Sprachen und alle Werkzeugansichten. Bei der Textprüfung stimmten die Platzhalter der 722 deutschen und englischen Einträge überein.
+
+* Ein erster Szenenlauf deckte einen Namenskonflikt mit dem Küchenmodell auf. `hearth.gd` ist wieder unverändert für die Küche zuständig. `seventh.gd` verwaltet die neue Geschichte. Eine weitere Korrektur sorgt dafür, dass der vorbereitete Tischruf erst nach sechs verschiedenen Gästen erfolgt.
+* Eine separate, bereits erweiterte Inselkopie aus Format 7 mit zwölf Gebäuden und 54 Mahlzeiten erreichte bei zwei Fahrten alle fünf Flöße. Yrsa kam beim ersten Mal mit, erhielt eine Mahlzeit und legte auf der zweiten Fahrt Holz nach. Nach Speicherung und erneutem Laden stimmte der Zustand überein. Das Original blieb unberührt.
+* Format 8 prüft Bewohnerzahl, soziale Daten und Dienststatus gemeinsam. Die Tests umfassen Abbruch, Zehnt und Teilen, eine fehlende Holzreserve sowie den Schutz gegen doppeltes Nachlegen nach dem Laden. Der lokale Besuch prüft weiterhin Berechtigungen und Wiedereinstieg. Eine vollständige siebte Geschichte in zwei verbundenen Fenstern wurde nicht manuell durchgespielt.
+* Die bestehende einstündige Grundsimulation mit 36.000 Schritten benötigte in diesem Lauf rund 934 ms. Die vier Langzeittests mit je zwei Küchen erreichten 189 bis 193 Essen pro Spielstunde und je 60 erfolgreiche Speicherprüfungen. Diese Zahlen gelten für das Gründungsdorf. Der neue GPU-Lauf prüfte Bedienung und Darstellung ohne gesonderte Bildratenmessung. Im eingeschränkten Headless-Prozess blieb die bekannte Meldung zum Windows-Zertifikatsspeicher bestehen.
+
+**Nächster Schritt** · Die [Roadmap](roadmap.md) sieht eine Holzreserve an der Windmühle und sichtbare Lieferungen vor. Heute greift die Wache auf den gemeinsamen Vorrat zu. Der Prüfpunkt lebt bis zum Verlassen der Werkstatt im Speicher. Die Verwaltung öffnet nur im lokalen Solospiel der Entwicklungsversion.
+
 ## 15.12.2026 · Der Gezeitenatlas
 
 **Spielbar auf main** ab `8cff8ce`, aufbauend auf `0726134`. Weiterhin gelten die [proprietären Bedingungen](../../LICENSE). Starte **GODISH.cmd** und drücke auf der Insel **M**. Im Solospiel führt **F3 → Küstenausbau testen** zu einer eigenen Welt mit Holz, einer Langhütte und den vorbereiteten Dorfzielen. [Spielregeln und Bedienung](../game-design/gezeitenatlas.md) · [Karte](../screens/coast-atlas.png) · [Bauplatz](../screens/coast-cape.png) · [Küstenbund](../screens/coast-union.png)

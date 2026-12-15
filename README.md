@@ -16,13 +16,19 @@ GODISH ist ein humorvolles, visuell ausdrucksstarkes 3D-God-Game für Solo und k
 
 Wähle „Neue Insel“ und „Erschaffen“. Ziehe eine Gruppe Äpfel zur winkenden Eydis. Mit dem Mausrad zoomst du, mit gedrückter rechter Maustaste drehst du die Kamera. F3 öffnet im Solospiel eine Testkopie. Der lokale Besuch unterstützt einen Gast auf demselben Rechner.
 
+## Götterwerkstatt und das siebte Gedeck
+
+**F3 → Inhalte** listet alle Werkzeuge. **Direkt zum Test** baut eine passende Testinsel auf. Unter **Szenarien** kannst du nach Ereignissen suchen und vorbereitete Situationen starten. Setze vorher einen Prüfpunkt, wenn du zur aktuellen Testinsel zurückkehren möchtest. [Anleitung zur Götterwerkstatt](docs/technical/admin-and-testing.md)
+
+Nach dem Küstenbund führt **M → Hain der Sieben** zu [Yrsas Geschichte](docs/game-design/siebtes-gedeck.md). Reserviere ihr einen Platz, hole sie auf einer Rettungsfahrt heim und lass sie mitessen. Über **F3 → Szenarien → Yrsa zu Tisch** kannst du beide Ausgänge ausprobieren.
+
 ## Der Gezeitenatlas
 
 ![Die drei neuen Küsten](docs/screens/coast-union.png)
 
 **M** öffnet die Karte. Hebe nach dem ersten fertigen Gebäude für sechs Holz das Fuchskap. Über die Landbrücke erreichen die Bewohner den neuen Bauplatz. Später folgen die Schieferkrone und der Hain der Sieben. In den drei Gebieten lernst du **Landzunge**, **Baulied** und **Frühlese**. Bisherige Erfolge zählen auch nach dem Laden älterer Inseln.
 
-[Gebietsziele und Werkzeugtipps](docs/game-design/gezeitenatlas.md) · Im Solospiel führt **F3 → Küstenausbau testen** zur vorbereiteten Testinsel.
+[Gebietsziele und Werkzeugtipps](docs/game-design/gezeitenatlas.md) · Im Solospiel führt **F3 → Szenarien → Küstenausbau** zur vorbereiteten Testinsel.
 
 ## Die Gerüchteküche
 
@@ -30,7 +36,7 @@ Wähle „Neue Insel“ und „Erschaffen“. Ziehe eine Gruppe Äpfel zur winke
 
 Öffne **L**, sobald zwei Bewohner dich kennen. Für vier Holz bekommt eine fertige Langhütte eine Küche. Lass sie frei ausschenken oder fordere später deinen Zehnt. Du bekommst Essenz, der Koch bekommt die Schuld. Unter **I** siehst du, wer wem das übel nimmt.
 
-Nach sechs verschiedenen Gästen schaltest du den **Tischruf** frei. Klicke erst den Koch und dann den Gast an. Für einen Probelauf mit allen Tischordnungen wähle im Solospiel **F3 → Gerüchteküche testen**.
+Nach sechs verschiedenen Gästen schaltest du den **Tischruf** frei. Klicke erst den Koch und dann den Gast an. Für einen Probelauf mit allen Tischordnungen wähle im Solospiel **F3 → Szenarien → Gerüchteküche**.
 
 [Freischaltungen, Figuren und ein Versuch mit Signy](docs/game-design/geruechtekueche.md)
 
@@ -40,7 +46,7 @@ Nach sechs verschiedenen Gästen schaltest du den **Tischruf** frei. Klicke erst
 
 Drücke **V**, um zwischen den Häusern zu fliegen. Bewohner erkennen dich wieder. Unter **Bauen → Wege** ziehst du ihren ersten Trampelpfad. Mit **Alt** wechselst du zwischen Kategorien und deinen Schnellplätzen. Im **Inselrat** kannst du mehrere Anliegen gleichzeitig anheften.
 
-Nach dem ersten Brief lässt sich ein Patenbaum veredeln. Packe die Ernte auf den Segler und bring sie zum ersten Floß. Zum Ausprobieren führt **F3 → Versorgungsfahrt und Steinweg testen** direkt zur ersten Kiste.
+Nach dem ersten Brief lässt sich ein Patenbaum veredeln. Packe die Ernte auf den Segler und bring sie zum ersten Floß. Zum Ausprobieren führt **F3 → Szenarien → Proviant & Wege** direkt zur ersten Kiste.
 
 [Bedienung, Freischaltungen und Bilder von der Küste](docs/game-design/lebenswege.md)
 
@@ -50,7 +56,7 @@ Nach dem ersten Brief lässt sich ein Patenbaum veredeln. Packe die Ernte auf de
 
 Sobald Eydis den Apfel gegessen hat, wähle **Bewohner → Patenschaft** und klicke sie an. Jetzt bestimmst du mit einem Klick auf freien Boden, wo sie den Kern pflanzt. Schau später wieder vorbei. Was am Baum wächst, hängt davon ab, wie Eydis über dich denkt.
 
-Im Solospiel bringt dich **F3 → Kernrecht testen** direkt zur Standortwahl in einer Testkopie. [Ernten, Beziehungen und die nächsten Entwicklungsschritte](docs/game-design/kernrecht.md)
+Im Solospiel bringt dich **F3 → Szenarien → Patenschaft** direkt zur Standortwahl in einer Testkopie. [Ernten, Beziehungen und die nächsten Entwicklungsschritte](docs/game-design/kernrecht.md)
 
 ## Der Inselrat
 
@@ -74,7 +80,7 @@ Drücke **R**, um drei Anliegen deines Dorfes zu sehen. Für jedes erfüllte Anl
 
 ![Ein Segler nähert sich dem Notfloß](docs/screens/watch-rescue.png)
 
-Sobald das erste Gebäude steht, öffnet **J** den Bauplan für das Leuchtfeuer. Nach dem Turmbau setzt du auf derselben Karte Kurs zu den roten Signalen. **H** folgt dem Schiff. Bringe alle Geretteten zum goldenen Ankerplatz zurück. Für eine Probefahrt in einer getrennten Testwelt wähle im Solospiel **F3 → Sturmwacht testen**.
+Sobald das erste Gebäude steht, öffnet **J** den Bauplan für das Leuchtfeuer. Nach dem Turmbau setzt du auf derselben Karte Kurs zu den roten Signalen. **H** folgt dem Schiff. Bringe alle Geretteten zum goldenen Ankerplatz zurück. Für eine Probefahrt in einer getrennten Testwelt wähle im Solospiel **F3 → Szenarien → I Nebelbank**.
 
 [Die drei Fahrten, Freischaltungen, Bilder und Testergebnisse](docs/production/sturmwacht.md)
 

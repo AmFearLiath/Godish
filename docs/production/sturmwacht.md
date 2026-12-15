@@ -13,7 +13,7 @@ Starte **GODISH.cmd** und öffne eine Insel. Baue eine Langhütte. Sobald die Be
 3. **H** bringt dich zurück zum Schiff und aktiviert das Lotsenwerkzeug. Über die Bewegungstasten löst du die Verfolgung. Durch Drehen und Zoomen kannst du den Bug im Blick behalten.
 4. Bei Annäherung nimmt der Segler Schiffbrüchige automatisch auf. Wenn alle an Bord sind, steuere den goldenen Ankerplatz an. **J** zeigt nach der Heimkehr den Bericht. **Pos1** bringt die Kamera zurück ins Dorf.
 
-Die Karte pausiert im Solospiel. Während eines lokalen Besuchs läuft die Welt weiter. **F5** speichert auch mitten auf See. Im Solospiel startet **F3 → Sturmwacht testen** eine vorbereitete Fahrt auf Insel 73. Dabei wird die aktuelle Werkstattkopie durch ein neues Testszenario ersetzt. Die reguläre Insel bleibt beim Verlassen der Werkstatt erhalten.
+Die Karte pausiert im Solospiel. Während eines lokalen Besuchs läuft die Welt weiter. **F5** speichert auch mitten auf See. Im Solospiel startet **F3 → Szenarien → I Nebelbank** eine vorbereitete Fahrt auf Insel 73. Dabei wird die aktuelle Werkstattkopie durch ein neues Testszenario ersetzt. Die reguläre Insel bleibt beim Verlassen der Werkstatt erhalten.
 
 ![Logbuch und Seekarte](../screens/watch-chart.png)
 
