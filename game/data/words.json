@@ -1,4 +1,36 @@
 {
+	"save.error": {
+		"de": "Speichern fehlgeschlagen. Prüfe freien Speicherplatz und Schreibzugriff.",
+		"en": "Save failed. Check free disk space and write access."
+	},
+	"save.failed": {
+		"de": "Speichern gescheitert",
+		"en": "Could not save"
+	},
+	"save.warning": {
+		"de": "Dein letzter Speicherstand bleibt erhalten. Ohne Speichern gehen die Änderungen seit dem letzten erfolgreichen Speichern verloren.",
+		"en": "Your last save is preserved. Leaving without saving loses changes since the last successful save."
+	},
+	"save.retry": {
+		"de": "Speichern erneut versuchen",
+		"en": "Retry saving"
+	},
+	"save.discard": {
+		"de": "Ohne Speichern beenden",
+		"en": "Quit without saving"
+	},
+	"save.menu": {
+		"de": "Ohne Speichern zum Menü",
+		"en": "Return without saving"
+	},
+	"save.recover": {
+		"de": "Neueren Spielstand fortsetzen",
+		"en": "Resume newer checkpoint"
+	},
+	"save.rescued": {
+		"de": "Neueren Spielstand gerettet. F5 übernimmt ihn dauerhaft.",
+		"en": "Newer checkpoint recovered. Press F5 to save it permanently."
+	},
 	"cargo.lab": {
 		"de": "Versorgungsfahrt und Steinweg testen",
 		"en": "Test a supply voyage and paving"

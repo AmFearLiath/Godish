@@ -149,7 +149,7 @@ func show_page(key:String):
 		create_hud()
 		return
 	Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
-	var narrow:bool = key in ["menu","new","pause","rights","connecting","watch.confirm","overwrite"]
+	var narrow:bool = key in ["menu","new","pause","rights","connecting","watch.confirm","overwrite","save.failed"]
 	veil(overlay,1 if narrow else 0)
 	if narrow:
 		front(key)
@@ -215,11 +215,12 @@ func front(key:String):
 		bare(button(row,"‹",change_slot.bind(-1),false,49,26))
 		label(row,t("slot",{n=slot}),18).custom_minimum_size.x = 195
 		bare(button(row,"›",change_slot.bind(1),false,49,26))
-		var exists := FileAccess.file_exists(app.path())
-		label(col,slot_info() if exists else t("ui.empty"),16,MINT)
+		var source = app.Archive.resume_path(app.path(),book)
+		var exists := FileAccess.file_exists(source)
+		label(col,slot_info(source) if exists else t("ui.empty"),16,MINT)
 		spacer(col,0,5)
 		if exists:
-			button(col,t("load"),app.load_slot.bind(false),true)
+			button(col,t("save.recover" if source!=app.path() else "load"),app.load_slot.bind(false),true)
 		if exists:
 			row_button(col,"core:up",t("new"),show_page.bind("new"))
 		else:
@@ -251,6 +252,10 @@ func front(key:String):
 			"watch.confirm":
 				paragraph(col,t(key),350,18,CREAM)
 				button(col,t("watch.abort"),app.order.bind("watch.abort"))
+			"save.failed":
+				paragraph(col,t("save.warning"),350,17,CREAM)
+				button(col,t("save.retry"),app.retry_leave,true)
+				button(col,t("save.discard" if app.leave_application else "save.menu"),app.leave.bind(app.leave_application,true))
 			"pause":
 				label(col,t("ui.guest" if app.net.guest else ("ui.coop" if app.net.peer else "ui.single")),16,MINT)
 				button(col,t("resume"),show_page.bind("game"),true)
@@ -267,6 +272,7 @@ func front(key:String):
 				row_button(col,"pin",t("settings"),show_page.bind("settings"))
 				if not app.lab:
 					row_button(col,"back",t("menu" if app.net.guest else "saveexit"),app.home)
+					bare(button(col,t("quit"),app.exit_game))
 			"rights":
 				paragraph(col,t("ui.right"),355)
 				for cap in ["land","build","hand","spell","sail","grove","road"]:
@@ -277,13 +283,13 @@ func front(key:String):
 	appear(centre)
 
 func begin_world():
-	if FileAccess.file_exists(app.path()):
+	if FileAccess.file_exists(app.Archive.resume_path(app.path(),book)):
 		show_page("overwrite")
 	else:
 		app.create_world()
 
-func slot_info()->String:
-	var file = FileAccess.open(app.path(),FileAccess.READ)
+func slot_info(source:String)->String:
+	var file = FileAccess.open(source,FileAccess.READ)
 	if not file or file.get_length()>app.Archive.LIMIT:
 		return t("failure")
 	var data = bytes_to_var(file.get_buffer(file.get_length()))

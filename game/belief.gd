@@ -49,7 +49,8 @@ func review(actor:String,announce:=true):
 	for axis in ["r","f","b"]:
 		p[axis] = 0.
 		for m in sim.s.folk:
-			p[axis] += m.links[actor][axis]/sim.s.folk.size()
+			p[axis] += m.links[actor][axis]
+		p[axis] = clampf(p[axis]/sim.s.folk.size(),0.,100.)
 	var warm:bool = p.r>=7
 	var cold:bool = p.f>=7
 	p.title = ("both" if cold else "kind") if warm else ("dread" if cold else "neutral")

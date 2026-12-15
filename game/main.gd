@@ -26,6 +26,7 @@ var since_save := 0.
 var testing := false
 var last_said := -20.
 var closing := false
+var leave_application := false
 var music := AudioStreamPlayer.new()
 var effects := []
 var channel := 0
@@ -125,33 +126,44 @@ func create_world():
 	save_slot(false)
 
 func load_slot(backup:bool):
-	var world = Archive.read(path()+(".bak" if backup else ""),book)
+	var source := path()+".bak" if backup else Archive.resume_path(path(),book)
+	var world = Archive.read(source,book)
 	if not world or world.s.test:
 		ui.flash(book.t("failure"))
 		return
 	activate(world)
+	if not backup and source!=path():
+		ui.flash(book.t("save.rescued"))
 
 func save_slot(announce:=true)->bool:
 	if not playing or lab or net.guest or sim.s.test:
 		return false
 	var ok = Archive.write(sim,path())
 	if announce or not ok:
-		ui.flash(book.t("saved" if ok else "failure"))
+		ui.flash(book.t("saved" if ok else "save.error"))
 	since_save = 0.
 	return ok
 
 func home():
-	if not net.guest and not save_slot(false):
-		return
-	net.close()
-	menu()
+	leave(false)
 
 func exit_game():
+	leave(true)
+
+func retry_leave():
+	leave(leave_application)
+
+func leave(application:bool,discard:=false):
 	if closing:
 		return
-	if playing and not net.guest and not lab and not save_slot(false):
+	leave_application = application
+	if not discard and playing and not net.guest and not lab and not save_slot(false):
+		ui.show_page("save.failed")
 		return
 	net.close()
+	if not application:
+		menu()
+		return
 	await drain_audio()
 	get_tree().quit()
 

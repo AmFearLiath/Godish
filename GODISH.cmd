@@ -7,10 +7,16 @@ if not exist "%engine%" (
     pause
     exit /b 1
 )
+rem Keep the importer independent of the global Godot editor and player saves.
+setlocal
+set "APPDATA=%CD%\.run\importer"
+set "LOCALAPPDATA=%CD%\.run\importer"
+if not exist "%APPDATA%" mkdir "%APPDATA%"
 "%engine%" --headless --path game --import
 if errorlevel 1 (
     pause
     exit /b 1
 )
+endlocal
 "%engine%" --path game %*
 if errorlevel 1 pause

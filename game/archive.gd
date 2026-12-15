@@ -40,7 +40,9 @@ static func valid(data,book)->bool:
 		if actor not in ["host","guest"] or not u is Dictionary or not u.get("known") is Array or u.get("title") not in ["kind","dread","neutral","both"] or "core:hand" not in u.known:
 			return false
 		for k in ["r","f","b","e"]:
-			if not book.number(u.get(k),0,100):
+			# Legacy builds accumulated six individually rounded fractions.
+			# review() recomputes these derived scores from the individual bonds.
+			if not book.number(u.get(k),0,100. if k=="e" else 100.+1e-10):
 				return false
 		for id in u.known:
 			if not book.actions.has(id):
@@ -176,20 +178,51 @@ static func restore(data,book):
 		sim.belief.review(actor,false)
 	return sim
 
+# Prefer only a verified, newer checkpoint of the same island. Never mutate
+# either candidate while showing the menu or loading a previous backup.
+static func resume_path(path:String,book)->String:
+	var chosen := path
+	var world
+	for ext in [".tmp",".pending"]:
+		var candidate:String = path+ext
+		if not FileAccess.file_exists(candidate):
+			continue
+		if FileAccess.file_exists(path) and FileAccess.get_modified_time(candidate)<FileAccess.get_modified_time(path):
+			continue
+		var copy = read(candidate,book)
+		if not copy or copy.s.test:
+			continue
+		if not world:
+			world = read(path,book)
+		if world and (copy.s.uid!=world.s.uid or copy.s.time<=world.s.time):
+			continue
+		chosen = candidate
+		world = copy
+	return chosen
+
 static func write(sim,path:String)->bool:
-	var raw := var_to_bytes(snapshot(sim))
-	var f := FileAccess.open(path+".tmp",FileAccess.WRITE)
+	var data := snapshot(sim)
+	if not valid(data,sim.book):
+		push_error("GODISH: save validation failed, previous files preserved")
+		return false
+	var raw := var_to_bytes(data)
+	if raw.size()>LIMIT:
+		return false
+	var f := FileAccess.open(path+".pending",FileAccess.WRITE)
 	if not f:
 		return false
 	f.store_buffer(raw)
 	f.flush()
+	var complete := f.get_error()==OK and f.get_length()==raw.size()
 	f.close()
-	if not read(path+".tmp",sim.book):
+	if not complete:
+		return false
+	if not read(path+".pending",sim.book):
 		return false
 	var dir := DirAccess.open(path.get_base_dir())
 	if read(path,sim.book) and dir.copy(path,path+".bak")!=OK:
 		return false
-	return dir.rename(path+".tmp",path)==OK
+	return dir.rename(path+".pending",path)==OK
 
 static func read(path:String,book):
 	if not FileAccess.file_exists(path):
