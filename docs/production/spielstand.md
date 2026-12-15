@@ -1,5 +1,59 @@
 # GODISH · Spielstand und Prüfbericht
 
+## 15.12.2026 · Die Gerüchteküche und sichere Spielstände
+
+Auf `main` bauen die Spielstände ab `f5cecd8` und das Dorfleben ab `7461889` auf `87218c6` auf. [Proprietäre Lizenz für autorisierte Tests und Entwicklung](../../LICENSE) · [Anleitung und Regeln](../game-design/geruechtekueche.md) · [Entscheidungen](decisions.md) · [Roadmap](roadmap.md)
+
+**Start** über `GODISH.cmd` mit Godot 4.7.2 in `_engine`. Bei einem frischen Klon lässt sich `game/project.godot` direkt im Editor importieren und mit F5 starten. Auf der Insel öffnet **L** das Dorfleben, **I** das Inselvolk. Unter **F3 → Gerüchteküche testen** lässt sich im Solospiel eine isolierte Testinsel mit allen vier Tischordnungen öffnen. Im Labor bleibt Speichern gesperrt.
+
+**Spielbar** sind ein optionaler Küchenausbau an einzelnen Langhütten, das Holen und Teilen von Obst, sechs unterschiedliche Verhaltensweisen, persönliche Reaktionen auf Zeugenschaft, Kochpraxis und ein Tischruf für ausgewählte Paare. Die Beziehung zwischen zwei Menschen hat zwei Richtungen. Die Chronik zeigt an, wer wem etwas übel nimmt. Ein strenger Zehnt belohnt die Gottheit, während der Koch den Groll abbekommt. **Bewohner → Tischruf** wird nach sechs verschiedenen Gästen verfügbar. Zwei Klicks wählen Koch und Gast, danach ist die Hand wieder aktiv.
+
+[Aufnahme am Herd](../screens/life-kitchen.png) · [Chronik und Auswahl](../screens/life-chronicle.png) · [Persönliche Beziehungen](../screens/life-person.png) · [Kräfte](../screens/ui-powers.png)
+
+### Start, Speichern und Beenden
+
+Der Import im Startskript hat ein eigenes Editorprofil unter `.run/importer`. Anschließend gilt wieder das normale Spielerprofil. Die globalen Editoreinstellungen bleiben unverändert. Ein direkter Editorstart verwendet weiterhin das globale Profil.
+
+In älteren Spielständen konnte die Addition gerundeter Teilwerte einen Mittelwert minimal über 100 ergeben. Die Berechnung in `belief.gd` summiert jetzt vor dem Teilen. `archive.gd` toleriert beim Lesen der drei abgeleiteten Werte bis zu 0,0000000001 Punkte Überhang und berechnet sie aus den persönlichen Beziehungen neu. Die Obergrenze für Essenz bleibt strikt. Die Ausrichtung des Schiffs bleibt auch nach vielen Drehungen im gültigen Winkelbereich.
+
+Eine gültige neuere Zwischenfassung derselben Insel erscheint als **Neueren Spielstand fortsetzen**. **F5** übernimmt sie. Der nächste reguläre Speichervorgang prüft den Zustand vor dem Schreiben und liest die neue Datei vor dem Ersetzen zurück. Die bisherige gültige Hauptdatei wird als Sicherung erhalten. Bei einem Fehler im Pausenmenü oder beim Schließen kann man den Versuch wiederholen, zum Spiel zurückkehren oder ausdrücklich ohne Speichern gehen. Beim Verwerfen gehen Änderungen seit der letzten erfolgreichen Speicherung verloren.
+
+### Aufbau und Gestaltung
+
+* `village.gd` plant auf Inselzeit, reserviert Zutaten und Personen und wertet Begegnungen aus. `mind.gd` verwendet dieselben Wege wie für andere Aufträge. Bei wiederholten Fehlschlägen versucht ein Spaziergänger ein nahes Ziel und legt eine Pause ein. Der frühere Sprung zur Inselmitte entfällt.
+* Das Objektlimit berücksichtigt getragene Zutaten. Bei Panik, Abbruch oder Abriss wird eine bereits geholte Frucht wieder abgelegt. Das Wegeraster berücksichtigt den Tresen auch nach Geländeänderungen und beim lokalen Besuch. Ein Gast kann keine Küchenregeln ändern.
+* Format 6 übernimmt Formate 1 bis 5 schrittweise. Es speichert Beziehungen, letzte Ereignisse, Einladung, Zeiten und laufende Küchenaufträge. Alte Langhütten behalten ihre Funktion. Die Eigentümer entscheiden einzeln über den Ausbau.
+* `hearth.gd` erzeugt einen eigenen 3D-Anbau mit Holztresen, gestreiftem Dach, Kessel, Obst, Laterne, wechselndem Licht und Dampf bei Betrieb in der höheren Darstellung. `stage.gd` zeigt die getragene Zutat und Armbewegungen der vorhandenen Figuren. Die Buchseite in `interface/village_page.gd` verwendet die Holzrahmen und das eigene neue Symbol `art/kitchen.svg`. Keine neuen externen Modelle, Schriftarten oder Tonquellen.
+
+### Prüfungen unter Windows mit Godot 4.7.2
+
+`tools/check.ps1` endete mit **GODISH OK**. 511 erfolgreiche Einzelprüfungen im lokalen Lauf, einschließlich optionaler Prüfungen an separat gesicherten alten Inseln. Ein frischer Klon enthält keine persönlichen Spielstände. Der Start über das Startskript mit isoliertem Testprofil bestand den Wiederherstellungslauf zusätzlich ohne Parse-Fehler. Im eingeschränkten Windows-Konto meldete Godot bei Headless-Läufen weiterhin fehlenden Zugriff auf den Zertifikatsspeicher.
+
+| Prüfung | Erfolge |
+| --- | ---: |
+| Grundlogik und Neustart | 57 + 2 |
+| Sturmwacht, Inselrat und Kernrecht | 62 + 84 + 79 |
+| Wege, Lichtgestalt und Versorgung | 81 |
+| Dorfleben samt vier Langläufen | 38 |
+| Wiederherstellung, Grenzwerte und Beenden bei simuliertem Speicherfehler | 13 |
+| Spielszene einschließlich Einladungen per Mausklick | 83 |
+| Lokaler ENet-Gast und Gastgeber | 10 + 2 |
+
+In zehn Minuten mit einer Küche gelangen 17 gemeinsame Essen mit sechs verschiedenen Gästen. In einer frühen Fassung blieb ein häufiger Koch ohne eigene Einladung. Seit der Korrektur genügt für den ersten Besuch ein kleinerer Appetit. Überflutung, erneute Freigabe des Wegs, Abriss bei vollem Objektbestand, Unterbrechung und Laden bei laufender Lieferung wurden getrennt geprüft.
+
+Vier weitere Inseln liefen jeweils eine simulierte Stunde mit zwei Küchen. Je 60 Stichproben prüften die Wiederherstellung und begehbare Standorte der Bewohner. Alle 240 bestanden. Die folgenden Zeiten laufen ab Inselgründung, einschließlich der Bauphase mit vorgegebenen Vorräten und Kontakten.
+
+| Testinsel | Essen | Tischruf nach Spielsekunden |
+| --- | ---: | ---: |
+| 1 | 189 | 165,4 |
+| 73 | 191 | 188,5 |
+| 9103 | 190 | 175,3 |
+| 9999999 | 193 | 194,0 |
+
+**Separater Grafiklauf** mit Vulkan Forward+, RTX 3060 Laptop GPU, deaktiviertem VSync und 1920 × 1080. 82 Prüfungen, darunter Bildschirmränder bei vier Fenstergrößen, beide Sprachen, Aufnahmen aus dem Spiel und beide Klicks für den Tischruf. In der 300-Bilder-Kamerafahrt beim Schiff wurden durchschnittlich 221,7 Bilder/s gemessen. Mittlere Bildzeit 4,51 ms, 95. Perzentil 5,01 ms, Maximum 5,30 ms. Am Ende 342 Zeichenaufrufe und rund 304 MiB gemeldeter Grafikspeicher. Parallel liefen Headless-Tests. Diese kurze Szene erlaubt keine Aussage zur Last großer Siedlungen.
+
+**Offen** bleiben Tests mit unangeleiteten Spielern, das langfristige Verhältnis von Opferbrot zu Zehnt, große Bevölkerungen, dauerhafte Familienchroniken, automatisierte Lager und die geplante Geschichte „Das leere Gedeck“. Die persönliche Erinnerung ist bisher auf aktuelle Beziehungen, Erfahrungswerte und eine kurze Chronik begrenzt. Besuche sind weiterhin auf einen lokalen Gast beschränkt.
+
 ## 15.12.2026 · Lichtgestalt und Lebenswege
 
 Spielcode auf `main` ab `79cc151`, aufbauend auf `de80d42`. Weiterhin gelten die [proprietären Bedingungen](../../LICENSE) für autorisierte Tests und Entwicklung. Start über **GODISH.cmd**. [Spielanleitung und Freischaltungen](../game-design/lebenswege.md) · [Kernrecht und Proviant](../game-design/kernrecht.md) · [Bedienung](../technical/oberflaeche.md)

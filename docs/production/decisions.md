@@ -2,6 +2,15 @@
 
 **Aktualisiert am 15.12.2026**
 
+## Die Gerüchteküche und sichere Spielstände
+
+- Der erste funktionale Ausbau wird für jede Langhütte einzeln gekauft. Er lässt Schlafplätze, Haus und Baufortschritt bestehen. Der Ertrag konkurriert mit dem Bedarf des Dorfes. Ein zusätzlicher Währungszähler entfällt.
+- Eine Person kann die andere mögen und selbst abgelehnt werden. Nur wache Zeugen in Hörweite reagieren auf persönliche Eingriffe. Das Dorf kennt die Folgen der eigenen Erlebnisse.
+- Erstbesuche zählen mehr als Wiederholungen. Regelmäßige Köche essen bereits mit und dürfen zum ersten Mal schon mit kleinem Appetit zu Gast sein. Ein Friedensschmaus für satte Freunde verbraucht nur auf ausdrückliche Einladung Obst.
+- Unterbrochene Lieferungen geben ihre Zutat wieder frei. Auch am Objektlimit bleibt der Platz für die mitgeführte Frucht reserviert.
+- Der Importer erhält ein eigenes Profil. Spielstände werden vor dem Schreiben und nach dem Rücklesen geprüft. Eine geprüfte neuere Zwischenfassung derselben Insel kann fortgesetzt werden. Scheitert das Speichern, entscheidet der Spieler über einen erneuten Versuch, Abbruch oder bewusstes Verwerfen.
+- [Spielregeln und nächste Geschichte](../game-design/geruechtekueche.md) · [Testbericht](spielstand.md)
+
 ## Lichtgestalt und Lebenswege
 
 - Kategorien und persönliche Plätze teilen einen Ort. Ein einzelner Tastendruck wechselt die sichtbare Auswahl. Rechtsklick und Kamerazug teilen die Sekundärtaste mit einer Schwelle von vier Pixeln.

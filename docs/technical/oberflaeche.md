@@ -14,7 +14,7 @@ Stand 15.12.2026 · [Start](../../README.md) · [Küstenstil](../game-design/art
 
 Die Kategorien **Bauen, Terraformen, Aktionen, Zauber und Bewohner** bilden die erste Leiste. Ein Klick öffnet die Auswahl darüber. Ein weiterer Klick wechselt die Kategorie oder schließt sie. Das rote Holz zeigt die geöffnete Kategorie, die kleine goldene Spitze die Kategorie des ausgerüsteten Werkzeugs. Im geschlossenen Zustand steht der Werkzeugname über der Leiste. Ein Schloss verweist auf fehlende Freigaben, Mittel oder Voraussetzungen. Der Hinweis nennt den konkreten Grund. Ein Klick auf eine noch unbekannte Kraft zeigt ihre Bedingungen im Buch.
 
-Eine türkise Raute markiert neue Werkzeuge und ihre übergeordneten Kategorien bis zur Auswahl oder für höchstens eine Minute. Unter **Aktionen → Seefahrt** erscheint nach dem ersten Bau die Navigation. „An Bord“ folgt dem Segler, sobald er da ist. **Bewohner → Untersuchen** führt von Personen und Patenbäumen zur jeweiligen Biografie, von Bauten zum Bauplan und vom Schiff zur Seekarte. Bei Gegenständen erscheint ein Hinweis zur Verwendung. „Folgen“ richtet die Kamera auf eine angeklickte Person. „Patenschaft“ öffnet nach der ersten persönlichen Bindung das [Kernrecht](../game-design/kernrecht.md).
+Eine türkise Raute markiert neue Werkzeuge und ihre übergeordneten Kategorien bis zur Auswahl oder für höchstens eine Minute. Unter **Aktionen → Seefahrt** erscheint nach dem ersten Bau die Navigation. „An Bord“ folgt dem Segler, sobald er da ist. **Bewohner → Untersuchen** führt von Personen und Patenbäumen zur jeweiligen Biografie, von fertigen Langhütten ins Dorfleben, von übrigen Bauten zum Bauplan und vom Schiff zur Seekarte. Bei Gegenständen erscheint ein Hinweis zur Verwendung. „Folgen“ richtet die Kamera auf eine angeklickte Person. „Patenschaft“ öffnet nach der ersten persönlichen Bindung das [Kernrecht](../game-design/kernrecht.md).
 
 **Esc** oder der Rückpfeil geht eine Ebene zurück. Ein Klick in die Welt schließt das Popup und verbraucht diesen Klick. Beim Ablegen über der Leiste bleibt der Gegenstand am Ausgangsort. Bei vielen Einträgen blätterst du mit Pfeilen. Die Menüanimationen lassen sich in den Einstellungen abschalten.
 
@@ -32,7 +32,8 @@ Die transparente Tafel oben rechts zeigt Titel, Glaube, Respekt und Angst. Darun
 | Buch oder Tab | Kräfte nach den fünf Kategorien der Leiste. Eintrag wählen, Bedingungen und Kosten lesen und ausrüsten. |
 | Ziffern 1 bis 0 im Buch | Die ausgewählte Kraft einem Platz zuordnen. Belegt sie bereits einen Platz, tauschen die beiden Plätze. Eine neue Kraft ersetzt die bisherige Belegung. Alle Kräfte bleiben im Buch verfügbar. |
 | Ziffern 1 bis 0 auf der Insel | Zugewiesene Kraft verwenden. Eine gesperrte Kraft öffnet ihre Bedingungen. Die Standardbelegung lässt sich im Buch wiederherstellen. |
-| Siegel oder I | Inselvolk mit Dorfstand, Erinnerung, Hunger, Kraft und Bindungen. Eine Person auswählen und ihr mit der Kamera folgen. |
+| Siegel oder I | Inselvolk mit Eigenarten, Erinnerung, Hunger, Kraft, Bindungen und persönlichen Beziehungen. Eine Person auswählen und ihr mit der Kamera folgen. |
+| L | [Dorfleben](../game-design/geruechtekueche.md) mit Chronik, Hauswahl, Küchenausbau und Tischruf. |
 | R | [Inselrat](../game-design/inselrat.md) mit Anliegen, Traditionen und Festen. |
 | Schiff oder J | Logbuch, Leuchtfeuer und Seekarte. Die Karte reagiert direkt auf Kursbefehle. |
 | Esc | Schließt die aktuelle Ansicht oder öffnet die Pause. Der lokale Gastgeber simuliert während eines Besuchs weiter. |
@@ -62,10 +63,11 @@ ui.row_button(column, "watch:guide", ui.t("ui.watch"), ui.show_page.bind("watch"
 | `skin.gd` | Theme, Schriften, Rahmen, Schilder, Beschriftungen, Balken, Schaltflächen, Zeilen und Kacheln. `tile` verbindet ein Symbol mit einer Beschriftung und einem Befehl. |
 | `tile.gd` | Horizontale und vertikale Kacheln mit Fokus, Mausreaktion, Auswahl und Sperrsymbol. `set_locked` ist ein sichtbarer Hinweis. Die Simulation prüft die tatsächliche Berechtigung. |
 | `timber.gd`, `wood/` | Zehn vorberechnete Holzflächen. Godots StyleBoxTexture teilt sie in neun Bereiche. Die Ecken bleiben erhalten. Kanten und Flächen kacheln mit Anpassung. Der Cache teilt Ressourcen nach Stil, Innenabstand und Kontrast. |
-| `art/`, `emblem.gd` | 26 eigene SVG-Symbole sowie gezeichnetes Siegel, Statuszeichen und Linien. Für neue Aktions-IDs einen Eintrag in ART oder STROKES ergänzen. |
+| `art/`, `emblem.gd` | 27 eigene SVG-Symbole sowie gezeichnetes Siegel, Statuszeichen und Linien. Für neue Aktions-IDs einen Eintrag in ART oder STROKES ergänzen. |
 | `portrait.gd`, `engraving.gd` | Eigenes SubViewport mit Modell aus der Spielbibliothek, Licht und Kompassgravur. Bei reduzierter Bewegung wird das Modell einmalig gerendert. |
 | `works.gd` | Kontextregler, Höhengitter, Auswahl und Bearbeitung von Wegen sowie Abbruch eines Entwurfs. |
 | `action_bar.gd` | Liest den Kategoriebaum, filtert leere Zweige, baut die jeweilige Seite und verwaltet Eingabeflächen, Markierungen und Übergänge. |
+| `village_page.gd` | Fünfte Buchseite neben Kräften, Inselvolk, Rat und Seekarte. Die Chronik behält beim Aktualisieren die Scrollposition. Siegel führen direkt zur Biografie. Der Tischruf verwendet die bestehende Werkzeugauswahl. |
 | `hud.gd`, `ledger.gd`, `logbook.gd` im Spielordner | Spielanzeige und Buchseiten. Die ersten beiden Dateien liegen unter `interface/`. Die Seekarte bleibt eine eigenständige Eingabefläche. |
 
 Die Oberfläche verwendet installierte Systemschriften über Godots SystemFont. Unter Windows sind Georgia und Segoe UI die erste Wahl. Es werden keine Schriftdateien verteilt. Deutsche und englische Texte stehen in `game/data/words.json`. Die gezeichneten Quellen stammen aus dem Projekt. Die Holzflächen lassen sich aus dem Projektstamm mit `_engine\Godot_v4.7.2-stable_win64_console.exe --headless --path game --script F:/Godish/tools/timber.gd` neu erzeugen. Danach Godot importieren. Bei einem anderen Projektpfad den absoluten Skriptpfad anpassen.

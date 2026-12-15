@@ -40,6 +40,10 @@ Drei Kisten sind das gemeinsame Limit, einschließlich einer ungeöffneten Kiste
 
 Die Lagergrenze und dieselbe Erntefrist wie bei der freien Ernte begrenzen den Ertrag. Das Dorf verzichtet auf eine physische Frucht, die sonst Hunger, eine persönliche Gabe oder die Post bedienen könnte. Der Rat vergibt dafür keine zusätzlichen Siegel. In Format 5 bleiben Reihenfolge und Herkunft der Vorräte sowie die aktuelle Ladung erhalten.
 
+## Eine dritte Verwendung für die Ernte
+
+Die [Gerüchteküche](geruechtekueche.md) holt loses Obst aus der Umgebung. Was gerade in einer Küche verarbeitet wird, fehlt als Gabe für die Post. Mit der Veredelung legst du die künftigen Ernten für Fahrten zurück. Wer alle Bäume umstellt, kann die Küchen weiterhin mit wildem Obst und Früchten aus Mühlen versorgen.
+
 ## Nächster Versuch im Inselrat
 
 Prüfen, ob nach zwei Fahrten die Namen der Paten im Gedächtnis bleiben. Die sechs persönlichen Kommentare und die Zahl der erfolgreichen Fahrten sind ein erster Schritt. Für längere Geschichten soll ein wiederholt verwandelter Baum als Zeuge geladen werden. Die Frage im Rat wäre, wem die nächste Ernte zusteht, wenn am Kai eine Kiste fehlt und der Pate selbst hungrig ist. Vor einer weiteren Siegelquelle die bisherige Kurve von zehn bis fünfzehn Runden erneut messen.

@@ -16,6 +16,16 @@ GODISH ist ein humorvolles, visuell ausdrucksstarkes 3D-God-Game für Solo und k
 
 Wähle „Neue Insel“ und „Erschaffen“. Ziehe eine Gruppe Äpfel zur winkenden Eydis. Mit dem Mausrad zoomst du, mit gedrückter rechter Maustaste drehst du die Kamera. F3 öffnet im Solospiel eine Testkopie. Der lokale Besuch unterstützt einen Gast auf demselben Rechner.
 
+## Die Gerüchteküche
+
+![Dorfleben an der Langhütte](docs/screens/life-kitchen.png)
+
+Öffne **L**, sobald zwei Bewohner dich kennen. Für vier Holz bekommt eine fertige Langhütte eine Küche. Lass sie frei ausschenken oder fordere später deinen Zehnt. Du bekommst Essenz, der Koch bekommt die Schuld. Unter **I** siehst du, wer wem das übel nimmt.
+
+Nach sechs verschiedenen Gästen schaltest du den **Tischruf** frei. Klicke erst den Koch und dann den Gast an. Für einen Probelauf mit allen Tischordnungen wähle im Solospiel **F3 → Gerüchteküche testen**.
+
+[Freischaltungen, Figuren und ein Versuch mit Signy](docs/game-design/geruechtekueche.md)
+
 ## Lichtgestalt und Lebenswege
 
 ![Flug durch das Dorf](docs/screens/bar-flight.png)

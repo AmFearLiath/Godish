@@ -1,5 +1,9 @@
 # GODISH God Mode – Ingame-Verwaltung und Test Lab
 
+## Spielbarer Küchentest
+
+Im Solospiel **F3 → Gerüchteküche testen** wählen. Die Testinsel baut eine Langhütte und simuliert das Dorf bis zur Freischaltung des Tischrufs, höchstens zehn Spielminuten. Über **Zum Haus** das Geschehen verfolgen. Im Testmodus bleibt das Speichern gesperrt. Die automatisierten Prüfungen in `tests/village.gd` und `tests/recovery.gd` gehören zu `tools/check.ps1`. [Prüfbericht](../production/spielstand.md)
+
 ## Zweck
 Ein integriertes Entwicklungs- und Adminsystem ermöglicht, **Werte einstellen, sofort im laufenden Spiel testen und reproduzierbar prüfen** zu können. Es ist kein bloßes Cheat-Menü. Von Anfang an Teil der Architektur, aber Funktionsumfang wird schrittweise ergänzt.
 

@@ -1,6 +1,14 @@
 # Roadmap – vertikale, testbare Meilensteine
 
-**Stand 15.12.2026** · [Lichtgestalt und Lebenswege](../game-design/lebenswege.md) verbindet Dorfwege, Gelände, Forschung, Flug und erste Versorgungstörns. Als Nächstes sollen Erstspieler eine Abkürzung, einen Ernteeinsatz und eine Rückkehr selbst entdecken. Das Ergebnis entscheidet über die Erweiterung der persönlichen Geschichten im Rat.
+**Stand 15.12.2026** · [Die Gerüchteküche](../game-design/geruechtekueche.md) verbindet eine erste freiwillige Hauserweiterung mit persönlichen Beziehungen, Huldigung und einer gezielten Einladung. Für die nächsten Schritte gilt folgende Reihenfolge.
+
+1. **Das leere Gedeck** soll eine Geschichte aus einer normalen Ernte, einer unerklärlichen Bestellung und einer Rettungsfahrt entstehen lassen. Eine diplomatische, fürsorgliche oder erpresserische Lösung bleibt auf der Insel sichtbar. Prüfen, ob Spieler den Zusammenhang zwischen einem Urteil und dem späteren Verhalten eines konkreten Menschen erklären können.
+2. **Speicher und Haushalte** sollen auf Wunsch Vorräte schützen. Wege und Lieferungen entstehen automatisch. Ein Assistent darf nach einer einfachen Vorgabe Aufgaben übernehmen. Engpässe müssen am betroffenen Ort lesbar sein. Parallel sollen Bewohner ohne ständige Eingriffe Nahrung, Schlaf und gegenseitige Hilfe organisieren.
+3. **Familien und Feste** sollen Gastgeber, Rivalen und Nachkommen über mehrere Geschichten miteinander verbinden. Ein Eingriff bei einem persönlichen Ereignis prägt die Beteiligten und anwesende Zeugen. Erzählenswerte Erinnerungen brauchen eine dauerhafte Auswahl über die kurze Chronik hinaus.
+4. **Siedlungen und Epochen** brauchen Lasttests, örtliche Suche, abgestufte Simulation, robuste Wege und nachvollziehbare Übernahme alter Spielstände. Neue Baustile, Berufe, Schiffe, Maschinen und Produktionsketten werden pro Ort gewählt. Alte Häuser und Identitäten bleiben spielbar. Die spätere Wirtschaft soll mehrere Inseln verbinden.
+5. **Geschichtenabschluss und freies Weiterspielen** sollen dieselbe fortbestehende Welt nutzen. Entwurfsziel sind 60–80 Stunden Hauptgeschichte und insgesamt mindestens 120 Stunden mit optionalen Geschichten. Diese Größen sind langfristige Inhaltsziele. Für den heutigen Stand gibt es keine solche Spielzeitmessung. Vor jedem Ausbau prüfen wir, ob sich echte Entscheidungen und andere Verläufe ergeben. Wartezeiten zählen dabei nicht als zusätzlicher Inhalt.
+
+**Voriger Schritt** · [Lichtgestalt und Lebenswege](../game-design/lebenswege.md) verbindet Dorfwege, Gelände, Forschung, Flug und erste Versorgungstörns. Als Nächstes sollen Erstspieler eine Abkürzung, einen Ernteeinsatz und eine Rückkehr selbst entdecken. Das Ergebnis entscheidet über die Erweiterung der persönlichen Geschichten im Rat.
 
 **Grundplanung vom 13.12.2026** · P0 bis P5 sind im spielbaren Entwicklungsstand unterschiedlich weit umgesetzt. Die folgenden Punkte sind Abnahmekriterien. Der [aktuelle Bericht](spielstand.md) trennt geprüfte Funktionen und offene Arbeit.
 
