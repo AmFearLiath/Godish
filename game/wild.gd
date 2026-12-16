@@ -53,12 +53,15 @@ func objects(sim)->Dictionary:
 	all.merge(sim.s.wild.changes,true)
 	return all
 
-func site(sim,p:Vector2,all:Dictionary,skip:=-1)->bool:
-	if p.length()<2.3 or not sim.land.walk(p) or not visible(sim,["",p]) or sim.land.KEYS.any(func(k):return k.distance_to(p)<2.):
+func extent(key:String,size:float)->float:
+	return (.32 if key=="stone" else .62)*size
+
+func site(sim,p:Vector2,all:Dictionary,skip:=-1,radius:=.6)->bool:
+	if maxf(absf(p.x),absf(p.y))>30 or p.length()<2.3 or not sim.land.walk(p) or not visible(sim,["",p]) or sim.land.KEYS.any(func(k):return k.distance_to(p)<2.):
 		return false
 	for i in all:
 		var f = all[i]
-		if i!=skip and f and p.distance_squared_to(f[1])<1.38:
+		if i!=skip and f and p.distance_squared_to(f[1])<6. and p.distance_to(f[1])<radius+extent(f[0],f[2]) and visible(sim,f):
 			return false
 	return true
 
@@ -80,10 +83,11 @@ func order(sim,id:String,p:Vector2,target:int,options:Dictionary)->String:
 			if count+total>=MAX_ADDED or user.e<spec.cost:
 				break
 			var pos = p if i==0 else p+Vector2.RIGHT.rotated(i*2.4+w.next)*r*sqrt(i/ceilf(r*r*.68))
-			if not site(sim,pos,all):
-				continue
 			var key = "stone" if id=="core:rocks" else "tree"+str(sim.rng.randi_range(0,2))
-			var f = [key,pos,sim.rng.randf_range(.68,1.14),sim.rng.randf()*TAU,s.time]
+			var size = sim.rng.randf_range(.68,1.14)
+			if not site(sim,pos,all,-1,extent(key,size)):
+				continue
+			var f = [key,pos,size,sim.rng.randf()*TAU,s.time]
 			all[w.next] = f
 			w.changes[w.next] = f
 			w.next += 1
@@ -100,7 +104,7 @@ func order(sim,id:String,p:Vector2,target:int,options:Dictionary)->String:
 		return "wild.target"
 	var resource = TABLE[f[0]]
 	if id=="core:liftwild":
-		if not site(sim,p,objects(sim),target):
+		if not site(sim,p,objects(sim),target,extent(f[0],f[2])):
 			return "wild.site"
 		w.changes[target] = [f[0],p,f[2],f[3],f[4] if f.size()>4 else -GROW]
 		w.revision += 1

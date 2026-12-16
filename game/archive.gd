@@ -6,13 +6,15 @@ const Watch = preload("res://watch.gd")
 const LIMIT = 4000000
 
 static func snapshot(sim)->Dictionary:
-	return {state=sim.s.duplicate(true),heights=sim.land.heights.duplicate(),rng=sim.rng.state}
+	return {paint=sim.ground.mask.get_data(),state=sim.s.duplicate(true),heights=sim.land.heights.duplicate(),rng=sim.rng.state}
 
 static func valid(data,book)->bool:
 	if not data is Dictionary or not data.get("state") is Dictionary or not data.get("heights") is PackedFloat32Array or not data.get("rng") is int:
 		return false
+	if not preload("res://ground.gd").valid(data.get("paint")):
+		return false
 	var s = data.state
-	if s.get("schema")!=10 or s.get("gen")!=1 or s.get("packages")!=book.versions or data.heights.size()!=(Sim.Land.N+1)**2:
+	if s.get("schema")!=11 or s.get("gen")!=1 or s.get("packages")!=book.versions or data.heights.size()!=(Sim.Land.N+1)**2:
 		return false
 	if not s.get("seed") is int or not s.get("uid") is String or s.get("owner")!="host" or not s.get("test") is bool:
 		return false
@@ -34,7 +36,7 @@ static func valid(data,book)->bool:
 	for key in ["folk","items","houses","events"]:
 		if not s.get(key) is Array or s[key].size()>256:
 			return false
-	if s.folk.size() not in [book.founders,book.names.size()] or s.items.size()>book.tuning.max_objects or not s.get("players") is Dictionary or not s.players.has("host"):
+	if s.folk.size()<3 or s.folk.size()>book.names.size() or s.items.size()>book.tuning.max_objects or not s.get("players") is Dictionary or not s.players.has("host"):
 		return false
 	for actor in s.players:
 		var u = s.players[actor]
@@ -85,7 +87,7 @@ static func valid(data,book)->bool:
 			return false
 		if not book.actions.has(b.get("plan")) or book.actions[b.plan].type!="build" or not s.players.has(b.get("actor")) or not book.number(b.get("progress"),0,1) or not book.number(b.get("clock"),0,100):
 			return false
-	return preload("res://coast.gd").new().valid(s) and Village.new().valid(s,book) and preload("res://seventh.gd").new().valid(s,book) and preload("res://roads.gd").new().valid(s,book) and preload("res://craft.gd").new().valid(s,book) and watch_valid(s,book) and book.council.valid(s,book)
+	return preload("res://settlers.gd").new().valid(s,book) and preload("res://coast.gd").new().valid(s) and Village.new().valid(s,book) and preload("res://seventh.gd").new().valid(s,book) and preload("res://roads.gd").new().valid(s,book) and preload("res://craft.gd").new().valid(s,book) and watch_valid(s,book) and book.council.valid(s,book)
 
 static func watch_valid(s,book)->bool:
 	var w = s.get("watch")
@@ -172,7 +174,7 @@ static func restore(data,book):
 	if data is Dictionary and data.get("state") is Dictionary and data.state.get("schema")==5:
 		data = data.duplicate(true)
 		data.state.schema = 6
-		data.state.life = Village.initial(book.founders)
+		data.state.life = Village.initial(data.state.folk.size() if data.state.get("folk") is Array else book.founders)
 	if data is Dictionary and data.get("state") is Dictionary and data.state.get("schema")==6:
 		if not data.get("heights") is PackedFloat32Array:
 			return null
@@ -201,15 +203,22 @@ static func restore(data,book):
 		data = data.duplicate(true)
 		data.state.schema = 10
 		data.state.wild = preload("res://wild.gd").initial()
+	if data is Dictionary and data.get("state") is Dictionary and data.state.get("schema")==10:
+		data = data.duplicate(true)
+		data.state.schema = 11
+		data.paint = preload("res://ground.gd").new().mask.get_data()
+		data.state.town = preload("res://settlers.gd").initial()
 	if not valid(data,book):
 		return null
 	var sim = Sim.new()
 	sim.new_world(book,data.state.seed)
 	sim.s = data.state
+	sim.ground.load_mask(data.paint)
 	sim.land.heights = data.heights
 	sim.land.refresh()
 	sim.obstacles()
 	sim.roads.rebuild(sim)
+	sim.watch.redirect(sim,true)
 	sim.rng.state = data.rng
 	for actor in sim.s.players:
 		sim.belief.review(actor,false)

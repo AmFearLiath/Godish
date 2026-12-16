@@ -63,6 +63,23 @@ func advance(stage,sim,dt:float):
 	var changed = marker!=sim.land.revision
 	marker = sim.land.revision
 	for a in animals:
+		var tamed = a==animals[8] and sim.s.town.friend>=0
+		if tamed:
+			var town = sim.s.town
+			var goal = sim.s.folk[town.friend].p
+			var destination = sim.craft.house(sim.s,town.layer if town.due>0. else town.bed)
+			if destination and town.due>sim.s.time+25.:
+				goal = sim.craft.outside(destination,Vector2(0,1.9))
+			elif town.due>sim.s.time and town.feeds>1:
+				for house in sim.s.houses:
+					if house.plan=="core:coop" and house.progress>=1.:
+						goal = sim.craft.outside(house,Vector2(0,1.8))
+						break
+			if goal.distance_to(a.home)>2.:
+				a.route.clear()
+				a.next = clock
+			a.home = goal
+			a.root.scale = Vector3.ONE*1.03
 		if changed or not sim.land.walk(a.p):
 			a.route.clear()
 			a.p = sim.land.safe(a.p)
@@ -79,12 +96,14 @@ func advance(stage,sim,dt:float):
 			continue
 		if clock>a.next and a.route.is_empty():
 			var target = a.home+Vector2.RIGHT.rotated(rng.randf()*TAU)*rng.randf_range(1.2,4.7)
+			if tamed:
+				target = sim.land.safe(a.home+Vector2.RIGHT.rotated(clock)*.84)
 			if sim.land.walk(target):
 				var cells = sim.land.grid.get_id_path(sim.land.cell(a.p),sim.land.cell(target))
-				if cells.size()<25 and not cells.any(func(c):return occupied.has(c)):
+				if tamed or cells.size()<25 and not cells.any(func(c):return occupied.has(c)):
 					for c in cells:
 						a.route.append(sim.land.point(c))
-			a.next = clock+rng.randf_range(4.,10.)
+			a.next = clock+(.9 if tamed else rng.randf_range(4.,10.))
 		var walking = not a.route.is_empty()
 		var t = a.phase+clock
 		var rabbit = a.kind=="hare"

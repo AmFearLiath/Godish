@@ -190,7 +190,7 @@ func tick(sim):
 		return
 	f.phase = "waiting"
 	for m in s.folk:
-		if sim.village.available(m) and m.hunger<40. and sim.mind.route(m,start,"craft.fetch"):
+		if m.id!=sim.settlers.held and sim.village.available(m) and m.hunger<40. and sim.mind.route(m,start,"craft.fetch"):
 			f.phase = "fetch"
 			f.carrier = m.id
 			f.due = s.time+120.

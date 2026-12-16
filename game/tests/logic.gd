@@ -78,9 +78,9 @@ func negative_cases(catalog,sim):
 	check(not catalog.register(pack),"duplicate package")
 	var snap = Archive.snapshot(sim)
 	check(not Archive.valid(snap,base),"missing package")
-	snap.state.schema = 11
+	snap.state.schema = 12
 	check(not Archive.valid(snap,catalog),"future version")
-	snap.state.schema = 10
+	snap.state.schema = 11
 	snap.heights[0] = NAN
 	check(not Archive.valid(snap,catalog),"corrupt terrain")
 	var file := FileAccess.open("user://broken.world",FileAccess.WRITE)

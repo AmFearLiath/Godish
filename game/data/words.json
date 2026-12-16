@@ -3490,5 +3490,397 @@
 	"lab.fauna": {
 		"de": "Eine Tierart wählen, um ein Tier fünf Sekunden aus der Nähe zu beobachten. Es bleibt stehen und sieht sich um.",
 		"en": "Choose a species to observe one animal up close for five seconds. It pauses to look around."
+	},
+	"core:trough": {
+		"de": "Futterstelle",
+		"en": "Feeding trough"
+	},
+	"core:trough.tip": {
+		"de": "Füttere die Henne mit einem losen Apfel. Sie folgt fortan dem Pfleger oder dem nächsten Dorfbewohner.",
+		"en": "Feed the hen a loose apple. She bonds with the keeper or the nearest villager."
+	},
+	"core:coop": {
+		"de": "Hühnerstall",
+		"en": "Henhouse"
+	},
+	"core:coop.tip": {
+		"de": "Nach der zweiten Fütterung legt Hilde ein Ei ins Bett des Küchendienstes. Ein Pfleger verkürzt die Brutzeit.",
+		"en": "After her second meal Hilde lays an egg in the cook’s bed. A keeper shortens the wait."
+	},
+	"holm": {
+		"de": "Hühnerholm entdeckt",
+		"en": "Hen Shoal discovered"
+	},
+	"town.begin": {
+		"de": "Rette die erste Besatzung mit der Sturmwacht.",
+		"en": "Rescue the first crew from the beacon."
+	},
+	"town.chart": {
+		"de": "Das Riff gackert. Rette die nächste Besatzung (J), um es zu finden.",
+		"en": "The reef is clucking. Rescue the next crew (J) to find it."
+	},
+	"town.trough": {
+		"de": "Baue eine Futterstelle aus dem Katalog (B).",
+		"en": "Build a feeding trough from the catalogue (B)."
+	},
+	"town.coop": {
+		"de": "Baue einen Stall (B). Der Hühnerholm ist über I erreichbar.",
+		"en": "Build a henhouse (B). Find Hen Shoal with I."
+	},
+	"town.first": {
+		"de": "Klicke die Futterstelle an und verfüttere einen Apfel.",
+		"en": "Select the trough and offer an apple."
+	},
+	"town.more": {
+		"de": "Füttere Hilde noch einmal am Trog.",
+		"en": "Feed Hilde once more at the trough."
+	},
+	"town.nest": {
+		"de": "Hilde hat eine Verabredung mit dem Kopfkissen.",
+		"en": "Hilde has a date with a pillow."
+	},
+	"town.fruit": {
+		"de": "Es fehlt ein freier Apfel. Lass Obst wachsen.",
+		"en": "No loose apples. Grow some fruit."
+	},
+	"town.feed": {
+		"de": "Hilde füttern   ·   1 Apfel",
+		"en": "Feed Hilde   ·   1 apple"
+	},
+	"town.feed.done": {
+		"de": "{name} wird ab sofort von Hilde überwacht.",
+		"en": "Hilde is now supervising {name}."
+	},
+	"town.egg": {
+		"de": "Ein Ei im Bett von {name}. Frühstück ist damit dienstlich.",
+		"en": "An egg in the bed of {name}. Breakfast is now compulsory."
+	},
+	"town.holm": {
+		"de": "Hühnerholm im Nordosten! Die Seekarte behauptete, das sei eine Möwe.",
+		"en": "Hen Shoal to the northeast! The chart insisted it was a gull."
+	},
+	"town.arrive": {
+		"de": "{name} zieht ein. Das Dorf hat jetzt ein Problem mehr.",
+		"en": "{name} moves in. One more problem for the village."
+	},
+	"town.census": {
+		"de": "Dorf   ·   {n} von {beds} Plätzen",
+		"en": "Village   ·   {n} of {beds} places"
+	},
+	"town.full": {
+		"de": "Alle 18 Insulaner sind da.",
+		"en": "All 18 islanders are here."
+	},
+	"town.room": {
+		"de": "Baue eine Hütte (+2) oder erweitere sie (+1).",
+		"en": "Build a cottage (+2) or upgrade one (+1)."
+	},
+	"town.meal": {
+		"de": "Serviere ein Essen in der Dorfküche (L).",
+		"en": "Serve a meal in the village kitchen (L)."
+	},
+	"town.rescue": {
+		"de": "Eine Rettungsfahrt bringt jemanden nach Hause (J).",
+		"en": "A rescue brings someone home (J)."
+	},
+	"town.seventh": {
+		"de": "Yrsas Platz wartet im Inselatlas (M).",
+		"en": "Yrsa’s seat awaits in the atlas (M)."
+	},
+	"town.sea": {
+		"de": "Weitere Rettungsfahrten nötig (J).",
+		"en": "More rescues needed (J)."
+	},
+	"town.table": {
+		"de": "Richte mehr Essen in der Dorfküche aus (L).",
+		"en": "Serve more meals at the kitchen (L)."
+	},
+	"town.farm": {
+		"de": "Hilde soll ihr erstes Ei legen.",
+		"en": "Help Hilde lay her first egg."
+	},
+	"town.coming": {
+		"de": "Die nächste Ankunft steht bevor.",
+		"en": "The next arrival is on the way."
+	},
+	"town.busy": {
+		"de": "Erst den Auftrag beenden oder die Hände frei machen.",
+		"en": "Finish the errand or free both hands first."
+	},
+	"town.site": {
+		"de": "Erfordert eine Baustelle und 36 Ausdauer.",
+		"en": "Requires a building site and 36 stamina."
+	},
+	"town.levy": {
+		"de": "Erst nach der ersten Fahrt und mit Platz für Kraft.",
+		"en": "Requires a rescue and room for power."
+	},
+	"town.occupied": {
+		"de": "Dieser Platz ist schon belegt.",
+		"en": "This place is already taken."
+	},
+	"town.drop": {
+		"de": "Sanft gelandet.",
+		"en": "Soft landing."
+	},
+	"town.splash": {
+		"de": "Schwimmkurs ohne Einwilligung.",
+		"en": "Swimming lessons without consent."
+	},
+	"town.nap": {
+		"de": "Zwangsurlaub",
+		"en": "Compulsory holiday"
+	},
+	"town.nap.tip": {
+		"de": "Fünf Sekunden Schlaf, auch mitten auf dem Dorfplatz.",
+		"en": "Five seconds of sleep, even in the square."
+	},
+	"town.shift": {
+		"de": "Doppelschicht",
+		"en": "Double shift"
+	},
+	"town.shift.tip": {
+		"de": "32 s schneller bauen. Kostet 20 Ausdauer und weckt Furcht.",
+		"en": "Build faster for 32 s. Costs 20 stamina and causes fear."
+	},
+	"town.dance": {
+		"de": "Peinlicher Regentanz",
+		"en": "Embarrassing rain dance"
+	},
+	"town.dance.tip": {
+		"de": "Nachbarn gewinnen Ausdauer und Zuneigung. Regen ohne Gewähr.",
+		"en": "Nearby villagers gain stamina and affection. Rain not guaranteed."
+	},
+	"town.tax": {
+		"de": "Seelensteuer",
+		"en": "Soul tax"
+	},
+	"town.tax.tip": {
+		"de": "6 Kraft für dich. Mehr Furcht und weniger Respekt im Dorf.",
+		"en": "Gain 6 power at the cost of more fear and less respect."
+	},
+	"town.home": {
+		"de": "Zuhause",
+		"en": "Home"
+	},
+	"town.job": {
+		"de": "Arbeitsplatz",
+		"en": "Workplace"
+	},
+	"town.care": {
+		"de": "Fürsorge",
+		"en": "Care"
+	},
+	"town.orders": {
+		"de": "Erlasse",
+		"en": "Decrees"
+	},
+	"town.release": {
+		"de": "Zuweisung lösen",
+		"en": "Clear assignment"
+	},
+	"town.free": {
+		"de": "Nicht zugewiesen",
+		"en": "Unassigned"
+	},
+	"town.drag": {
+		"de": "Ziehen zum Tragen, mit Schwung werfen. Am Ufer wird geschwommen.",
+		"en": "Drag to carry, flick to throw. They can swim."
+	},
+	"town.short": {
+		"de": "Bewohner ziehen  ·  Strg + Klick auf Baum oder Stein zum Ernten",
+		"en": "Drag villagers  ·  Ctrl + click a tree or stone to harvest"
+	},
+	"town.hold": {
+		"de": "Loslassen zum Absetzen   ·   Mit Schwung werfen   ·   Esc abbrechen",
+		"en": "Release to place   ·   Flick to throw   ·   Esc to cancel"
+	},
+	"town.hen": {
+		"de": "Hilde   ·   {name}   ·   {n} Eier",
+		"en": "Hilde   ·   {name}   ·   {n} eggs"
+	},
+	"lab.haven": {
+		"de": "Dorf und Dienste",
+		"en": "Village duties"
+	},
+	"lab.desc.haven": {
+		"de": "Ziehe Bewohner ans Wasser, verteile Betten und Schichten. I zeigt Zuzug und Hof.",
+		"en": "Drag villagers to water, assign beds and shifts. I shows arrivals and farm."
+	},
+	"lab.farm": {
+		"de": "Hildes Seekarte",
+		"en": "Hilde’s chart"
+	},
+	"lab.desc.farm": {
+		"de": "Füttere Hilde am Trog. Rette die nächste Besatzung, baue einen Stall und füttere erneut.",
+		"en": "Feed Hilde. Rescue another crew, build a henhouse, then feed her again."
+	},
+	"life.trait7": {
+		"de": "Buchhalterin. Traut nur geraden Zahlen.",
+		"en": "Bookkeeper. Only trusts even numbers."
+	},
+	"life.trait8": {
+		"de": "Fischer. Hat Angst vor nassen Füßen.",
+		"en": "Fisher. Afraid of wet feet."
+	},
+	"life.trait9": {
+		"de": "Bestatterin. Glaubt an Stammkunden.",
+		"en": "Undertaker. Believes in repeat customers."
+	},
+	"life.trait10": {
+		"de": "Kartograf. Zeichnet Riffe nach Gehör.",
+		"en": "Cartographer. Maps reefs by ear."
+	},
+	"life.trait11": {
+		"de": "Chorleiterin. Hört jeden falschen Schwur.",
+		"en": "Choir leader. Hears every false oath."
+	},
+	"life.trait12": {
+		"de": "Schmuggler. Versteckt sich vor dem Zoll im Zollamt.",
+		"en": "Smuggler. Hides in the customs office."
+	},
+	"life.trait13": {
+		"de": "Schneiderin. Kennt die Maße aller Heiligen.",
+		"en": "Tailor. Knows every saint’s measurements."
+	},
+	"life.trait14": {
+		"de": "Maurer. Baut Mauern um schlechte Ideen.",
+		"en": "Mason. Walls off bad ideas."
+	},
+	"life.trait15": {
+		"de": "Spionin. Ihre Deckung ist ein sehr lautes Huhn.",
+		"en": "Spy. Her cover is a very loud hen."
+	},
+	"life.trait16": {
+		"de": "Prophet. Sagt zuverlässig gestern voraus.",
+		"en": "Prophet. Reliably predicts yesterday."
+	},
+	"life.trait17": {
+		"de": "Richterin. Im Zweifel für den Nachtisch.",
+		"en": "Judge. When in doubt, rules for dessert."
+	},
+	"life.news.share.7": {
+		"de": "{b} verbucht das Essen von {a} als höhere Gewalt.",
+		"en": "{b} files the meal by {a} under acts of God."
+	},
+	"life.news.share.8": {
+		"de": "{b} fragt {a}, ob die Suppe seefest ist.",
+		"en": "{b} asks {a} if the soup is seaworthy."
+	},
+	"life.news.share.9": {
+		"de": "{b} bietet {a} für den nächsten Gang einen Sarg an.",
+		"en": "{b} offers {a} a coffin for the next course."
+	},
+	"life.news.share.10": {
+		"de": "{b} kartiert die Fettaugen. {a} benennt eine Bucht.",
+		"en": "{b} maps the grease. {a} names a bay."
+	},
+	"life.news.share.11": {
+		"de": "{b} dirigiert das Schlürfen von {a}.",
+		"en": "{b} conducts the slurping of {a}."
+	},
+	"life.news.share.12": {
+		"de": "{b} schmuggelt den Löffel an {a} vorbei.",
+		"en": "{b} smuggles a spoon past {a}."
+	},
+	"life.news.share.13": {
+		"de": "{b} nimmt Maß für eine neue Schürze. {a} blutet noch.",
+		"en": "{b} measures a new apron. {a} is still bleeding."
+	},
+	"life.news.share.14": {
+		"de": "{b} lobt die Tragkraft der Soße von {a}.",
+		"en": "{b} praises the load-bearing gravy made by {a}."
+	},
+	"life.news.share.15": {
+		"de": "{b} verhört das Brot. {a} gesteht.",
+		"en": "{b} interrogates the bread. {a} confesses."
+	},
+	"life.news.share.16": {
+		"de": "{b} wusste, dass {a} gestern kochen würde.",
+		"en": "{b} knew that {a} would cook yesterday."
+	},
+	"life.news.share.17": {
+		"de": "{b} spricht {a} frei. Der Pudding bleibt in Gewahrsam.",
+		"en": "{b} acquits {a}. The pudding remains in custody."
+	},
+	"ground": {
+		"de": "Boden",
+		"en": "Surface"
+	},
+	"ground.tip": {
+		"de": "Ziehen zum Malen   ·   T zurück zur Geländeform",
+		"en": "Drag to paint   ·   T for elevation"
+	},
+	"ground.back": {
+		"de": "Gelände",
+		"en": "Elevation"
+	},
+	"ground.0": {
+		"de": "Natur",
+		"en": "Restore"
+	},
+	"ground.1": {
+		"de": "Sand",
+		"en": "Sand"
+	},
+	"ground.2": {
+		"de": "Kies",
+		"en": "Gravel"
+	},
+	"ground.3": {
+		"de": "Fettwiese",
+		"en": "Meadow"
+	},
+	"ground.4": {
+		"de": "Trockenrasen",
+		"en": "Dry grass"
+	},
+	"ground.5": {
+		"de": "Erde",
+		"en": "Earth"
+	},
+	"ground.6": {
+		"de": "Trampelpfad",
+		"en": "Footpath"
+	},
+	"ground.7": {
+		"de": "Geröll",
+		"en": "Rubble"
+	},
+	"ground.8": {
+		"de": "Bohlen",
+		"en": "Planks"
+	},
+	"ground.9": {
+		"de": "Blüten",
+		"en": "Flowers"
+	},
+	"ground.10": {
+		"de": "Moos",
+		"en": "Moss"
+	},
+	"ground.11": {
+		"de": "Basalt",
+		"en": "Basalt"
+	},
+	"lab.palette": {
+		"de": "Bodenpinsel",
+		"en": "Surface brushes"
+	},
+	"lab.desc.palette": {
+		"de": "Alle Beläge malen. T wechselt die Palette, Strg+Z und Strg+Y bearbeiten ganze Striche.",
+		"en": "Paint any surface. T toggles the palette. Ctrl+Z and Ctrl+Y edit whole strokes."
+	},
+	"town.crowded": {
+		"de": "Dorf   ·   {n} Bewohner, {beds} Plätze",
+		"en": "Village   ·   {n} residents, {beds} places"
+	},
+	"town.locate": {
+		"de": "Zum Hühnerholm",
+		"en": "Find Hen Shoal"
+	},
+	"town.mail": {
+		"de": "Schließe alle drei Postreisen ab.",
+		"en": "Complete all three mail routes."
 	}
 }

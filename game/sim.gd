@@ -4,6 +4,8 @@ const OWNER = "host"
 const GUEST = "guest"
 var land := Land.new()
 var coast = preload("res://coast.gd").new()
+var ground
+var settlers = preload("res://settlers.gd").new()
 var wild = preload("res://wild.gd").new()
 var craft = preload("res://craft.gd").new()
 var village = preload("res://village.gd").new()
@@ -31,17 +33,18 @@ func resident(i:int,p:Vector2)->Dictionary:
 		state="wave" if i==0 else "idle",wait=14. if i==0 else 1.+i*.6,links={},target=-1,
 		path=PackedVector2Array(),carry=false,prayer=0.,stuck=0.}
 
-func new_world(catalog,number:int):
+func new_world(catalog,number:int,population:=3):
 	book = catalog
 	cfg = book.tuning
 	land = Land.new()
+	ground = preload("res://ground.gd").new()
 	land.generate(number)
 	roads = preload("res://roads.gd").new()
 	roads.setup(land)
 	future.clear()
 	rng.seed = number
 	watch.configure(book)
-	s = {watch=watch.initial(),schema=10,wild=wild.initial(),freight=craft.initial(),seat=hearth.initial(),coast=coast.initial(),life=village.initial(book.founders),roads=[],supplies=PackedInt32Array(),orchard={},council=book.council.initial(),gen=1,seed=number,uid=Crypto.new().generate_random_bytes(12).hex_encode(),owner=OWNER,
+	s = {watch=watch.initial(),schema=11,town=settlers.initial(),wild=wild.initial(),freight=craft.initial(),seat=hearth.initial(),coast=coast.initial(),life=village.initial(population),roads=[],supplies=PackedInt32Array(),orchard={},council=book.council.initial(),gen=1,seed=number,uid=Crypto.new().generate_random_bytes(12).hex_encode(),owner=OWNER,
 		time=0.,hour=0.,wood=cfg.timber,players={},folk=[],items=[],houses=[],built=0,serial=0,
 		post=mail.initial(),events=[],sequence=0,packages=book.versions.duplicate(),test=false,shards=0,steps=0}
 	locks.clear()
@@ -50,7 +53,7 @@ func new_world(catalog,number:int):
 	history.clear()
 	belief.setup(self)
 	mind.setup(self)
-	for i in book.founders:
+	for i in population:
 		var p := Vector2.ZERO if i==0 else Vector2.RIGHT.rotated(i*TAU/5)*4.1
 		s.folk.append(resident(i,p))
 	belief.join(OWNER)
@@ -140,6 +143,8 @@ func act(actor:String,id:String,p:Vector2,target:=-1,options:Dictionary={})->Str
 	var turn = options.get("turn",0)
 	if not turn is int or turn<0 or turn>15:
 		return "invalid"
+	if id.begins_with("town."):
+		return settlers.order(self,actor,id,p,target,options)
 	if id.begins_with("craft."):
 		return craft.order(self,actor,id,target,p,options)
 	if id in hearth.ORDERS:
@@ -250,6 +255,10 @@ func recycle(actor:String,p:Vector2)->String:
 		if b.id in [s.freight.yard,s.freight.mill]:
 			craft.stop(self)
 		village.cancel(self,b)
+		for m in s.folk:
+			for role in ["job","home"]:
+				if m.get(role,-1)==b.id:
+					m.erase(role)
 		s.houses.erase(b)
 		s.wood += floorf(book.actions[b.plan].cost*.5)
 		history.clear()
@@ -287,16 +296,19 @@ func foundation(p:Vector2)->bool:
 	return not land.grid.get_id_path(land.cell(Vector2.ZERO),land.cell(p)).is_empty()
 
 func obstacles():
+	land.structures.clear()
 	for b in s.houses:
 		var c := land.cell(b.p)
 		for y in range(-2,3):
 			for x in range(-2,3):
 				if x*x+y*y<=5:
+					land.structures[c+Vector2i(x,y)] = true
 					land.grid.set_point_solid(c+Vector2i(x,y))
 		if b.has("kitchen"):
 			for x in [1,2,3]:
 				for y in [3,4]:
 					var offset = Vector2(x,y).rotated(-b.get("turn",0)*TAU/16.)
+					land.structures[c+Vector2i(offset.round())] = true
 					land.grid.set_point_solid(c+Vector2i(offset.round()))
 
 func adapt(actor:String,observed:bool):
@@ -463,8 +475,11 @@ func tick(dt:float):
 					player.e = minf(cfg.cap,player.e+cfg.prayer)
 	craft.tick(self)
 	village.tick(self)
+	if int(old)!=int(s.time):
+		settlers.tick(self)
 	for m in s.folk:
-		mind.step(m,dt)
+		if m.id!=settlers.held:
+			mind.step(m,dt)
 
 func admin(actor:String,key:String,value:float)->bool:
 	if actor!=OWNER or not OS.is_debug_build() or not is_finite(value) or value<0 or value>(99999 if key=="wood" else 100):

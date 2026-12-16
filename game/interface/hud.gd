@@ -97,11 +97,16 @@ func objectives(s):
 	var rules = app.book.council
 	var list = rules.requests(c)
 	for key in cards.keys():
-		if key!="guide" and not list.has(key):
+		if key not in ["guide","town"] and not list.has(key):
 			cards[key].node.hide()
 			cards[key].node.queue_free()
 			cards.erase(key)
 	track("guide",t("ui.aim"),ui.objective_text(),"",false)
+	var village = app.sim.settlers
+	var info = village.report(app.sim)
+	if s.watch.won and not s.town.eggs and village.goal(app.sim)!=village.farm_goal(app.sim):
+		info += "\n"+t(village.farm_goal(app.sim))
+	track("town",village.census(app.sim),info,"I",false)
 	for key in list:
 		var n = rules.count(c,key)
 		track(key,t("c.title"),t("c.firstgift" if key=="gift" and list[key]==1 else "task."+key),"%d / %d"%[n,list[key]],n>=list[key])
@@ -243,6 +248,8 @@ func refresh():
 	var text := "   "+t(app.terrain_brush())+str(ui.price(app.tool))+"   "
 	if app.book.actions[app.tool].type=="wild":
 		text += "   ·   "+t("wild.stock")+" "+str(s.wild.stone)
+	if works.paint>=0:
+		text = t("ground")+"    ·    "+t("ground."+str(works.paint))
 	if app.wood_guide:
 		text = t("wood.guide")
 	elif app.moving>=0:

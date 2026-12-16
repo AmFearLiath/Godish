@@ -19,7 +19,7 @@ func _initialize():
 	lib.free()
 	check(book.start(assets),"village rules")
 	var sim = Sim.new()
-	sim.new_world(book,73)
+	sim.new_world(book,73,6)
 	var legacy = Archive.snapshot(sim)
 	legacy.state.schema = 5
 	legacy.state.erase("life")
@@ -150,7 +150,7 @@ func _initialize():
 
 func soak(seed_value:int):
 	var sim = Sim.new()
-	sim.new_world(book,seed_value)
+	sim.new_world(book,seed_value,6)
 	sim.s.wood = 80
 	for p in [Vector2(-4,-3),Vector2(4,3)]:
 		sim.act("host","core:hut",p)

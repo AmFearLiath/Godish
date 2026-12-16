@@ -95,12 +95,11 @@ func route(start:Vector2,end:Vector2)->PackedVector2Array:
 func anchorage(land,p:Vector2)->Vector2:
 	refresh(land)
 	var best := Vector2.ZERO
-	var minimum:float = rules.reach
-	var centre := Vector2i(p.round())
-	var span := ceili(minimum)
-	for z in range(-span,span+1):
-		for x in range(-span,span+1):
-			var q := Vector2(centre+Vector2i(x,z))
+	var minimum := INF
+	# Include the guaranteed shipping lane beyond even a completely filled map.
+	for z in range(-35,36):
+		for x in range(-35,36):
+			var q := Vector2(x,z)
 			var d := q.distance_to(p)
 			if d<minimum and open(q):
 				if not route(q,Vector2(ORIGIN)).is_empty():
@@ -237,12 +236,28 @@ func pilot(sim,actor:String,p:Vector2)->String:
 	sim.event("watch.course",end,actor)
 	return ""
 
-func redirect(sim):
+func redirect(sim,restoring:=false):
 	var w = sim.s.watch
-	if w.mode!="active":
+	if w.mode=="idle":
 		return
 	refresh(sim.land)
-	if not w.course.is_empty():
+	var old:Vector2 = w.port
+	var changed := false
+	if route(old,Vector2(ORIGIN)).is_empty():
+		changed = true
+		w.port = anchorage(sim.land,tower(sim).p)
+		if w.mode=="home" or w.ship.distance_to(old)<.6:
+			w.ship = w.port
+		if w.course and w.course[-1].distance_to(old)<.1:
+			w.course[-1] = w.port
+	for i in w.rafts.size():
+		var raft:Vector2 = w.rafts[i]
+		if route(raft,Vector2(ORIGIN)).is_empty():
+			changed = true
+			w.rafts[i] = anchorage(sim.land,raft)
+			if w.course and w.course[-1].distance_to(raft)<.1:
+				w.course[-1] = w.rafts[i]
+	if (changed or not restoring) and not w.course.is_empty():
 		w.course = route(w.ship,w.course[-1])
 		w.blocked = w.course.is_empty()
 		if w.blocked:
@@ -333,6 +348,7 @@ func arrive(sim):
 		sim.belief.review(actor)
 	sim.event("watch.arrive",b.p,w.captain,w.won)
 	sim.hearth.welcome(sim,b.p)
+	sim.settlers.voyage(sim)
 
 func keeper(sim)->Dictionary:
 	return sim.s.folk[sim.s.watch.won%sim.s.folk.size()]

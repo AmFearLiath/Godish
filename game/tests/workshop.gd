@@ -156,7 +156,7 @@ func logistics(sim):
 
 func coverage(lab):
 	var sim = Sim.new()
-	sim.new_world(book,73)
+	sim.new_world(book,73,6)
 	var legacy = Archive.snapshot(sim)
 	legacy.state.schema = 7
 	legacy.state.erase("seat")

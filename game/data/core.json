@@ -488,6 +488,42 @@
 			"glyph": "garden",
 			"preview": false
 		},
+		"core:trough": {
+			"type": "build",
+			"group": "core:build",
+			"asset": "trough",
+			"icon": "◇",
+			"sfx": "build",
+			"power": 1,
+			"radius": 1.6,
+			"cost": 5,
+			"need": {
+				"voyages": 1
+			},
+			"effects": [
+				"trough"
+			],
+			"glyph": "garden",
+			"preview": false
+		},
+		"core:coop": {
+			"type": "build",
+			"group": "core:build",
+			"asset": "coop",
+			"icon": "◇",
+			"sfx": "build",
+			"power": 1,
+			"radius": 1.6,
+			"cost": 11,
+			"need": {
+				"holm": 1
+			},
+			"effects": [
+				"coop"
+			],
+			"glyph": "core:hut",
+			"preview": false
+		},
 		"core:forge": {
 			"type": "build",
 			"group": "core:build",

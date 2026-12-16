@@ -815,4 +815,53 @@ for animal,coat,pale in [("hare","bfafa7","eee3ca"),("deer","98633c","edc89b"),(
     egg(0,-length,.044,r*1.25,.04,.109,"bb7337" if bird else "483935",n=8)
     finish(animal+"_foot")
 
+# Salt-meadow poultry yard. A shingled grain crib and roost with nesting shelf.
+for upgraded in [False, True]:
+    for s in [-1,1]:
+        x=s*.86
+        stem((x,-.12,0),(x,1.14,0),.087,leather)
+        stem((x,.71,-.38),(x,.71,.38),.06,bronze)
+        for i in range(4):
+            z=.18*i
+            stem((x,.36,z*s),(x,.06,z*s),.052,boards[i])
+        stem((-.99,.37,s*.26),(.99,.37,s*.26),.11,boards[3])
+    egg(0,.35,0,.92,.119,.265,"e0ac4d")
+    for j in range(45):
+        egg(R(-.76,.76),R(.406,.46),R(-.15,.15),.034,.028,.041,rng.choice(["efc469","ce854b"]),n=6)
+    tub(-.78,.78,.331,.35,"548394")
+    if upgraded:
+        for i in range(-5,6):
+            z=i*.11
+            y=1.48-abs(z)*.7
+            stem((-1.12,y,z),(1.12,y,z),.087,rng.choice(red))
+        for x in [.52,1.03]:
+            tub(x,-.67,.31,.52,"d89f51")
+    finish("trough_ii" if upgraded else "trough")
+    w=.99 if upgraded else .74
+    framed(w,.61,1.26,.68,red if upgraded else turf,True)
+    for i in range(8):
+        stem((-w,.46,.61-i*.15),(w,.46,.61-i*.15),.092,boards[i%4])
+    for s in [-1,1]:
+        stem((s*.27,.5,.61),(s*.27,.03,1.44),.05,leather)
+        for j in range(5):
+            stem((s*.31,.53+j*.14,.63),(s*w,.53+j*.14,.63),.079,boards[j%4])
+        tub(s*(w+.29),0,.28,.62,"bc8943")
+    for i in range(7):
+        stem((-.28,.54-i*.067,.65+i*.119),(.28,.54-i*.067,.65+i*.119),.051,boards[3])
+    for x in [-.15,0,.15]:
+        egg(x,.62,.48,.071,.103,.071,"f8dcba")
+    if upgraded:
+        for j in range(11):
+            a=tau*j/15
+            x,z=1.43*sin(a),1.43*cos(a)
+            if j>1:
+                stem((x,-.12,z),(x,.73,z),.062,leather)
+                if j>2:
+                    for y in [.28,.58]:
+                        stem((u,y,v),(x,y,z),.052,boards[2])
+            u,v=x,z
+        stem((0,2.,0),(0,2.52,0),.034,bronze)
+        egg(0,2.62,0,.11,.21,.11,bronze)
+    finish("coop_ii" if upgraded else "coop")
+
 bpy.ops.export_scene.gltf(filepath=str(root/"game/assets/kiln.glb"),export_format='GLB',export_vertex_color='ACTIVE',export_materials='NONE')

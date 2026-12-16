@@ -21,7 +21,7 @@ func _initialize():
 	var real = "res://../.run/pre-trails.world"
 	if FileAccess.file_exists(real):
 		var old = Archive.read(real,book)
-		check(old and old.s.schema==10 and old.s.roads.is_empty() and old.s.supplies.is_empty(),"real v4 migration")
+		check(old and old.s.schema==11 and old.s.roads.is_empty() and old.s.supplies.is_empty(),"real v4 migration")
 	for seed_value in [1,73,9103]:
 		roads(seed_value)
 	supply()
@@ -82,7 +82,7 @@ func roads(seed_value:int):
 
 func supply():
 	var sim = Sim.new()
-	sim.new_world(book,73)
+	sim.new_world(book,73,6)
 	sim.admin("host","wood",100)
 	for pair in [["core:hut",Vector2(-4,-3)],[sim.watch.TOWER,Vector2(0,10)]]:
 		check(sim.act("host",pair[0],pair[1])=="","supply route construction")

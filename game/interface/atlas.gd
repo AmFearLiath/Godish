@@ -131,7 +131,7 @@ func seat(col):
 	ui.button(links,t("here"),locate.bind("core:hand"),false,136,16)
 	ui.button(links,ui.t("core:ripen"),locate.bind("core:ripen"),false,136,16).disabled = app.net.guest and not sim.rights.get("spell",false)
 	if v.phase in ["guest","ready"]:
-		ui.button(links,app.book.names.back(),find_guest,false,136,16)
+		ui.button(links,app.book.names[app.book.founders],find_guest,false,136,16)
 	else:
 		ui.button(links,ui.t("life")+"   L",ui.show_page.bind("life"),false,136,16)
 
@@ -139,7 +139,7 @@ func find_guest():
 	app.equip("core:hand")
 	app.stage.spirit.stop(app.stage)
 	app.stage.focus_id = app.book.founders
-	app.stage.aim = app.sim.s.folk.back().p
+	app.stage.aim = app.sim.s.folk[app.book.founders].p
 	app.stage.distance = 7.
 
 func order(id:String):

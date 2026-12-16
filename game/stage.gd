@@ -143,6 +143,7 @@ func model(id:String,parent:Node=self)->MeshInstance3D:
 	return m
 
 func start(terrain:Land):
+	throws.clear()
 	spirit.stop(self)
 	land = terrain
 	plants.clear()
@@ -180,6 +181,9 @@ func start(terrain:Land):
 	rebuild([])
 	orbit(1.0)
 
+var pigment
+var paint_revision := -1
+
 func rebuild(houses:Array):
 	for k in land.dirty:
 		if not chunks.has(k):
@@ -213,6 +217,8 @@ func rebuild(houses:Array):
 			var transforms := []
 			for f in plants[region][key]:
 				var pos := land.world(f[1])
+				if pigment and pigment.sample(f[1]) in [1,2,5,6,7,8,11]:
+					continue
 				if road_map and road_map.covers(f[1]):
 					continue
 				if pos.y<.34 or houses.any(func(b):return b.p.distance_to(f[1])<2.1):
@@ -282,15 +288,15 @@ func puppet(n:int)->Node3D:
 	var root := Node3D.new()
 	add_child(root)
 	var body := model("pip"+str(3 if n==6 else n%6),root)
-	if n==6:
+	if n>=6:
 		# Salt-stained blue wool. Duplicate materials only for the new arrival.
 		for index in body.mesh.get_surface_count():
 			var base = body.mesh.surface_get_material(index)
 			if base is StandardMaterial3D:
 				var coat = base.duplicate()
-				coat.albedo_color *= Color("87caff")
+				coat.albedo_color *= Color("87caff") if n==6 else Color.from_hsv(fposmod(n*.618,1.),.38,.98)
 				body.set_surface_override_material(index,coat)
-		body.scale = Vector3(1.05,1.08,1.05)
+		body.scale = Vector3(1.05,1.08,1.05) if n==6 else Vector3(1.+.045*(n%3),.95+.04*(n%4),1.)
 	for s in [-1,1]:
 		var shoulder := model("mitt",body)
 		shoulder.position = Vector3(s*.258,1.392,0)
@@ -398,6 +404,44 @@ func update_hover(sim,mouse:Vector2):
 			resident = m.id
 			hover = -1
 
+var throws := {}
+
+func toss(id:int,p:Vector2):
+	if not dolls.has(-id-1):
+		return
+	var end := land.world(p)
+	var water := end.y<.12
+	if water:
+		end.y = -.88
+	throws[id] = {start=dolls[-id-1].position,end=end,wet=water,time=time,splash=false}
+
+func carry(d,m,sim,dt:float):
+	if sim.settlers.held==m.id:
+		throws.erase(m.id)
+		var up := land.world(point)
+		up.y = maxf(up.y,0.)+1.3+.08*sin(time*5.)
+		if valid:
+			d.position = d.position.lerp(up,1.-exp(-dt*24.))
+		d.rotation.z = .13*sin(time*6.)
+		return
+	d.rotation.z = 0.
+	if m.id in throws:
+		var arc = throws[m.id]
+		var phase:float = (time-arc.time)/.52
+		if phase<1.:
+			d.position = arc.start.lerp(arc.end,phase)+Vector3.UP*sin(phase*PI)*1.5
+			d.rotation.z = sin(phase*PI)*.57
+			return
+		if arc.wet and phase<4.8:
+			if not arc.splash:
+				arc.splash = true
+				burst(Vector2(arc.end.x,arc.end.z),Color("8ceeff"),1.8)
+			d.position = arc.end.lerp(land.world(m.p),smoothstep(1.,4.8,phase))
+			d.position.y = maxf(land.height(Vector2(d.position.x,d.position.z)),-.92+.08*sin(time*12.))
+			return
+		throws.erase(m.id)
+	d.position = d.position.lerp(land.world(m.p),minf(1,dt*14))
+
 func show_world(sim,dt:float,actor:String,tool:String,held:int,playing:bool,net):
 	time += dt
 	if spirit.active and not playing:
@@ -406,6 +450,11 @@ func show_world(sim,dt:float,actor:String,tool:String,held:int,playing:bool,net)
 	weather.update(self,sim,dt)
 	beacon_at = sim.watch.tower(sim).get("p",Vector2.INF)
 	road_map = sim.roads
+	if pigment!=sim.ground or paint_revision!=sim.ground.revision:
+		pigment = sim.ground
+		paint_revision = pigment.revision
+		soil.set_shader_parameter("cover_map",pigment.texture)
+		last_count = -1
 	soil.set_shader_parameter("routes",road_map.texture)
 	var coast = sim.s.coast
 	soil.set_shader_parameter("frontier",Vector3(Land.COASTS[coast.settled].x,Land.COASTS[coast.settled].y,sim.coast.RADIUS) if coast.settled<coast.opened else Vector3(99.,99.,0.))
@@ -508,7 +557,7 @@ func show_world(sim,dt:float,actor:String,tool:String,held:int,playing:bool,net)
 			halo.scale = Vector3.ONE*.53
 		if d.get_child_count()>1:
 			d.get_child(1).visible = mark
-		d.position = d.position.lerp(land.world(m.p),minf(1,dt*14))
+		carry(d,m,sim,dt)
 		animate(d,m,dt)
 	for x in sim.s.items:
 		keep[x.id] = true
@@ -598,6 +647,7 @@ func burst(where:Vector2,color:Color,radius:float):
 	var fx := CPUParticles3D.new()
 	add_child(fx)
 	fx.position = land.world(where)+Vector3.UP*.25
+	fx.position.y = maxf(.1,fx.position.y)
 	fx.amount = 32
 	fx.lifetime = .95
 	fx.one_shot = true

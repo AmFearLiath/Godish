@@ -2,11 +2,13 @@ extends RefCounted
 
 const N = 128
 const LIMIT = 30
+const HOLM = Vector2(22,-22)
 const COASTS = [Vector2(22,22),Vector2(-22,22),Vector2(-22,-22)]
 const KEYS = [Vector2(20,6), Vector2(-20,5), Vector2(1,-21)]
 const STEP = 0.5
 const SIDE = 16
 const OFFSET = Vector2(32,32)
+var structures := {}
 var scenery := {}
 var heights := PackedFloat32Array()
 var grid := AStarGrid2D.new()
@@ -72,10 +74,12 @@ func generate(number:int):
 
 	# Precompute vegetation with a separate stream. Submerged batches stay invisible.
 	rng.seed = number+8243
-	for i in COASTS.size():
+	# Append the shoal last so all prior generator indices remain stable.
+	for i in COASTS.size()+1:
+		var centre:Vector2 = HOLM if i==3 else COASTS[i]
 		for j in 2900:
-			var p:Vector2 = COASTS[i]+Vector2(rng.randf_range(-8,8),rng.randf_range(-8,8))
-			var d:float = p.distance_to(COASTS[i])
+			var p:Vector2 = centre+Vector2(rng.randf_range(-8,8),rng.randf_range(-8,8))
+			var d:float = p.distance_to(centre)
 			if d>8. or p.length()<23.:
 				continue
 			var key := "tuft"
@@ -85,10 +89,10 @@ func generate(number:int):
 					key = "stone"
 					size *= 1.32 if i==1 else .8
 				else:
-					key = "tree"+str(i if j%3 else rng.randi_range(0,2))
+					key = "tree"+str(i%3 if j%3 else rng.randi_range(0,2))
 					size *= .9
 			elif j%4==0:
-				key = "bloom"+str(i)
+				key = "bloom"+str(i%3)
 			elif j%6==0:
 				key = "bloom"+str(rng.randi_range(0,2))
 			flora.append([key,p,size,rng.randf()*TAU])
@@ -99,7 +103,7 @@ func generate(number:int):
 			scenery[i] = f
 
 func emerge(index:int,number:int,protected_sites:Array):
-	var centre:Vector2 = COASTS[index]
+	var centre:Vector2 = HOLM if index==3 else COASTS[index]
 	var direction := centre.normalized()
 	var noise := FastNoiseLite.new()
 	noise.seed = number+index*17

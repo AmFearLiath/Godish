@@ -11,7 +11,7 @@ func valid(s,book)->bool:
 	var v = s.get("seat")
 	if not v is Dictionary or v.get("phase") not in ["free","sent","guest","ready"] or not v.get("enabled") is bool or not v.get("used") is bool:
 		return false
-	if s.folk.size()!=book.founders+int(v.phase in ["guest","ready"]):
+	if (v.phase=="free" and s.folk.size()>book.founders) or (v.phase=="sent" and s.folk.size()!=book.founders) or (v.phase in ["guest","ready"] and s.folk.size()<=book.founders):
 		return false
 	if v.phase!="ready" and (v.enabled or v.used):
 		return false
@@ -21,7 +21,7 @@ func valid(s,book)->bool:
 		return false
 	if v.phase=="sent":
 		return true
-	return s.watch.won>0 and (v.phase!="ready" or s.life.people.back().ate>0)
+	return s.watch.won>0 and (v.phase!="ready" or s.life.people[book.founders].ate>0)
 
 func goal(sim)->String:
 	var s = sim.s
@@ -31,6 +31,8 @@ func goal(sim)->String:
 		"sent": return "seat.voyage"
 		"guest": return "seat.supper" if "core:invite" in s.players.host.known else "seat.wait"
 		"ready": return "seat.on" if s.seat.enabled else "seat.off"
+	if s.folk.size()<sim.book.founders:
+		return sim.settlers.goal(sim)
 	if sim.village.guests(s)<4:
 		return "seat.table"
 	if s.post.index<1:

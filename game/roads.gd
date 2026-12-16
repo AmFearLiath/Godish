@@ -2,6 +2,7 @@ extends RefCounted
 
 const LIMIT = 32
 const MAX_POINTS = 12
+var ramps := {}
 var planner := AStarGrid2D.new()
 var woods := {}
 var weights := {}
@@ -39,7 +40,8 @@ func prepare(sim):
 	for y in range(area.position.y,area.end.y):
 		for x in range(area.position.x,area.end.x):
 			var c := Vector2i(x,y)
-			planner.set_point_solid(c,land.grid.is_point_solid(c))
+			var grade := maxf(absf(land.sample(x+1,y)-land.sample(x-1,y)),absf(land.sample(x,y+1)-land.sample(x,y-1)))
+			planner.set_point_solid(c,c in land.structures or land.sample(x,y)<.25 or grade>2.05)
 			var slope := absf(land.sample(x+1,y)-land.sample(x-1,y))+absf(land.sample(x,y+1)-land.sample(x,y-1))
 			planner.set_point_weight_scale(c,woods.get(c,1.)+slope*2.7)
 	for tree in sim.s.orchard.values():
@@ -143,12 +145,40 @@ func commit(sim,actor:String,plan:String,id:int,options:Dictionary)->String:
 			sim.s.roads.append(old)
 		old.plan = plan
 		old.points = pts.duplicate()
+		if grade_path(sim,path(sim,pts)):
+			sim.history.clear()
+			sim.future.clear()
+			sim.adapt(actor,false)
 	rebuild(sim)
 	for m in sim.s.folk:
 		m.path.clear()
 	sim.mail.redirect(sim)
 	sim.event("road.changed",old.points[0],actor,plan)
 	return ""
+
+# Cut and fill from a single snapshot, only after confirmation, never in preview.
+func grade_path(sim,line:PackedVector2Array)->bool:
+	var land = sim.land
+	var changes := {}
+	var protected_sites = sim.s.houses+sim.s.orchard.values()
+	for i in range(1,line.size()-1):
+		var c = land.cell(line[i])
+		var target:float = (land.height(line[i-1])+land.height(line[i+1]))*.5
+		for off in [Vector2i.ZERO,Vector2i.LEFT,Vector2i.RIGHT,Vector2i.UP,Vector2i.DOWN]:
+			var q:Vector2i = c+off
+			var p = land.point(q)
+			var h = land.sample(q.x,q.y)
+			if h<.38 or p.length()<2. or p.distance_to(sim.s.post.p)<1. or protected_sites.any(func(b):return p.distance_to(b.p)<2.):
+				continue
+			var index:int = q.y*(land.N+1)+q.x
+			if off==Vector2i.ZERO or not changes.has(index):
+				changes[index] = maxf(.38,h+clampf(target-h,-.25,.25)*(.78 if off==Vector2i.ZERO else .26))
+	if changes.is_empty():
+		return false
+	for index in changes:
+		land.heights[index] = changes[index]
+	land.refresh()
+	return true
 
 func rebuild(sim):
 	if sim.s.roads.is_empty() and paths.is_empty():
@@ -159,13 +189,24 @@ func rebuild(sim):
 		lines[road.id] = path(sim,road.points)
 		var a = sim.book.actions[road.plan]
 		surfaces[road.id] = [road.plan,a.radius,a.power]
+	# Reapply ramp walkability even if only the terrain revision changed.
+	var land = sim.land
+	for c in ramps:
+		var grade := maxf(absf(land.sample(c.x+1,c.y)-land.sample(c.x-1,c.y)),absf(land.sample(c.x,c.y+1)-land.sample(c.x,c.y-1)))
+		land.grid.set_point_solid(c,c in land.structures or land.sample(c.x,c.y)<.25 or grade>1.08)
+	ramps.clear()
+	for line in lines.values():
+		for p in line:
+			var c = land.cell(p)
+			if land.grid.is_point_solid(c) and not c in land.structures:
+				land.grid.set_point_solid(c,false)
+				ramps[c] = true
 	if lines==paths and surfaces==materials:
 		return
 	paths = lines
 	materials = surfaces
 	weights.clear()
 	mask.fill(Color.BLACK)
-	var land = sim.land
 	# Blit cached soft stamps in material order so a crossing keeps its paving.
 	for paved in [false,true]:
 		for road in sim.s.roads:

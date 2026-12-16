@@ -36,7 +36,7 @@ func _initialize():
 	legacy.state.packages.erase("watch")
 	legacy.state.built = 1
 	var old = Archive.restore(legacy,book)
-	check(old and old.s.schema==10 and old.s.watch.mode=="idle" and Watch.TOWER in old.s.players.host.known and legacy.state.schema==1,"v1 migration")
+	check(old and old.s.schema==11 and old.s.watch.mode=="idle" and Watch.TOWER in old.s.players.host.known and legacy.state.schema==1,"v1 migration")
 	var real = "res://../.run/prewatch.world"
 	if FileAccess.file_exists(real):
 		old = Archive.read(real,book)
@@ -75,7 +75,7 @@ func _initialize():
 	sim.land.heights[cell.y*(sim.land.N+1)+cell.x] = 1.
 	sim.land.refresh()
 	sim.adapt("host",false)
-	check(w.blocked and w.course.is_empty() and act(Watch.GUIDE,target)=="watch.stranded","grounded after terrain change")
+	check(not w.blocked and w.ship==w.port and sim.land.cell(w.port)!=cell and act(Watch.GUIDE,target)=="","departure follows expanded coast")
 	sim.land.heights = height
 	sim.land.refresh()
 	sim.adapt("host",false)

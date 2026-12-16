@@ -40,6 +40,7 @@ func notice(m:Dictionary,actor:String,axis:String,reason:String):
 func value(actor:String,key:String):
 	var sim = world.get_ref()
 	match key:
+		"holm": return int(sim.s.town.holm)
 		"coasts": return sim.s.coast.opened
 		"diners": return sim.village.guests(sim.s)
 		"research": return sim.s.council.owned.size()

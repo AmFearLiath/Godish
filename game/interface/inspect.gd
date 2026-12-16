@@ -5,6 +5,7 @@ var ui
 var sim
 var col
 var controls := {}
+var tab := "care"
 var signature := ""
 var next_refresh := 0
 
@@ -48,8 +49,11 @@ func refresh():
 	col.add_child(view)
 	view.setup(ui,app.book.actions[b.plan].asset+("_ii" if b.get("improved",false) else "") if b else "",-1 if b else ui.person)
 	if b:
+		if b.plan in ["core:coop","core:trough"]:
+			view.custom_minimum_size.y = 119
 		building(b)
 	else:
+		view.custom_minimum_size.y = 152
 		resident(sim.s.folk[ui.person])
 	if app.net.guest:
 		ui.label(col,t("craft.keeper"),14,ui.MINT)
@@ -65,6 +69,25 @@ func resident(m):
 	if m.get("builder",false):
 		ui.caps(col,t("craft.builder"),13)
 	ui.rule(col)
+	var tabs = ui.stack(col,true,3)
+	for name in ["care","orders","home","job"]:
+		var button = ui.button(tabs,t("town."+name),change_tab.bind(name),name==tab,77,14)
+		button.custom_minimum_size.y = 33
+		controls[name] = button
+	if tab in ["home","job"]:
+		assignments(m)
+		return
+	if tab=="orders":
+		for key in sim.settlers.SHIFTS:
+			var code = sim.settlers.reason(sim,m,key)
+			var button = ui.button(col,t(key),act.bind(key,m.id),false,0,16)
+			button.disabled = app.net.guest or code!=""
+			button.tooltip_text = t(key+".tip")+("\n"+t(code) if code!="" else "")
+			controls[key] = button
+		var left := ceili(m.get("orders",0.)-sim.s.time)
+		if left>0:
+			ui.label(col,t("craft.rest",{n=left}),15,ui.HONEY)
+		return
 	for key in sim.craft.PEOPLE:
 		var reason = sim.craft.reason(sim,key,m)
 		var text = t(key)
@@ -80,11 +103,48 @@ func resident(m):
 			button.text = t(key)+"   ·   "+t(reason)
 			button.add_theme_font_size_override("font_size",14)
 
+	ui.paragraph(col,t("town.drag"),350,14,ui.MINT)
 	ui.button(col,t("ui.isle")+"   I",ui.show_page.bind("island"),false,0,16)
+
+func change_tab(key:String):
+	tab = key
+	refresh()
+
+func assignments(m):
+	var current = sim.craft.house(sim.s,m.get(tab,-1))
+	ui.label(col,t(current.plan)+"  #"+str(current.id) if current else t("town.free"),16,ui.MINT)
+	var scroll := ScrollContainer.new()
+	col.add_child(scroll)
+	scroll.custom_minimum_size = Vector2(347,180)
+	scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
+	var list = ui.stack(scroll,false,4)
+	list.size_flags_horizontal = SIZE_EXPAND_FILL
+	for b in sim.s.houses:
+		if b.progress<1 or (b.plan=="core:hut")!=(tab=="home"):
+			continue
+		var crew = sim.s.folk.filter(func(other):return other.get(tab,-1)==b.id)
+		var count = str(crew.size())+" / "+str(sim.settlers.beds(b)) if tab=="home" else (app.book.names[crew[0].id] if crew else "–")
+		var line = t(b.plan)+"  #"+str(b.id)+"     ·     "+count
+		var pick = ui.button(list,line,assign.bind(b.id),b==current,0,15)
+		pick.disabled = app.net.guest or not sim.settlers.opening(sim.s,b,tab,m.id)
+		pick.tooltip_text = t(b.plan+".tip")+"\n"+", ".join(crew.map(func(other):return app.book.names[other.id]))
+		controls[b.id] = pick
+	if not list.get_child_count():
+		ui.label(list,t("craft.first"),14,ui.HONEY)
+	if current:
+		ui.button(col,t("town.release"),assign.bind(-1),false,0,15).disabled = app.net.guest
+
+func assign(id:int):
+	var code = sim.act(app.actor,"town."+tab,Vector2.ZERO,ui.person,{house=id})
+	if code!="":
+		ui.flash(t(code))
+	refresh()
 
 func building(b):
 	var s = sim.s
 	ui.paragraph(col,t(b.plan+".tip"),352,15,ui.CREAM)
+	var crew = s.folk.filter(func(m):return b.id in [m.get("job",-1),m.get("home",-1)])
+	ui.label(col,"#"+str(b.id)+"    "+", ".join(crew.map(func(m):return app.book.names[m.id])),15,ui.MINT)
 	if b.progress<1:
 		ui.label(col,t("ui.construction",{n=int(b.progress*100)}),17,ui.HONEY)
 		return
@@ -92,7 +152,14 @@ func building(b):
 	ui.label(col,t("craft.local",{n=int(s.wood)}),16,ui.HONEY)
 	if upgraded or b.plan in ["core:mill","core:shrine","core:baths","core:yard","core:garden"]:
 		ui.label(col,t("craft.cycle",{n=maxi(0,ceili((16 if upgraded else 22)-b.clock))}),15)
-	if b.plan=="core:hut":
+	if b.plan in ["core:coop","core:trough"]:
+		ui.paragraph(col,t(sim.settlers.farm_goal(sim)),350,14,ui.HONEY)
+		if s.town.friend>=0:
+			ui.label(col,t("town.hen",{name=app.book.names[s.town.friend],n=s.town.eggs}),16,ui.MINT)
+		if b.plan=="core:trough":
+			controls.feed = ui.button(col,t("town.feed"),act.bind("town.feed",b.id),true,0,16)
+			controls.feed.disabled = app.net.guest or s.town.due>0
+	elif b.plan=="core:hut":
 		ui.button(col,t("life")+"   L",ui.show_page.bind("life"),true,0,16)
 	elif b.plan==sim.watch.TOWER:
 		ui.button(col,t("watch")+"   J",ui.show_page.bind("watch"),true,0,16)
@@ -122,7 +189,8 @@ func building(b):
 			var stone = ui.button(col,t("wild.upgrade",{n=s.wild.stone}),act.bind("craft.improve",b.id,true),false,0,15)
 			stone.disabled = app.net.guest or s.built<2 or s.wild.stone<3
 			controls["stone"] = stone
-	ui.paragraph(col,t("craft.effect"),350,14)
+	if b.plan not in ["core:coop","core:trough"]:
+		ui.paragraph(col,t("craft.effect"),350,14)
 	if b.plan!=sim.watch.TOWER:
 		var move = ui.button(col,t("craft.move"),relocate.bind(b),false,0,16)
 		move.disabled = app.net.guest or s.built<3 or s.wood<3

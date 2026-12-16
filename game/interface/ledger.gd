@@ -100,9 +100,38 @@ func island():
 	for stat in [["built",s.built],["ui.shard",str(s.shards)+"/3"],["ui.letter",str(s.post.index)+"/3"]]:
 		ui.label(row,t(stat[0])+"   "+str(stat[1]),18,ui.HONEY)
 	ui.rule(list)
+	var town = app.sim.settlers
+	ui.left(ui.caps(list,town.census(app.sim),15,ui.HONEY))
+	ui.paragraph(list,town.report(app.sim),513,16,ui.CREAM)
+	if town.goal(app.sim)!=town.farm_goal(app.sim):
+		ui.paragraph(list,t(town.farm_goal(app.sim)),513,15,ui.MINT)
+	if s.town.holm:
+		var actions = ui.stack(list,true,8)
+		ui.button(actions,t("town.locate"),locate.bind(town.HOLM),false,180,15)
+		if s.town.friend>=0:
+			ui.button(actions,t("town.hen",{name=app.book.names[s.town.friend],n=s.town.eggs}),find_hen,false,200,15)
+	var roster := ScrollContainer.new()
+	list.add_child(roster)
+	roster.custom_minimum_size = Vector2(522,304 if s.town.holm else 371)
+	roster.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
+	roster.follow_focus = true
+	var residents = ui.stack(roster,false,4)
+	residents.size_flags_horizontal = SIZE_EXPAND_FILL
 	for m in s.folk:
-		var b = ui.row_button(list,"f" if m.state=="flee" else "b",app.book.names[m.id]+"    ·    "+t(m.state),choose.bind(m.id))
+		var b = ui.row_button(residents,"f" if m.state=="flee" else "b",app.book.names[m.id]+"    ·    "+t(m.state),choose.bind(m.id))
 		rows[m.id] = b
+	roster.ensure_control_visible.call_deferred(rows[ui.person])
+
+func find_hen():
+	locate(app.stage.wilderness.fauna.animals[8].p)
+	app.stage.distance = 6.5
+
+func locate(p:Vector2):
+	app.equip("core:hand")
+	app.stage.spirit.stop(app.stage)
+	app.stage.focus_id = -1
+	app.stage.aim = p
+	app.stage.distance = 19.
 
 func preview_tier():
 	tier_two = not tier_two

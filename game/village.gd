@@ -90,7 +90,7 @@ func tell(book,entry)->String:
 	return book.t(personal if book.words.has(personal) else key,{a=book.names[entry.a],b=book.names[entry.b]})
 
 func witness(sim,m,actor:String,reason:String):
-	if reason not in ["gift","poke","panic","lost","watch.shock","watch.calm"]:
+	if reason not in ["gift","poke","panic","lost","watch.shock","watch.calm","town.splash"]:
 		return
 	var s = sim.s
 	var kind := reason in ["gift","watch.calm"]
@@ -198,7 +198,7 @@ func plan(sim,b):
 	var bench := counter(sim,b)
 	if kitchen.distance_to(b.p)>2.6 or bench.distance_to(b.p)>3.1 or bench.distance_to(kitchen)<.95:
 		return
-	var people = s.folk.filter(func(m):return available(m) and m.hunger<54 and m.p.distance_to(kitchen)<19.)
+	var people = s.folk.filter(func(m):return m.id!=sim.settlers.held and available(m) and m.hunger<54 and m.p.distance_to(kitchen)<19.)
 	if people.size()<2:
 		k.status = "busy"
 		return

@@ -35,7 +35,7 @@ func begin():
 		if phase==0:
 			phase = 1
 			link.request("core:up",point,-1)
-		elif phase==4 and sim.s.roads.size()==1 and sim.s.orchard.has(0) and sim.rights.is_empty() and sim.land.height(point)>old+.4 and not sim.s.watch.course.is_empty():
+		elif phase==4 and sim.ground.sample(point)==3 and sim.s.roads.size()==1 and sim.s.orchard.has(0) and sim.rights.is_empty() and sim.land.height(point)>old+.4 and not sim.s.watch.course.is_empty():
 			print("PASS rejoin")
 			phase = 5
 			link.request("watch:guide",sim.s.watch.port,-1))
@@ -71,6 +71,7 @@ func _process(_dt):
 			phase = 1
 		if phase==1 and sim.land.height(point)>old+.4:
 			print("PASS host confirmed terrain")
+			sim.ground.paint(sim,point,3,1.,true)
 			for m in sim.s.folk:
 				m.links.host.b = 9.
 			sim.belief.review("host")
@@ -92,7 +93,7 @@ func _process(_dt):
 		print("PASS terrain replicated")
 		phase = 12
 		link.request("core:trail",point,-1,{points=PackedVector2Array([Vector2(-2,3),Vector2(4,3)])})
-	elif phase==12 and sim.s.coast.opened==1 and "core:bank" in sim.s.players.guest.known and sim.land.walk(sim.coast.SITES[0]) and sim.s.houses[0].has("kitchen") and not sim.land.walk(Vector2(-3,-1.5)) and sim.s.roads.size()==1 and sim.roads.speed(sim.land,Vector2(4,3))>1.:
+	elif phase==12 and sim.ground.sample(point)==3 and sim.s.coast.opened==1 and "core:bank" in sim.s.players.guest.known and sim.land.walk(sim.coast.SITES[0]) and sim.s.houses[0].has("kitchen") and not sim.land.walk(Vector2(-3,-1.5)) and sim.s.roads.size()==1 and sim.roads.speed(sim.land,Vector2(4,3))>1.:
 		print("PASS guest builds shared road")
 		print("PASS kitchen counter replicated")
 		print("PASS guest sees raised land and unlocked causeway")

@@ -275,6 +275,13 @@ func run(app):
 		await get_tree().process_frame
 	var stage = app.stage
 	var ui = app.ui
+	if "haven" in OS.get_cmdline_user_args():
+		app.create_world()
+		await check_haven(app)
+		await app.drain_audio()
+		print("RESULT ",failures)
+		get_tree().quit(failures)
+		return
 	if "wild" in OS.get_cmdline_user_args():
 		app.create_world()
 		await check_wild(app)
@@ -768,6 +775,7 @@ func run(app):
 		await check_workshop(app)
 		await check_craft(app)
 		await check_wild(app)
+		await check_haven(app)
 	check(app.book.missing.is_empty(),"translated keys")
 	if shots:
 		stage.distance = 24
@@ -799,6 +807,114 @@ func workshot(key:String):
 		await RenderingServer.frame_post_draw
 		var pic = get_viewport().get_texture().get_image()
 		check(pic.save_png("res://../.run/"+key+".png")==OK,key)
+
+func check_haven(app):
+	app.start_lab()
+	var ui = app.ui
+	var stage = app.stage
+	ui.prefs.language = "de"
+	ui.prefs.swap = false
+	ui.options()
+	check(app.workshop.command(app,"scenario","haven"),"village scenario")
+	var sim = app.sim
+	app.rate = 0.
+	sim.s.hour = .23
+	stage.aim = Vector2.ZERO
+	stage.distance = 20.
+	stage.pitch = 1.02
+	app.choose("core:hand")
+	var m = sim.s.folk[0]
+	m.p = Vector2.ZERO
+	sim.react(m,"idle",.1)
+	m.carry = false
+	await get_tree().create_timer(.4).timeout
+	var here = stage.camera.unproject_position(sim.land.world(m.p)+Vector3.UP*1.04)
+	click(here,true)
+	click(here,false)
+	check(ui.page=="inspect","click opens profile")
+	if ui.page=="inspect":
+		await workshot("haven-person")
+		await tap(ui.inspection.controls.orders)
+		await workshot("haven-orders")
+		await tap(ui.inspection.controls.job)
+		var mill = sim.s.houses.back()
+		await tap(ui.inspection.controls[mill.id])
+		check(m.get("job")==mill.id,"assign workplace in card")
+		await tap(ui.inspection.controls.home)
+		var hut = sim.s.houses[0]
+		await tap(ui.inspection.controls[hut.id])
+		check(m.get("home")==hut.id,"assign home in card")
+		ui.back()
+	await get_tree().create_timer(.15).timeout
+	click(here,true)
+	var motion := InputEventMouseMotion.new()
+	var dest := Vector2(3,2)
+	motion.position = stage.camera.unproject_position(sim.land.world(dest))
+	get_viewport().push_input(motion,true)
+	check(sim.settlers.held==0,"drag lifts resident")
+	await get_tree().create_timer(.16).timeout
+	click(motion.position,false)
+	check(m.p.distance_to(dest)<.2 and sim.settlers.held==-1,"slow release places resident")
+	press_key(KEY_I)
+	await workshot("haven-island")
+	ui.back()
+	check(app.workshop.command(app,"scenario","palette"),"surface scenario")
+	sim = app.sim
+	app.rate = 0.
+	sim.s.hour = .18
+	stage.aim = Vector2.ZERO
+	stage.distance = 16.
+	stage.pitch = 1.13
+	await get_tree().create_timer(.35).timeout
+	var works = ui.hud.works
+	check(works.paint==1 and works.swatches.size()==12,"palette opens in workshop")
+	if works.paint>=0:
+		works.controls.radius.value = 1.08
+		for i in [3,9,1,7,8,2,4,6]:
+			var p = Vector2((i%4-1.5)*2.1+.72,-1.45 if i in [3,9,4,2] else 1.45)
+			await tap(works.swatches[i])
+			var loc = stage.camera.unproject_position(sim.land.world(p))
+			click(loc,true)
+			click(loc,false)
+			check(sim.ground.sample(p)==i,"surface via mouse "+str(i))
+		await workshot("haven-palette")
+		press_key(KEY_T)
+		check(works.paint<0 and works.controls.has("strength"),"return to height mode")
+	check(app.workshop.command(app,"scenario","farm"),"poultry scenario")
+	app.rate = 0.
+	sim = app.sim
+	var trough = sim.s.houses.back()
+	ui.house_id = trough.id
+	ui.show_page("inspect")
+	await tap(ui.inspection.controls.feed)
+	check(sim.s.town.friend>=0,"feed from trough card")
+	await workshot("haven-feed")
+	ui.back()
+	check(sim.act("host","watch.start",Vector2.ZERO)=="","farm voyage")
+	for i in 2000:
+		var w = sim.s.watch
+		if w.mode!="active":
+			break
+		if w.course.is_empty():
+			sim.watch.pilot(sim,"host",sim.watch.next_target(w))
+		if w.fuel<=0:
+			sim.act("host","watch.logs",Vector2.ZERO)
+		sim.tick(.1)
+	check(sim.s.town.holm and sim.land.walk(sim.settlers.HOLM),"discover the shoal")
+	sim.s.hour = .18
+	stage.aim = Vector2(15,-15)
+	stage.distance = 33.
+	await workshot("haven-coast")
+	check(app.workshop.build(sim,"core:coop",Vector2(4,2)),"construct the henhouse")
+	sim.s.hour = .17
+	stage.aim = Vector2(4,1.1)
+	stage.distance = 13.
+	stage.pitch = .84
+	ui.show_page("game")
+	await get_tree().create_timer(.3).timeout
+	await workshot("haven-farm")
+	check(app.book.missing.is_empty(),"settlement translations "+str(app.book.missing))
+	app.end_lab()
 
 func check_wild(app):
 	app.start_lab()

@@ -101,7 +101,7 @@ func register(pack:Dictionary)->bool:
 				return false
 		names = pack.names.duplicate()
 		founders = names.size()
-		names.append("Yrsa")
+		names.append_array(["Yrsa","Tove","Bjarne","Edda","Arved","Solveig","Finn","Signe","Sten","Ylva","Rune","Hedda"])
 		tuning = pack.balance.duplicate()
 	groups = tree
 	actions.merge(pack.actions.duplicate(true))
@@ -145,9 +145,9 @@ func valid(id:String,d,tree:Dictionary=groups)->bool:
 	if not d.get("need") is Dictionary or not d.get("effects") is Array:
 		return false
 	for key in d.need:
-		if key not in ["r","f","b","built","voyages","patron","research","post","diners","coasts"] or not number(d.need[key],0,100):
+		if key not in ["r","f","b","built","voyages","patron","research","post","diners","coasts","holm"] or not number(d.need[key],0,100):
 			return false
-	var allowed := {"wild":["forest","rocks","liftwild","harvest","erasewild"],"road":["trail","pave"],"grove":["appoint","sow","graft","invite"],"view":["inspect","follow","track"],"land":["lift","sink","level","grade","terrace","bank"],"build":["rest","produce","pray","signal","timber","clinic","class","harvest","forge","baths"],"spell":["grow","fruit","wood","plum","scare","shelter","chorus","ripen"],"sail":["pilot"],"hand":[]}
+	var allowed := {"wild":["forest","rocks","liftwild","harvest","erasewild"],"road":["trail","pave"],"grove":["appoint","sow","graft","invite"],"view":["inspect","follow","track"],"land":["lift","sink","level","grade","terrace","bank"],"build":["rest","produce","pray","signal","timber","clinic","class","harvest","forge","baths","trough","coop"],"spell":["grow","fruit","wood","plum","scare","shelter","chorus","ripen"],"sail":["pilot"],"hand":[]}
 	if not allowed.has(d.get("type")):
 		return false
 	for effect in d.effects:
@@ -160,4 +160,4 @@ func valid(id:String,d,tree:Dictionary=groups)->bool:
 	return d.type=="hand" or not d.effects.is_empty()
 
 func profile()->String:
-	return JSON.stringify([10,names,versions,groups,actions,plants,tuning,watch_rules,voyages,council.data]).sha256_text()
+	return JSON.stringify([11,names,versions,groups,actions,plants,tuning,watch_rules,voyages,council.data]).sha256_text()

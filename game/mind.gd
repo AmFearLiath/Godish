@@ -69,7 +69,8 @@ func step(m:Dictionary,dt:float):
 		m.carry = false
 		sim.spawn("wood",m.p)
 	if m.energy<15:
-		for b in sim.s.houses:
+		var home = sim.craft.house(sim.s,m.get("home",-1))
+		for b in ([home] if home else sim.s.houses):
 			if "rest" in sim.book.actions[b.plan].effects and b.progress>=1:
 				if b.p.distance_to(m.p)>2.35 and route(m,sim.craft.outside(b,Vector2(0,1.8)),"walk"):
 					return
@@ -90,6 +91,8 @@ func step(m:Dictionary,dt:float):
 			continue
 		sim.react(m,"build",1.3)
 		var speed := 1.25 if sim.tradition("village","guild") else 1.
+		if m.get("rush",0.)>sim.s.time:
+			speed += .75
 		if m.get("builder",false):
 			speed += .4
 		if sim.craft.has(sim.s,"core:forge"):
@@ -114,7 +117,7 @@ func step(m:Dictionary,dt:float):
 				m.prayer = 0.
 				sim.react(m,"pray",2.5)
 				return
-	if sim.watch.tend(sim,m):
+	if sim.settlers.work(sim,m) or sim.watch.tend(sim,m):
 		return
 	if sim.s.wood<24 and sim.rng.randf()<.44 and find_item(m,true):
 		return

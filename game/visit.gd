@@ -7,6 +7,7 @@ var peer:ENetMultiplayerPeer
 var remote := 0
 var seq := 0
 var received := 0
+var pigment := -1
 var revision := -1
 var sent_at := 0
 var guest := false
@@ -65,6 +66,7 @@ func hello(profile:String):
 	received = 0
 	sim.belief.join("guest")
 	revision = sim.land.revision
+	pigment = sim.ground.revision
 	welcome.rpc_id(id,Archive.snapshot(sim),revision,sim.rights)
 
 @rpc("authority","call_remote","reliable")
@@ -113,7 +115,11 @@ func _process(_dt):
 		if revision!=sim.land.revision:
 			revision = sim.land.revision
 			changes = sim.land.heights
-		frame.rpc_id(remote,sim.s,changes,mouse,sim.locks,sim.rights)
+		var paint := PackedByteArray()
+		if pigment!=sim.ground.revision:
+			pigment = sim.ground.revision
+			paint = sim.ground.mask.get_data()
+		frame.rpc_id(remote,sim.s,changes,mouse,sim.locks,sim.rights,paint)
 
 @rpc("any_peer","call_remote","unreliable_ordered")
 func pointer(p:Vector2):
@@ -121,9 +127,11 @@ func pointer(p:Vector2):
 		other = p
 
 @rpc("authority","call_remote","reliable")
-func frame(state:Dictionary,changes:PackedFloat32Array,p:Vector2,held:Dictionary,permissions:Dictionary):
+func frame(state:Dictionary,changes:PackedFloat32Array,p:Vector2,held:Dictionary,permissions:Dictionary,paint:PackedByteArray):
 	if not guest or not remote:
 		return
+	if not paint.is_empty() and preload("res://ground.gd").valid(paint):
+		sim.ground.load_mask(paint)
 	var prev = sim.s.sequence
 	var removed:bool = sim.s.houses.size()>state.houses.size()
 	var plots_changed:bool = sim.s.orchard.values().map(func(tree):return tree.p)!=state.orchard.values().map(func(tree):return tree.p)

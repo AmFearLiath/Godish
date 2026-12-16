@@ -1,5 +1,6 @@
 shader_type spatial;
 uniform sampler2D grain : repeat_enable,filter_linear_mipmap_anisotropic;
+uniform sampler2D cover_map : filter_nearest,repeat_disable;
 uniform sampler2D routes : filter_linear,repeat_disable;
 uniform vec3 frontier = vec3(99.,99.,0.);
 varying vec3 p;
@@ -26,6 +27,32 @@ void fragment(){
 	slate=mix(slate,slate*vec3(.76,.89,1.15),cape*step(p.x,0.)*step(0.,p.z));
 	vec3 col=mix(sand,grass,smoothstep(.47,.86,h));
 	col=mix(col,slate,rock);
+	// Break up the quarter-metre mask edge at the same scale as the island grain.
+	int pigment=int(texture(cover_map,(p.xz+32.+.21*(vec2(g,l)-.5))/64.).r*255.+.5);
+	if(pigment==1){col=mix(vec3(.32,.23,.13),vec3(.62,.49,.29),l);}
+	if(pigment==2){col=mix(vec3(.13,.109,.081),vec3(.39,.357,.29),smoothstep(.31,.67,f));}
+	if(pigment==3){col=mix(vec3(.03,.095,.026),vec3(.123,.27,.046),l);}
+	if(pigment==4){col=mix(vec3(.184,.102,.029),vec3(.452,.329,.097),g);}
+	if(pigment==5){col=mix(vec3(.05,.024,.011),vec3(.21,.099,.042),g);}
+	if(pigment==6){col=mix(vec3(.148,.085,.044),vec3(.407,.265,.123),l);}
+	if(pigment==7){
+		vec2 stones=fract(p.xz*2.7+.34*vec2(l,g))-.5;
+		col=mix(vec3(.24,.23,.20)*(.75+g),vec3(.072,.059,.044),smoothstep(.31,.51,length(stones)));
+	}
+	if(pigment==8){
+		vec2 board=p.xz*vec2(.73,4.);
+		board.x+=floor(board.y)*.37;
+		vec2 groove=abs(fract(board)-.5);
+		float bark=field(p.xz*vec2(.48,6.));
+		col=mix(vec3(.077,.031,.011),vec3(.377,.197,.082),bark);
+		col*=1.-.7*smoothstep(.43,.5,max(groove.x,groove.y));
+	}
+	if(pigment==9){
+		col=mix(vec3(.041,.114,.024),vec3(.154,.197,.041),l);
+		col=mix(col,mix(vec3(.48,.26,.54),vec3(.87,.64,.19),m),smoothstep(.67,.79,f)*step(.46,g));
+	}
+	if(pigment==10){col=mix(vec3(.025,.055,.024),vec3(.101,.171,.071),g);}
+	if(pigment==11){col=slate*vec3(.59,.66,.79);}
 	vec2 path=texture(routes,(p.xz+32.)/64.).rg;
 	float road=smoothstep(.04,.77,path.x+(g-.5)*.49);
 	vec2 cobble=p.xz*vec2(3.1,4.4)+.11*vec2(g,l);

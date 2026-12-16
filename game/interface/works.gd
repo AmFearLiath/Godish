@@ -1,5 +1,7 @@
 extends Control
 
+var paint := -1
+var swatches := {}
 var keys:Label
 var hud
 var ui
@@ -42,8 +44,18 @@ func setup(parent):
 func explain():
 	var lines := PackedStringArray()
 	match mode:
+		"hand":
+			if not app.net.guest and not app.wood_guide:
+				if app.sim.settlers.held>=0:
+					lines.append(ui.t("town.hold"))
+				elif app.stage.resident>=0:
+					lines.append(ui.t("town.drag"))
+				elif "core:harvest" in app.sim.s.players.host.known:
+					lines.append(ui.t("town.short"))
 		"land":
-			if app.terrain_mode:
+			if paint>=0:
+				lines.append(ui.t("ground.tip"))
+			elif app.terrain_mode:
 				lines.append(ui.t("site.terrain"))
 				lines.append(ui.t("site.smooth"))
 				if "core:grade" in app.sim.s.players[app.actor].known:
@@ -86,10 +98,56 @@ func reset():
 	complete = false
 	queue_redraw()
 
+func toggle_paint():
+	if app.net.guest:
+		return
+	var desired := -1 if paint>=0 else 1
+	if app.tool!="core:up":
+		app.choose("core:up")
+	if app.tool!="core:up":
+		return
+	paint = desired
+	key = ""
+	select()
+	app.ui.update()
+
+func choose_surface(id:int):
+	paint = id
+	for i in swatches:
+		swatches[i].set_pressed_no_signal(i==id)
+		ui.highlight(swatches[i],i==id)
+	app.ui.update()
+
+func palette(row):
+	var grid := GridContainer.new()
+	grid.columns = 2
+	row.add_child(grid)
+	for id in app.sim.ground.COLORS.size():
+		var tile = ui.button(grid,"   "+ui.t("ground."+str(id)),choose_surface.bind(id),id==paint,119,14)
+		tile.custom_minimum_size.y = 34
+		tile.focus_mode = FOCUS_NONE
+		tile.toggle_mode = true
+		tile.button_pressed = id==paint
+		var chip := ColorRect.new()
+		tile.add_child(chip)
+		chip.position = Vector2(9,11)
+		chip.size = Vector2(10,12)
+		chip.color = Color(app.sim.ground.COLORS[id])
+		chip.mouse_filter = MOUSE_FILTER_IGNORE
+		swatches[id] = tile
+	slider(row,"radius",.5,app.sim.brush_limit(),.1,radius)
+	var line = ui.stack(row,true,4)
+	ui.button(line,ui.t("ground.back")+"  T",toggle_paint,false,124,14).focus_mode = FOCUS_NONE
+	for redo in [false,true]:
+		ui.tile(line,"next" if redo else "back","",undo.bind(redo),40,36,19).focus_mode = FOCUS_NONE
+
 func select():
 	if key==app.tool:
 		return
 	reset()
+	if key!="":
+		paint = -1
+	swatches.clear()
 	key = app.tool
 	var a = app.book.actions[key]
 	mode = a.type
@@ -103,8 +161,10 @@ func select():
 	panel = ui.panel(self,9)
 	panel.mouse_filter = MOUSE_FILTER_STOP
 	panel.mouse_force_pass_scroll_events = false
-	var row = ui.stack(panel,mode!="road",7)
-	if mode=="wild":
+	var row = ui.stack(panel,mode!="road" and paint<0,7)
+	if paint>=0:
+		palette(row)
+	elif mode=="wild":
 		radius = a.radius
 		slider(row,"radius",.4,6.,.1,radius)
 	elif mode=="build":
@@ -118,6 +178,9 @@ func select():
 		strength = 1.
 		slider(row,"radius",.5,app.sim.brush_limit(),.1,radius)
 		slider(row,"strength",.05,2.,.05,strength)
+		if app.terrain_mode and not app.net.guest:
+			controls.paint = ui.button(row,ui.t("ground")+"  T",toggle_paint,false,92,14)
+			controls.paint.focus_mode = FOCUS_NONE
 		if app.terrain_mode:
 			for id in ["core:grade","core:terrace","core:bank"]:
 				if id in app.sim.s.players[app.actor].known:
@@ -165,7 +228,8 @@ func slider(row,id:String,lo:float,hi:float,step:float,value:float):
 	controls[id] = input
 
 func undo(redo:bool):
-	if not app.sim.restore_ground(app.actor,redo):
+	var ok = app.sim.ground.restore(redo) if paint>=0 else app.sim.restore_ground(app.actor,redo)
+	if not ok:
 		ui.flash(ui.t("empty"))
 
 func options()->Dictionary:
@@ -197,7 +261,12 @@ func refresh():
 		delete_button.visible = complete and editing>=0
 		extend_button.visible = complete and points.size()<app.sim.roads.MAX_POINTS
 	panel.reset_size()
-	if mode=="road":
+	if paint>=0:
+		for id in swatches:
+			var b = swatches[id]
+			b.disabled = not app.sim.ground.unlocked(app.sim,id)
+			b.tooltip_text = ui.t("craft.first" if id<10 else "town.begin") if b.disabled else ui.t("ground."+str(id))
+	if mode=="road" or paint>=0:
 		panel.position = Vector2(16,maxf(125.,(size.y-panel.size.y)*.45))
 		hud.active.position.y = size.y-108
 	else:
@@ -341,7 +410,8 @@ func _draw():
 		if rim.size()>1:
 			draw_polyline(rim,Color("141009ab"),3.,true)
 			draw_polyline(rim,tint,1.3,true)
-		draw_relief()
+		if paint<0:
+			draw_relief()
 	if mode!="road":
 		return
 	for road in app.sim.s.roads:

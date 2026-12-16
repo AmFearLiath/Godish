@@ -26,6 +26,9 @@ var switch_key := KEY_ALT
 var turn_distance := 0.
 var turning := false
 var dismiss_click := false
+var candidate := -1
+var grip := Vector2.ZERO
+var motion_samples := []
 var painting := false
 var tracking := false
 var playing := false
@@ -531,6 +534,9 @@ func inspect_house(mouse:Vector2)->bool:
 	return true
 
 func cancel():
+	candidate = -1
+	if sim:
+		sim.settlers.held = -1
 	free_pointer()
 	if stage and stage.wilderness and stage.wilderness.held>=0:
 		stage.wilderness.release()
@@ -554,7 +560,13 @@ func cancel():
 func action(p:Vector2,target:=-1,options:Dictionary={},override_id:="")->bool:
 	var id:String = tool if override_id=="" else override_id
 	if book.actions[id].type=="land":
-		options = ui.hud.works.options()
+		var works = ui.hud.works
+		if works.paint>=0 and not net.guest:
+			var err = sim.ground.paint(sim,p,works.paint,works.radius,not painting)
+			if not painting:
+				sound("earth" if err=="" else "no")
+			return err==""
+		options = works.options()
 		if terrain_mode and id=="core:grade":
 			options.height = plane_height
 	elif book.actions[id].type=="build":
@@ -576,6 +588,19 @@ func outcome(e:Dictionary):
 		workshop.log_entry(e)
 		if workshop.quiet:
 			return
+	if e.kind.begins_with("town."):
+		if e.kind=="town.drop":
+			stage.toss(e.detail,e.p)
+			return
+		var text = book.t("town.feed.done" if e.kind=="town.feed" else e.kind,{name=book.names[e.detail] if e.detail is int else ""})
+		if e.kind in ["town.holm","town.egg","town.arrive"]:
+			ui.celebrate(text)
+			sound("horn" if e.kind=="town.holm" else "bell")
+			stage.burst(e.p,Color("ffd477"),2.)
+		else:
+			ui.flash(text)
+			sound("earth" if e.kind=="town.splash" else "pick")
+		return
 	if e.kind.begins_with("wild."):
 		if e.detail is Array:
 			stage.wilderness.fall(stage,e.detail,e.kind!="wild.erase")
@@ -739,6 +764,9 @@ func _input(event):
 		if event.alt_pressed:
 			return
 		if event.keycode==KEY_ESCAPE:
+			if candidate>=0:
+				cancel()
+				return
 			ui.back()
 			get_viewport().set_input_as_handled()
 			return
@@ -768,6 +796,9 @@ func _input(event):
 		if ui.page!="game":
 			return
 		var works = ui.hud.works
+		if event.keycode==KEY_T and not net.guest:
+			works.toggle_paint()
+			return
 		if event.keycode==KEY_B:
 			ui.build_catalogue()
 			return
@@ -831,7 +862,10 @@ func _input(event):
 		if dismiss_click:
 			ui.hud.bar.close()
 	if event is InputEventMouseMotion and not turning:
-		ui.hud.bar.point_motion(event.position)
+		if candidate>=0 and not net.guest:
+			drag_person(event.position)
+		else:
+			ui.hud.bar.point_motion(event.position)
 	if event is InputEventMouseMotion and turning:
 		turn_distance += event.relative.length()
 		if turn_distance<4.:
@@ -854,6 +888,9 @@ func _input(event):
 		if event.button_index==(MOUSE_BUTTON_RIGHT if ui.prefs.swap else MOUSE_BUTTON_LEFT):
 			painting = false
 			ui.hud.works.drag = -1
+			if candidate>=0:
+				release_person(event.position)
+				return
 			if stage.wilderness.held>=0:
 				stage.pick(event.position)
 				if stage.valid and not ui.hud.bar.blocks(event.position) and not get_viewport().gui_get_hovered_control():
@@ -950,6 +987,8 @@ func _unhandled_input(event):
 				if stage.near_screen(Vector3(p.x,1.,p.y),event.position,1.3)<INF:
 					action(p)
 					return
+		if tool=="core:hand" and event.ctrl_pressed and not net.guest and handle_wild(event.position,false,true):
+			return
 		if tool=="core:hand" and event.shift_pressed and not net.guest and stage.valid:
 			var code = sim.recycle(actor,stage.point)
 			if not code.is_empty():
@@ -958,9 +997,9 @@ func _unhandled_input(event):
 			if action(sim.item(stage.hover).p,stage.hover):
 				held = stage.hover
 		elif tool=="core:hand" and stage.resident>=0:
-			ui.person = stage.resident
-			ui.house_id = -1
-			ui.show_page("inspect")
+			candidate = stage.resident
+			grip = event.position
+			motion_samples = [[Time.get_ticks_msec(),stage.point]]
 		elif tool=="core:hand" and inspect_house(event.position):
 			return
 		elif tool=="core:hand" and not net.guest and handle_wild(event.position,false):
@@ -971,14 +1010,58 @@ func _unhandled_input(event):
 			painting = selected.type=="land" or tool in sim.wild.BRUSH
 			last_stroke = Time.get_ticks_msec()
 
-func handle_wild(mouse:Vector2,explicit:bool)->bool:
+func drag_person(mouse:Vector2):
+	if sim.settlers.held<0:
+		if mouse.distance_to(grip)<8.:
+			return
+		if not sim.settlers.available(sim,sim.s.folk[candidate]):
+			ui.flash(book.t("town.busy"))
+			candidate = -1
+			return
+		sim.settlers.held = candidate
+		sound("pick")
+	stage.pick(mouse)
+	if stage.valid:
+		var now = Time.get_ticks_msec()
+		motion_samples.append([now,stage.point])
+		while motion_samples.size()>1 and now-motion_samples[0][0]>120:
+			motion_samples.pop_front()
+
+func release_person(mouse:Vector2):
+	var who := candidate
+	candidate = -1
+	if sim.settlers.held<0:
+		if mouse.distance_to(grip)<8.:
+			ui.person = who
+			ui.house_id = -1
+			ui.show_page("inspect")
+		return
+	sim.settlers.held = -1
+	stage.pick(mouse)
+	if not stage.valid or ui.hud.bar.blocks(mouse) or get_viewport().gui_get_hovered_control():
+		return
+	var end:Vector2 = stage.point
+	var now = Time.get_ticks_msec()
+	if now-motion_samples.back()[0]<70:
+		var v:Vector2 = (end-motion_samples[0][1])*1000./maxf(35.,now-motion_samples[0][0])
+		end += v.normalized()*clampf((v.length()-16.)*.16,0.,8.)
+	var code = sim.act(actor,"town.drop",end.clamp(Vector2.ONE*-31.,Vector2.ONE*31.),who)
+	if code!="":
+		ui.flash(book.t(code))
+
+func handle_wild(mouse:Vector2,explicit:bool,harvest:=false)->bool:
 	var wild = stage.wilderness
 	var id = wild.nearest(stage,mouse)
 	if id<0:
 		if explicit:
 			ui.flash(book.t("wild.target"))
 		return false
-	if tool in ["core:hand","core:liftwild"]:
+	if harvest:
+		if "core:harvest" in sim.s.players.host.known:
+			action(wild.shown[id][1],id,{},"core:harvest")
+		else:
+			ui.flash(book.t("craft.first"))
+	elif tool in ["core:hand","core:liftwild"]:
 		wild.lift(stage,id)
 		sound("pick")
 	else:
