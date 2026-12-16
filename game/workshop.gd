@@ -15,6 +15,7 @@ const ROUTES = {
 	"festival":["c.festival"],
 	"palette":[],
 	"roster":["town.arrive"],
+	"firstlight":["unlock","done","watch.depart"],
 	"haven":["town.arrive","town.home","town.job","town.drop","town.splash","town.shift","town.nap","town.dance","town.tax"],
 	"farm":["town.holm","town.feed","town.egg"],
 	"wild":["wild.grow","wild.moved","wild.wood","wild.stone","wild.erase"],
@@ -230,6 +231,7 @@ func open_scene(app,id:String):
 			app.equip("core:forest")
 			app.stage.distance = 33.
 		"logs": app.show_timber()
+		"firstlight": app.stage.distance = 27.
 		"hamlet": app.stage.distance = 25.
 		"freight","full","shortage","blocked":
 			app.ui.house_id = s.freight.mill
@@ -261,7 +263,7 @@ func prepare(book,key:String):
 	var sim = Sim.new()
 	var id = key.get_slice("/",0)
 	var number = int(key.get_slice("/",1))
-	sim.new_world(book,seed if id=="blank" else 73,3 if id in ["blank","haven"] else 6)
+	sim.new_world(book,seed if id=="blank" else 73,3 if id in ["blank","haven","firstlight"] else 6)
 	var s = sim.s
 	s.test = true
 	s.hour = .15
@@ -295,6 +297,8 @@ func prepare(book,key:String):
 	if not build(sim,"core:hut",Vector2(-4,-3)):
 		return null
 	sim.admin("host","b",12)
+	if id=="firstlight":
+		return sim
 	if id=="haven":
 		unlock(sim,"*")
 		if not build(sim,"core:mill",Vector2(4,-3)):

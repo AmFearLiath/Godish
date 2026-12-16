@@ -1,5 +1,25 @@
 # GODISH · Spielstand und Prüfbericht
 
+## 16.12.2026 · Das erste Licht
+
+**Spielstand 11 bleibt erhalten.** [Vom ersten Dach zum Inselbund](../game-design/fortschritt.md) ordnet die vorhandenen Freischaltungen. Die erste Etappe ist spielbar. Die persönliche Geschichte nach dem Ei, die Tierpflege als erlernter Beruf und die Fahrt zu den Salzwiesen stehen als Nächstes im Entwurf.
+
+### Was sich beim Spielen ändert
+
+* Nach der ersten Langhütte führt das Hauptziel zur Küche. Es zeigt fehlendes Holz und erklärt bei Bedarf, wie man es bekommt. Während des ersten Essens nennt es Koch und Gast. Wer gleich an die Küste geht, kann mit **J** das Leuchtfeuer bauen. Erst der fertige Turm bringt die beiden nautischen Werkzeuge. Die Schiffsverfolgung erscheint, sobald ein Schiff da ist.
+* Die nächste Fahrt nennt den tatsächlich benötigten Stand der Sonnenaugen. Nach Essen und Heimkehr weist der Hof bereits vor der zweiten Rettung auf die erste Fütterung hin. Ein Trog ist keine Voraussetzung für die Fahrt. Für Proviant gibt es jetzt eigene Antworten aller 18 Bewohner.
+* Gleichzeitige Entdeckungen stehen gemeinsam im Erfolgsbanner. Die Leiste markiert weiterhin jedes neue Werkzeug. Bei den Aufgaben unterscheidet der Dorfhinweis Zuzug und Hof vom aktuellen Hauptziel. Die Friedensroute verlangt keine Entdeckung aller Furchtwunder.
+
+### Prüfung und Grenzen
+
+**F3 → Szenarien → Das erste Licht** startet mit einer Hütte und genügend Vorräten. Der [Testweg](../technical/admin-and-testing.md) vergleicht Küche und frühe Seefahrt. Die Tests bauen mit echten Spielbefehlen, schalten erst nach Fertigstellung für Gastgeber und Besucher frei, retten eine Besatzung und laden danach die Insel. Ein nachgebildeter älterer Stand mit bereits bekannten Werkzeugen behält beide. Die Prüfungen decken auch fehlende Holzbündel, die erste Fütterung und das erste Ei ab.
+
+**Gesamtlauf** mit `tools/check.ps1` endet nach Korrektur einer Typangabe in der Benachrichtigung mit `GODISH OK` und 1.024 PASS-Zeilen. Darunter sind 32 Werkstattszenarien, 92 zugeordnete Ereignisnamen, Bedienung per Tastatur und Maus, Wiederherstellung und ein lokaler ENet-Besuch mit Kurswahl und erneutem Beitritt. Keine Skript- oder Shaderfehler im abschließenden Lauf. In der Sandbox meldet Godot weiterhin den bekannten Lesefehler für den Windows-Zertifikatsspeicher. Alle 1.025 Einträge der Sprachdatei enthalten deutsche und englische Texte mit passenden Platzhaltern.
+
+**Grafiklauf** mit Godot 4.7.2, Forward+, RTX 3060 Laptop und 1920 × 1080. 52 erfolgreiche Prüfungen mit `capture haven` einschließlich Bildschirmaufnahmen, Logbuch vor Kursfreigabe, Zielwechsel, Futterstelle und Hof. Die Aufnahmen der neuen Testszene liegen lokal in `.run/firstlight.png` und `.run/firstlight-ready.png`. Nach Sichtung wurden mehrere Belohnungen zusammengefasst. Die letzte Kürzung der Mengenangabe auf +N ist im automatischen Oberflächentest erfasst.
+
+**Grenzen** · Der Grafiklauf benutzt eine vorbereitete Insel. Die Tests ersetzen keinen beobachteten Durchgang neuer Spieler. Tempo, Verständlichkeit über mehrere Spielstunden und die späteren Zuzugsschwellen sind weiter zu prüfen. Das neue Zielsystem berät, die vorhandenen Bauregeln und Bedingungen für Zuzug und Rettung gelten weiterhin. Bei Besuchen müssen beide Seiten denselben Werkzeugkatalog verwenden.
+
 ## 16.12.2026 · Hühnerholm und die letzte freie Matratze
 
 **Spielstand 11** ab `208ff63`, ergänzt in `f921195`. [Spielanleitung und Freischaltungen](../game-design/huehnerholm.md) · [Versuchsaufbauten der Götterwerkstatt](../technical/admin-and-testing.md)

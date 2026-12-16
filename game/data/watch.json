@@ -33,7 +33,7 @@
 			"radius": 1.65,
 			"power": 1,
 			"need": {
-				"built": 1
+				"beacon": 1
 			},
 			"effects": [
 				"pilot"
@@ -70,7 +70,7 @@
 			"power": 1,
 			"radius": 0.6,
 			"need": {
-				"built": 1
+				"beacon": 1
 			},
 			"effects": [
 				"track"

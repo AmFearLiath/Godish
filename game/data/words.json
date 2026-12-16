@@ -3986,5 +3986,117 @@
 	"town.wrong": {
 		"de": "Wähle ein Gebäude mit goldenem Ring.",
 		"en": "Choose a building with a gold ring."
+	},
+	"beacon": {
+		"de": "Leuchtfeuer fertig",
+		"en": "Beacon complete"
+	},
+	"lab.firstlight": {
+		"de": "Das erste Licht",
+		"en": "First light"
+	},
+	"lab.desc.firstlight": {
+		"de": "Eine Hütte steht. Öffne mit J die Sturmwacht und baue das Leuchtfeuer an der Küste, mindestens 8 m vom Zentrum. Erst wenn der Turm steht, erscheint die Kurswahl. Starte mit J die Rettung und folge dem Schiff.",
+		"en": "One cottage stands. Press J and build the beacon on the coast at least 8 m from the centre. Course controls appear when the tower is complete. Press J to launch the rescue and follow the ship."
+	},
+	"guide.wood": {
+		"de": "{name} · Noch {n} Holz. K zeigt ein Bündel. Zieh es mit der Hand in den goldenen Ring.",
+		"en": "{name} · Need {n} more timber. Press K to find a bundle. Drag it into the golden ring with the hand."
+	},
+	"guide.work": {
+		"de": "{name} im Bau. Halte den Weg zur Baustelle frei.",
+		"en": "{name} under construction. Keep the path to the site clear."
+	},
+	"guide.kitchen": {
+		"de": "Dorfküche",
+		"en": "Village kitchen"
+	},
+	"guide.meal": {
+		"de": "Öffne mit L die Dorfküche. Richte sie für {n} Holz ein und lass das Dorf teilen.",
+		"en": "Press L to open the village kitchen. Spend {n} timber to set it up and let the village share."
+	},
+	"guide.cooking": {
+		"de": "{a} kocht für {b}. Das erste Essen lockt neue Nachbarn an.",
+		"en": "{a} is cooking for {b}. The first meal attracts new neighbours."
+	},
+	"guide.ready": {
+		"de": "Die Küche ist bereit. Lass zwei Bewohner und einen Apfel in Reichweite.",
+		"en": "The kitchen is ready. Keep two villagers and an apple nearby."
+	},
+	"guide.beacon": {
+		"de": "Mit J zum Leuchtfeuer. Baue es für {n} Holz an der Küste, mindestens 8 m vom Zentrum.",
+		"en": "Press J for the beacon. Build it on the coast for {n} timber, at least 8 m from the centre."
+	},
+	"guide.shards": {
+		"de": "Nächste Fahrt · {n}/{total} Sonnenaugen. G zeigt dir eines. Zieh es in den Ring im Zentrum.",
+		"en": "Next voyage · {n}/{total} Sun Eyes. Press G to find one. Drag it into the central ring."
+	},
+	"guide.coast": {
+		"de": "Neue Küste",
+		"en": "New coast"
+	},
+	"guide.expand": {
+		"de": "Öffne mit M den Inselatlas und erschließe die nächste Küste.",
+		"en": "Press M to open the atlas and claim the next coast."
+	},
+	"guide.village": {
+		"de": "Gemeinsame Essen {n}  ·  Heimkehrten {v}",
+		"en": "Shared meals {n}  ·  Safe returns {v}"
+	},
+	"cargo.reply7": {
+		"de": "»Die Kiste war dicht. Der Kapitän auch.«",
+		"en": "“The crate was watertight. The captain was just tight.”"
+	},
+	"cargo.reply8": {
+		"de": "»Ich sah das Licht am Ende des Tunnels. Bitte lasst es an.«",
+		"en": "“I saw the light at the end of the tunnel. Please leave it on.”"
+	},
+	"cargo.reply9": {
+		"de": "»Dreimal täglich einnehmen. Den Apfel. Nicht die See.«",
+		"en": "“Three times daily. The apple. Not the sea.”"
+	},
+	"cargo.reply10": {
+		"de": "»Morgen üben wir Schwimmen. Anwesenheit wäre ein Anfang.«",
+		"en": "“Swimming lessons tomorrow. Attendance would be a start.”"
+	},
+	"cargo.reply11": {
+		"de": "»Ein Wunder. Genau die bestellte Menge Besatzung.«",
+		"en": "“A miracle. Exactly as many crew as we ordered.”"
+	},
+	"cargo.reply12": {
+		"de": "»Die Kiste kommt zurück. Ich habe sie inventarisiert.«",
+		"en": "“I need the crate back. It’s on the inventory.”"
+	},
+	"cargo.reply13": {
+		"de": "»Mehl, Salz, Wasser. Ein Brot mit Gezeiten.«",
+		"en": "“Flour, salt, water. Bread with tides.”"
+	},
+	"cargo.reply14": {
+		"de": "»Meinen besten Nagel habt ihr im Boot gelassen. Gut so.«",
+		"en": "“You left my best nail in the boat. Good.”"
+	},
+	"cargo.reply15": {
+		"de": "»Hilde zählt die Eier nach. Ich würde nicht lügen.«",
+		"en": "“Hilde counts the eggs. I wouldn’t lie.”"
+	},
+	"cargo.reply16": {
+		"de": "»Ich hatte für Rückenwind gebetet. Wessen Rücken war das?«",
+		"en": "“I prayed for wind at our backs. Whose back was that?”"
+	},
+	"cargo.reply17": {
+		"de": "»Das Bad ist fertig. Wer noch Salz braucht, nimmt den Kapitän.«",
+		"en": "“The bath is ready. Anyone short of salt can use the captain.”"
+	},
+	"guide.harvest": {
+		"de": "{name} · Noch {n} Holz. Mit der Hand Strg + Klick auf einen Baum, dann das Bündel in den goldenen Ring ziehen.",
+		"en": "{name} · Need {n} more timber. With the hand, Ctrl-click a tree and drag the bundle into the golden ring."
+	},
+	"guide.unlocked": {
+		"de": "Neu · {items}",
+		"en": "New · {items}"
+	},
+	"guide.other": {
+		"de": "{items}  +{n}",
+		"en": "{items}  +{n}"
 	}
 }

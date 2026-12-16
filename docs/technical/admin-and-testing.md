@@ -8,6 +8,15 @@
 
 Wähle **F3 → Szenarien → Yrsa zu Tisch → Szenario starten**. Öffne vor dem ersten Essen mit **F3** die Werkstatt und setze einen Prüfpunkt. Auf der Testinsel öffnet **L** das Dorfleben. Stelle die Küche auf **Zehnt**. Nach dem Essen kannst du unter **F3 → Protokoll** nach `seat.refuse` suchen. Lade den Prüfpunkt und lass die Küche dieses Mal teilen. Das Ereignis `seat.learn` zeigt, dass Yrsa die Feuerwache anbietet. Für den direkten Vergleich auf See gibt es das Szenario **Yrsas Feuerwache**.
 
+## Das erste Licht
+
+1. **F3 → Szenarien → Das erste Licht** lädt eine Kopie mit einer fertigen Langhütte, Holz und bekannten Bewohnern. Die Dorfküche ist das nächste Ziel. Unter **Aktionen** fehlt die Navigation noch. Setze einen Prüfpunkt.
+2. Öffne mit **J** die Sturmwacht. Wähle das Leuchtfeuer und platziere es auf flachem Küstenland mindestens acht Meter vom Zentrum entfernt. Während des Baus zeigt das Hauptziel die Baustelle. Sobald sie fertig ist, erscheinen die Kurswahl und die Aufforderung zur Abfahrt. Im Protokoll stehen `unlock` und `done`.
+3. Starte die erste Rettung mit **J**. Jetzt ist auch die Schiffsverfolgung sichtbar. Prüfe `watch.depart`. Kehre zum Prüfpunkt zurück und richte stattdessen mit **L** die Küche ein. Für den Engpass mit wenig Holz starte eine neue Testinsel und baue die erste Hütte.
+4. Unter **Inhalte** sind bei `watch:guide` und `watch:track` die Werte **Leuchtfeuer fertig** 0 und 1 möglich. 0 hebt diese Voraussetzung auf. Für den Rückweg den Prüfpunkt vor der Freischaltung laden. Erlerntes bleibt auch nach Abriss erhalten. **Direkt zum Test** dieser Werkzeuge startet bereits auf See.
+
+[Reihenfolge der Freischaltungen und geplante Geschichten](../game-design/fortschritt.md)
+
 ## Hühnerholm und Zuzug testen
 
 Unter **F3 → Szenarien** gibt es vier zusätzliche Einstiege. Zwischen zwei Versuchen kannst du einen Prüfpunkt setzen. Auch Belag, Betten, Arbeitsplätze und Hildes Bindung gehören zur Kopie.
@@ -46,7 +55,7 @@ Teste **Wald säen**, **Felsruf**, **Verpflanzen**, **Verwerten** und **Entferne
 | Welt & Zeit | Tageszeit in Prozent des Tages einstellen, Holz, Stein und Essenz auffüllen, alle Werkzeuge freischalten, eine Ratsrunde mit drei Siegeln abrechnen, Gelände zurücknehmen oder wiederholen. Respekt, Angst, Glaube und Hunger wirken hier auf alle Bewohner. Bei laufender Fahrt kannst du die Glut ändern. |
 | Inhalte | Werkzeuge nach Name, Gruppe oder ID suchen, einzeln freischalten und benutzen oder mit passender Ausgangslage starten. Die Auswahl zeigt je nach Werkzeug Kosten, Stärke, Radius und Voraussetzungen. |
 | Bewohner | Eine Person auswählen, ihr folgen, Hunger, Kraft, Respekt, Angst und Glauben verändern, Zuneigung zu einer zweiten Person einstellen, Gegenstände ablegen und Reaktionen auslösen. Zuneigung wirkt nur in der gewählten Richtung. |
-| Szenarien | 31 vorbereitete Starts nach Name oder Ereignis-ID durchsuchen. Die rechte Seite nennt den Versuch und die zugehörigen Ereignisse. Eine neue Testinsel akzeptiert eine eigene Inselzahl. |
+| Szenarien | 32 vorbereitete Starts nach Name oder Ereignis-ID durchsuchen. Die rechte Seite nennt den Versuch und die zugehörigen Ereignisse. Eine neue Testinsel akzeptiert eine eigene Inselzahl. |
 | Natur | Einzelne Tierarten beobachten, den Steinvorrat für einen Ausbau setzen und Wald und Weide starten. |
 | Klang | Menü, Seitenwechsel, Greifen, Ablegen, Gelände, Bau, Feedback und Signalhorn einzeln anhören. |
 | Protokoll | Die letzten 300 Einträge dieser Testumgebung filtern. Wähle eine Zeile für Nummer, Position und Details. Die Welt speichert weiterhin höchstens 48 letzte Ereignisse. |

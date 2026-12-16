@@ -232,10 +232,12 @@ func farm_goal(sim)->String:
 		return "town.begin"
 	if not s.life.meals:
 		return meal_goal(sim)
-	if not s.town.holm:
-		return "town.chart"
 	if not sim.craft.has(s,"core:trough"):
 		return "town.trough"
+	if not s.town.feeds:
+		return "town.first" if apple(sim) else "town.fruit"
+	if not s.town.holm:
+		return "town.chart"
 	if not sim.craft.has(s,"core:coop"):
 		return "town.coop"
 	if s.town.due>0.:
@@ -244,7 +246,13 @@ func farm_goal(sim)->String:
 		return "town.nest"
 	if s.town.eggs>0:
 		return "town.again"
-	return "town.more" if s.town.feeds==1 else "town.first"
+	return "town.more" if apple(sim) else "town.fruit"
+
+func apple(sim)->Dictionary:
+	for x in sim.s.items:
+		if x.kind=="fruit" and x.id not in sim.locks and not sim.village.reserved(sim.s,x.id):
+			return x
+	return {}
 
 func feed(sim,index:int)->String:
 	var s = sim.s
@@ -253,13 +261,13 @@ func feed(sim,index:int)->String:
 		return "locked"
 	if not s.life.meals:
 		return meal_goal(sim)
-	var fruit = s.items.filter(func(x):return x.kind=="fruit" and x.id not in sim.locks and not sim.village.reserved(s,x.id))
+	var fruit := apple(sim)
 	if not fruit:
 		return "town.fruit"
 	var t = s.town
 	if t.feeds>=1 and not sim.craft.has(s,"core:coop"):
 		return "town.coop" if t.holm else "town.chart"
-	s.items.erase(fruit.front())
+	s.items.erase(fruit)
 	if t.friend<0:
 		var nearest := INF
 		for m in s.folk:

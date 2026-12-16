@@ -45,10 +45,10 @@ func track(key:String,caption:String,description:String,progress:String,done:boo
 					app.show_timber())
 		cards[key] = data
 		frame.hide()
-	var stamp := description+progress+str(done)
+	var stamp := caption+description+progress+str(done)
 	var patron = app.sim.s.players[app.actor].patron
 	var tree = app.sim.s.orchard.get(patron)
-	if key=="guide" and tree and tree.count==0 and tree.planted>=0 and not tree.blocked and app.sim.s.watch.mode!="active":
+	if key=="guide" and app.sim.s.post.mode not in ["hungry","bridge","travel"] and tree and tree.count==0 and tree.planted>=0 and not tree.blocked and app.sim.s.watch.mode!="active":
 		stamp = str([patron,tree.planted,tree.next<=app.sim.s.time,ui.prefs.language])
 		data.body.text = description
 	var notice_key = ui.pin_key(key)
@@ -101,12 +101,20 @@ func objectives(s):
 			cards[key].node.hide()
 			cards[key].node.queue_free()
 			cards.erase(key)
-	track("guide",t("ui.aim"),ui.objective_text(),"",false)
+	var guide = ui.objective_text()
+	track("guide",t("ui.aim"),guide,"",false)
 	var village = app.sim.settlers
 	var info = village.report(app.sim)
-	if s.watch.won and not s.town.eggs and village.goal(app.sim)!=village.farm_goal(app.sim):
-		info += "\n"+t(village.farm_goal(app.sim))
-	track("town",village.census(app.sim),info,"I",false)
+	var lines := PackedStringArray()
+	if info!=guide:
+		lines.append(info)
+	if s.watch.won and not s.town.eggs:
+		var farm = t(village.farm_goal(app.sim))
+		if farm!=guide and farm!=info:
+			lines.append(farm)
+	if lines.is_empty():
+		lines.append(t("guide.village",{n=s.life.meals,v=s.watch.won}))
+	track("town",village.census(app.sim),"\n".join(lines),"I",false)
 	for key in list:
 		var n = rules.count(c,key)
 		track(key,t("c.title"),t("c.firstgift" if key=="gift" and list[key]==1 else "task."+key),"%d / %d"%[n,list[key]],n>=list[key])

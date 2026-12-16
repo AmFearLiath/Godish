@@ -53,9 +53,11 @@ func _initialize():
 		quit(1)
 		return
 	check(act("watch.start")=="watch.need","unfinished tower")
+	check(Watch.GUIDE not in sim.s.players.host.known,"blueprint alone does not teach sailing")
 	advance(420)
 	check(act(Watch.TOWER,site)=="watch.unique","one beacon")
 	sim.belief.join("guest")
+	check(Watch.GUIDE in sim.s.players.host.known and "watch:track" in sim.s.players.guest.known,"completed beacon teaches host and new arrivals")
 	check(act("watch.start",Vector2.ZERO,"guest")=="denied","guest locked")
 	check(act("watch.start")=="","depart")
 	var w = sim.s.watch

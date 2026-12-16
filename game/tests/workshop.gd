@@ -1,4 +1,5 @@
 extends SceneTree
+const Guide = preload("res://interface/guidance.gd")
 const Sim = preload("res://sim.gd")
 const Archive = preload("res://archive.gd")
 var book = preload("res://catalog.gd").new()
@@ -28,7 +29,11 @@ func _initialize():
 	for key in scenarios:
 		var sim = lab.prepare(book,key)
 		check(sim and sim.s.test and Archive.valid(Archive.snapshot(sim),book),"scenario "+key)
+		if sim and key=="firstlight":
+			firstlight(sim,lab)
 		if sim and key=="roster":
+			for i in book.names.size():
+				check(book.translated("cargo.reply"+str(i)),"provision dialogue "+book.names[i])
 			check(sim.s.folk.size()==17 and sim.settlers.capacity(sim)==18,"late village with one free bed")
 			for i in 400:
 				sim.tick(.1)
@@ -62,6 +67,38 @@ func _initialize():
 	check(book.missing.is_empty(),"no missing keys")
 	print("RESULT ",failures)
 	quit(failures)
+
+func firstlight(sim,lab):
+	var s = sim.s
+	var tower = sim.watch.TOWER
+	var known = s.players.host.known
+	check(s.built==1 and tower in known and "watch:guide" not in known and "watch:track" not in known,"first cottage offers a beacon without pilot controls")
+	var original = Archive.snapshot(sim)
+	var old = original.duplicate(true)
+	old.state.players.host.known.append_array(["watch:guide","watch:track"])
+	var restored = Archive.restore(old,book)
+	check(restored and "watch:guide" in restored.s.players.host.known and "watch:track" in restored.s.players.host.known,"grandfather previously learned navigation")
+	var draft = book.actions["watch:guide"].duplicate(true)
+	draft.need.beacon = 2
+	check(not book.valid("watch:guide",draft),"beacon is a binary requirement")
+	s.wood = 1.
+	check(Guide.island(sim)==book.t("guide.wood",{name=book.t("guide.kitchen"),n=int(sim.cfg.kitchen)-1}),"fund kitchen before cooking")
+	var items = s.items
+	s.items = items.filter(func(x):return x.kind!="wood")
+	check(Guide.island(sim)==book.t("guide.harvest",{name=book.t("guide.kitchen"),n=int(sim.cfg.kitchen)-1}),"harvest a tree when bundles run out")
+	s.items = items
+	s.wood = 99.
+	check(Guide.island(sim)==book.t("guide.meal",{n=int(sim.cfg.kitchen)}),"ready for a meal")
+	sim.belief.join("guest")
+	check(sim.act("host",tower,Vector2(0,10))=="" and Guide.island(sim)==book.t("guide.work",{name=book.t(tower)}),"guide respects the player's early beacon choice")
+	for i in 1500:
+		sim.tick(.1)
+		if sim.craft.has(s,tower):
+			break
+	check(Guide.island(sim)==book.t("watch.ready") and "watch:guide" in known and "watch:track" in s.players.guest.known,"crew learns navigation together")
+	check(rescue(sim),"sail directly after learning")
+	check(Guide.sailing(sim,"town.chart")==book.t("guide.shards",{n=0,total=1}),"reef requires only one sun eye")
+	check(Archive.restore(Archive.snapshot(sim),book)!=null,"first voyage survives reload")
 
 func growth(lab):
 	var sim = lab.prepare(book,"blank")
@@ -144,6 +181,7 @@ func flock(lab):
 	var p := Vector2.ZERO
 	var trough = sim.s.houses.back()
 	var t = sim.s.town
+	check(Guide.island(sim)==book.t("town.first"),"first apple before the second voyage")
 	check(sim.act("host","town.job",p,1,{house=trough.id})=="" and sim.act("host","town.feed",p,trough.id)=="" and t.friend==1,"keeper bonds with Hilde")
 	check("core:coop" not in sim.s.players.host.known and sim.act("host","watch.start",p)=="" and sim.act("host","watch.abort",p)=="" and not t.holm,"aborting does not reveal shoal")
 	check(rescue(sim) and t.holm and sim.land.walk(sim.settlers.HOLM) and "core:coop" in sim.s.players.host.known,"second rescue opens Hen Shoal")

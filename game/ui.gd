@@ -1,5 +1,6 @@
 extends "res://interface/skin.gd"
 
+const Guidance = preload("res://interface/guidance.gd")
 const SECTIONS = ["powers","island","life","council","watch","atlas","build"]
 var atlas
 var inspection
@@ -48,6 +49,7 @@ var toast:Label
 var hero:Label
 var hero_frame := -1
 var hero_lines := PackedStringArray()
+var hero_rewards := PackedStringArray()
 var celebration:Tween
 var notice:Tween
 var hud
@@ -137,7 +139,7 @@ func place_message():
 	hero.size.x = minf(920.,extent.x-40)
 	hero.position = Vector2((extent.x-hero.size.x)*.5,extent.y*.37)
 
-func celebrate(line:String,kind:="ui.achievement"):
+func celebrate(line:String,kind:="ui.achievement",reward:=""):
 	if page!="game":
 		flash(line)
 		return
@@ -147,10 +149,21 @@ func celebrate(line:String,kind:="ui.achievement"):
 	var frame := Engine.get_process_frames()
 	if frame!=hero_frame:
 		hero_lines.clear()
+		hero_rewards.clear()
 	hero_frame = frame
-	if line not in hero_lines:
+	if reward!="":
+		if reward not in hero_rewards:
+			hero_rewards.append(reward)
+	elif line not in hero_lines:
 		hero_lines.append(line)
-	hero.text = "◆   "+t(kind if hero_lines.size()==1 else "ui.achievement").to_upper()+"   ◆\n"+"\n".join(hero_lines.slice(-4))
+	var lines := hero_lines.slice(-2)
+	if hero_rewards:
+		var items := ", ".join(hero_rewards.slice(0,3))
+		if hero_rewards.size()>3:
+			items = t("guide.other",{items=items,n=hero_rewards.size()-3})
+		lines.append(t("guide.unlocked",{items=items}))
+	var heading_key := "ui.achievement" if hero_lines else kind
+	hero.text = "◆   "+t(heading_key).to_upper()+"   ◆\n"+"\n".join(lines)
 	hero.show()
 	hero.modulate.a = 0. if prefs.motion else 1.
 	place_message()
@@ -190,6 +203,7 @@ func show_page(key:String):
 		notice.kill()
 	hero.hide()
 	hero_lines.clear()
+	hero_rewards.clear()
 	toast.text = ""
 	toast.hide()
 	if overlay:
@@ -617,42 +631,27 @@ func objective_text()->String:
 	var sim = app.sim
 	var s = sim.s
 	var player = s.players[app.actor]
-	var key := "intro"
-	if player.b>0 or s.time>15:
-		key = "help" if player.b<5 else "goal1"
-	if s.built>0:
-		key = "goal2" if s.built==1 else "goal3"
-	if s.built>=3:
-		key = "goal4" if s.shards<3 else ("goal5" if player.known.size()<book.actions.size() else "goal6")
-	if s.built>=3 and s.shards==3 and s.post.mode in ["hungry","bridge","travel"]:
-		key = "mail."+s.post.mode
-	var line = t(key,{n=s.shards,trip=s.post.index+1})
 	var w = s.watch
 	if w.mode=="active":
-		line = t("watch.turn" if w.rafts.is_empty() else "watch.hint")
 		if w.blocked or w.fuel<=0:
-			line = t("watch.blocked" if w.blocked else "watch.dark")
-	else:
-		if w.won==0 and s.built>0 and s.post.mode=="asleep":
-			var tower = sim.watch.tower(sim)
-			if not tower and s.built==1:
-				line = t("watch.signal")
-			elif tower and tower.progress>=1:
-				line = t("watch.ready")
-	if w.mode!="active":
-		if player.patron>=0 and not s.orchard.has(player.patron):
-			line = t("orch.hint",{name=book.names[player.patron]})
-		elif "core:patron" in discoveries and player.patron<0 and s.built==0:
-			line = t("orch.help")
-	if player.patron>=0 and w.mode!="active" and s.orchard.has(player.patron) and s.orchard[player.patron].count==0:
-		line = tree_line(player.patron)
-	if w.mode!="active" and s.coast.settled<s.coast.opened:
-		line = t("coast.goal"+str(s.coast.settled))
-	if w.mode!="active" and s.coast.settled==3 and s.seat.phase!="ready":
-		var hint = sim.hearth.goal(sim)
-		if hint!="seat.mail" or s.post.mode not in ["hungry","bridge","travel"]:
-			line = t(hint)
-	return line
+			return t("watch.blocked" if w.blocked else "watch.dark")
+		return t("watch.turn" if w.rafts.is_empty() else "watch.hint")
+	if s.post.mode in ["hungry","bridge","travel"]:
+		return t("mail."+s.post.mode,{trip=s.post.index+1})
+	if player.patron>=0:
+		if not s.orchard.has(player.patron):
+			return t("orch.hint",{name=book.names[player.patron]})
+		if s.orchard[player.patron].count==0:
+			return tree_line(player.patron)
+	if s.built==0:
+		if s.houses:
+			return Guidance.build(sim,s.houses.front().plan,"goal1")
+		if "core:patron" in discoveries and player.patron<0:
+			return t("orch.help")
+		if player.b<5 and s.time<30:
+			return t("intro" if player.b==0 and s.time<15 else "help")
+		return Guidance.build(sim,"core:hut","goal1")
+	return Guidance.island(sim)
 
 func update():
 	if page=="game":

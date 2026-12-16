@@ -301,6 +301,8 @@ func select_tool(i:int):
 		var step_size := .01 if k=="power" and a.type=="land" else (.1 if k in ["power","radius"] else 1.)
 		var lo := .4 if k=="radius" else (.1 if k=="power" else 0.)
 		var hi := 50. if k=="cost" else (6. if k=="radius" else (8. if k=="power" else 100.))
+		if k in ["beacon","holm"]:
+			hi = 1.
 		if a.type=="road" and k in ["radius","power"]:
 			hi = 1.5 if k=="radius" else 1.65
 			lo = .4 if k=="radius" else 1.

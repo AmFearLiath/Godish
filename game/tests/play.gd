@@ -423,6 +423,8 @@ func run(app):
 		for j in 290:
 			sim.tick(.1)
 		check(sim.s.houses.back().progress>=1,"construction")
+	check("watch:guide" not in sim.s.players.host.known and "watch:track" not in sim.s.players.host.known,"no sailing controls before beacon")
+	check(app.workshop.build(sim,sim.watch.TOWER,Vector2(0,10)),"build beacon for action bar")
 	var bar = ui.hud.bar
 	await tap(bar.roots["core:acts"])
 	check(bar.entries.has("watch:sea") and bar.entries["watch:sea"].fresh,"branch from unlocked tool")
@@ -815,6 +817,18 @@ func check_haven(app):
 	ui.prefs.language = "de"
 	ui.prefs.swap = false
 	ui.options()
+	check(app.workshop.command(app,"scenario","firstlight"),"first light scenario")
+	app.rate = 0.
+	await get_tree().process_frame
+	check(ui.objective_text()==ui.t("guide.meal",{n=int(app.sim.cfg.kitchen)}),"kitchen guidance in village HUD")
+	await workshot("firstlight")
+	press_key(KEY_J)
+	check(ui.page=="watch","logbook reachable before pilot unlock")
+	ui.back()
+	check(app.workshop.build(app.sim,app.sim.watch.TOWER,Vector2(0,10)),"build coastal beacon in live scenario")
+	await get_tree().process_frame
+	check(ui.objective_text()==ui.t("watch.ready"),"departure replaces kitchen hint")
+	await workshot("firstlight-ready")
 	check(app.workshop.command(app,"scenario","haven"),"village scenario")
 	var sim = app.sim
 	app.rate = 0.
@@ -1124,6 +1138,9 @@ func check_craft(app):
 	ui.celebrate("A")
 	ui.celebrate("B")
 	check(ui.hero.text.contains("A\nB"),"combine simultaneous milestones")
+	for reward in ["A","B","C","D"]:
+		ui.celebrate(reward,"ui.acquired",reward)
+	check(ui.hero.text.count("\n")==3 and ui.hero.text.contains("A, B, C") and ui.hero.text.contains("1"),"group rewards and keep milestones visible")
 	var sim = app.sim
 	var before = sim.s.wood
 	for i in 2:

@@ -738,9 +738,13 @@ func outcome(e:Dictionary):
 			return
 		if e.kind=="unlock":
 			ui.discoveries[e.detail] = Time.get_ticks_msec()+60000
-		ui.celebrate(book.t(e.kind,{name=book.t(e.detail)}),"ui.acquired" if e.kind=="unlock" else "ui.achievement")
-		sound("bell")
-		stage.burst(e.p,Color("87ffd1"),3.)
+		var label = book.t(e.detail)
+		var first:bool = ui.hero_frame!=Engine.get_process_frames()
+		ui.celebrate(book.t(e.kind,{name=label}),"ui.acquired" if e.kind=="unlock" else "ui.achievement",label if e.kind=="unlock" else "")
+		if first:
+			sound("bell")
+		if e.kind=="done" or first:
+			stage.burst(e.p,Color("87ffd1"),3.)
 		last_said = e.time
 	elif e.kind=="recycle":
 		sound("build")

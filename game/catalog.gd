@@ -145,7 +145,7 @@ func valid(id:String,d,tree:Dictionary=groups)->bool:
 	if not d.get("need") is Dictionary or not d.get("effects") is Array:
 		return false
 	for key in d.need:
-		if key not in ["r","f","b","built","voyages","patron","research","post","diners","coasts","holm"] or not number(d.need[key],0,100):
+		if key not in ["r","f","b","built","voyages","patron","research","post","diners","coasts","holm","beacon"] or not number(d.need[key],0,1 if key in ["beacon","holm"] else 100):
 			return false
 	var allowed := {"wild":["forest","rocks","liftwild","harvest","erasewild"],"road":["trail","pave"],"grove":["appoint","sow","graft","invite"],"view":["inspect","follow","track"],"land":["lift","sink","level","grade","terrace","bank"],"build":["rest","produce","pray","signal","timber","clinic","class","harvest","forge","baths","trough","coop"],"spell":["grow","fruit","wood","plum","scare","shelter","chorus","ripen"],"sail":["pilot"],"hand":[]}
 	if not allowed.has(d.get("type")):

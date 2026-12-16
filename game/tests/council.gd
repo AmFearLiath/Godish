@@ -190,6 +190,7 @@ func effects():
 		sim.act("host","core:feast",Vector2.ZERO)
 	check(sim.s.players.host.e==25. and c.echo.host==0,"third spell refund")
 	sim.s.houses.append({id=457,p=Vector2(0,10),plan="watch:beacon",progress=1.,clock=0.,actor="host"})
+	sim.belief.review("host")
 	for level in ["oil","pilot","mercy"]:
 		act(level)
 		var w = sim.s.watch
