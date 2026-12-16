@@ -92,7 +92,7 @@ func snap(sim,p:Vector2,free:bool)->Vector2:
 	var hubs := [Vector2.ZERO]
 	hubs.append_array(sim.land.KEYS)
 	for b in sim.s.houses:
-		hubs.append(sim.land.safe(b.p+Vector2(0,1.8)))
+		hubs.append(sim.land.safe(sim.craft.outside(b,Vector2(0,1.8))))
 		if b.plan==sim.watch.TOWER:
 			hubs.append(sim.land.safe(b.p-b.p.normalized()*2.))
 	for r in sim.s.roads:

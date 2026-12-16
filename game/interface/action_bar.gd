@@ -17,6 +17,9 @@ var motion:Tween
 var capacity := 7
 var root_page := 0
 var root_limit := 5
+var hovered := false
+var pointer := Vector2.ZERO
+var leave_time := 0.
 
 func setup(owner_hud):
 	hud = owner_hud
@@ -68,7 +71,8 @@ func build_base():
 		if overflow:
 			button(row,"back","",turn_roots.bind(-1),34,54,18,14,false,"bar.prev")
 		for id in groups.slice(root_page*root_limit,(root_page+1)*root_limit):
-			roots[id] = button(row,id,ui.t(id),toggle.bind(id),98,51,28,14)
+			roots[id] = button(row,id,ui.t(id),activate_root.bind(id),98,51,28,14)
+			roots[id].mouse_entered.connect(hover_group.bind(id))
 		if overflow:
 			button(row,"next","",turn_roots.bind(1),34,54,18,14,false,"bar.next")
 	mount(base,size.y-11)
@@ -87,14 +91,46 @@ func turn_roots(step:int):
 	build_base()
 	refresh()
 
-func toggle(id:String):
-	if current!="" and book.ancestors(current)[0]==id:
-		close()
-	else:
+func activate_root(id:String):
+	if id=="core:build":
+		ui.build_catalogue()
+	elif id=="core:terrain":
+		ui.use("core:up")
+	elif current!=id:
 		open(id)
 
+func point_motion(pos:Vector2):
+	pointer = pos
+	if not is_visible_in_tree() or not blocks(pos):
+		return
+	for set in [roots,entries]:
+		for id in set:
+			if book.groups.has(id) and set[id].get_global_rect().has_point(pos):
+				hover_group(id)
+				return
+
+func hover_group(id:String):
+	if ui.page!="game" or ui.app.painting or ui.app.turning or ui.app.held>=0 or ui.app.stage.wilderness.held>=0:
+		return
+	if id in ["core:terrain","core:build"]:
+		close()
+		return
+	if current!=id:
+		open(id)
+	hovered = true
+	leave_time = 0.
+
+func _process(dt):
+	if hovered and current!="" and is_visible_in_tree():
+		if blocks(pointer):
+			leave_time = 0.
+		else:
+			leave_time += dt
+			if leave_time>.26:
+				close()
+
 func open(id:String):
-	ui.app.cancel()
+	hovered = false
 	current = id
 	if hud.works:
 		hud.works.refresh()
@@ -115,6 +151,7 @@ func close():
 	if current=="":
 		return
 	current = ""
+	hovered = false
 	if hud.works:
 		hud.works.refresh()
 	hud.enter("")
@@ -178,6 +215,7 @@ func rebuild(ids:Array):
 		var b = button(row,id,ui.t(id),call,130,68,39,16)
 		entries[id] = b
 		if branch:
+			b.mouse_entered.connect(hover_group.bind(id))
 			var arrow = ui.icon(b,"next",16)
 			arrow.position = Vector2(106,14)
 		elif id in ui.prefs.slots:

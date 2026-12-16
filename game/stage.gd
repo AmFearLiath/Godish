@@ -6,6 +6,9 @@ var canopies := []
 var chunks := {}
 var bushes := {}
 var plants := {}
+var wilderness
+var turn := 0
+var improved_preview := false
 var dolls := {}
 var sun := DirectionalLight3D.new()
 var bounce := DirectionalLight3D.new()
@@ -51,6 +54,15 @@ func _ready():
 			mat.set_shader_parameter("canopy",true)
 			canopies.append(mat)
 		mat.set_shader_parameter("wind",obj.name.begins_with("tree") or obj.name.begins_with("bloom") or obj.name=="tuft")
+		if obj.name.ends_with("_ii"):
+			mat.set_shader_parameter("thatch",true)
+		if obj.name=="stone":
+			mat.set_shader_parameter("boulder",true)
+			canopies.append(mat)
+		if obj.name in ["hare_ear","deer_head"]:
+			mat.set_shader_parameter("faerie",true)
+		if obj.name=="deer_tail":
+			mat.set_shader_parameter("glow",1.65)
 		if obj.name in ["eye","orbit"]:
 			mat.set_shader_parameter("glow",1.24)
 		obj.mesh.surface_set_material(0,mat)
@@ -134,7 +146,15 @@ func start(terrain:Land):
 	spirit.stop(self)
 	land = terrain
 	plants.clear()
-	for f in land.flora:
+	if wilderness:
+		wilderness.queue_free()
+	wilderness = preload("res://wild_view.gd").new()
+	add_child(wilderness)
+	wilderness.setup(self)
+	for i in land.flora.size():
+		if land.scenery.has(i):
+			continue
+		var f = land.flora[i]
 		var region := Vector2i((f[1]+Land.OFFSET)/(Land.STEP*Land.SIDE))
 		if not plants.has(region):
 			plants[region] = {}
@@ -380,6 +400,8 @@ func update_hover(sim,mouse:Vector2):
 
 func show_world(sim,dt:float,actor:String,tool:String,held:int,playing:bool,net):
 	time += dt
+	if spirit.active and not playing:
+		spirit.hide()
 	lighting(sim.s.hour)
 	weather.update(self,sim,dt)
 	beacon_at = sim.watch.tower(sim).get("p",Vector2.INF)
@@ -389,7 +411,9 @@ func show_world(sim,dt:float,actor:String,tool:String,held:int,playing:bool,net)
 	soil.set_shader_parameter("frontier",Vector3(Land.COASTS[coast.settled].x,Land.COASTS[coast.settled].y,sim.coast.RADIUS) if coast.settled<coast.opened else Vector3(99.,99.,0.))
 	var plots = sim.s.orchard.values()
 	var sites = plots.map(func(tree):return tree.p)
-	if not land.dirty.is_empty() or sim.s.houses.size()+plots.size()!=last_count or sites!=last_sites or road_revision!=road_map.revision:
+	var dirty:bool = not land.dirty.is_empty() or sim.s.houses.size()+plots.size()!=last_count or sites!=last_sites or road_revision!=road_map.revision
+	wilderness.advance(self,sim,dt if playing else 0.,dirty)
+	if dirty:
 		if last_sites!=sites:
 			last_count = -1
 		rebuild(sim.s.houses+plots)
@@ -427,7 +451,7 @@ func show_world(sim,dt:float,actor:String,tool:String,held:int,playing:bool,net)
 		var ground := land.world(sim.s.folk[resident].p if resident>=0 and a.get("context")=="resident" else point)
 		ground.y = maxf(ground.y,0)
 		ring.position = ground+Vector3.UP*.114
-		ring.scale = Vector3.ONE*(brush_size if a.type=="land" else (a.radius if a.type!="hand" else .46))
+		ring.scale = Vector3.ONE*(brush_size if a.type=="land" or tool in sim.wild.BRUSH else (a.radius if a.type!="hand" else .46))
 		eye.position = ground+Vector3.UP*(1.55+sin(time*4)*.085+(.67 if held>=0 else 0.))
 		eye.rotation = Vector3(-pitch*.7,yaw,.21*sin(time*3))
 		eye.scale = Vector3.ONE*clampf(distance/18.,.55,2.4)*(1+profile.b*.002)
@@ -439,7 +463,8 @@ func show_world(sim,dt:float,actor:String,tool:String,held:int,playing:bool,net)
 			var crop := "fruit"
 			if planting and profile.patron>=0:
 				crop = sim.orchard.crop(sim,sim.s.folk[profile.patron],actor)
-			ghost.mesh = meshes["orch."+crop if planting else a.asset]
+			ghost.mesh = meshes["orch."+crop if planting else a.asset+("_ii" if improved_preview else "")]
+			ghost.rotation.y = 0. if planting else turn*TAU/16.
 			ghost.scale = Vector3.ONE*(.45 if planting else 1.)
 			ghost.position = ground
 			ghost_glass.albedo_color = Color("77ffe74a") if allowed else Color("ff534449")
@@ -514,7 +539,8 @@ func show_world(sim,dt:float,actor:String,tool:String,held:int,playing:bool,net)
 				light.position.y = 2.
 				light.omni_range = 6.
 		var home = dolls[b.id]
-		home.mesh = meshes[asset]
+		home.mesh = meshes[asset+("_ii" if b.get("improved",false) else "")]
+		home.rotation.y = b.get("turn",0)*TAU/16.
 		if b.has("kitchen"):
 			if not home.has_node("Kitchen"):
 				var kitchen = preload("res://hearth.gd").new()

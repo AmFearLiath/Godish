@@ -46,7 +46,7 @@ func refresh():
 	ui.button(row,"×",ui.back,false,40,19)
 	var view = preload("res://interface/portrait.gd").new()
 	col.add_child(view)
-	view.setup(ui,app.book.actions[b.plan].asset if b else "",-1 if b else ui.person)
+	view.setup(ui,app.book.actions[b.plan].asset+("_ii" if b.get("improved",false) else "") if b else "",-1 if b else ui.person)
 	if b:
 		building(b)
 	else:
@@ -118,6 +118,10 @@ func building(b):
 		var upgrade = ui.button(col,t("craft.improve"),act.bind("craft.improve",b.id),false,0,16)
 		upgrade.disabled = app.net.guest or s.built<2 or s.wood<6
 		controls["craft.improve"] = upgrade
+		if s.wild.stone>0:
+			var stone = ui.button(col,t("wild.upgrade",{n=s.wild.stone}),act.bind("craft.improve",b.id,true),false,0,15)
+			stone.disabled = app.net.guest or s.built<2 or s.wild.stone<3
+			controls["stone"] = stone
 	ui.paragraph(col,t("craft.effect"),350,14)
 	if b.plan!=sim.watch.TOWER:
 		var move = ui.button(col,t("craft.move"),relocate.bind(b),false,0,16)
@@ -136,10 +140,12 @@ func follow(id:int):
 func relocate(b):
 	app.equip(b.plan)
 	app.moving = b.id
+	app.stage.turn = b.get("turn",0)
+	app.stage.improved_preview = b.get("improved",false)
 	ui.update()
 
-func act(key:String,id:int):
-	var code = sim.act(app.actor,key,Vector2.ZERO,id)
+func act(key:String,id:int,stone:=false):
+	var code = sim.act(app.actor,key,Vector2.ZERO,id,{stone=stone})
 	if code!="":
 		ui.flash(t(code))
 	else:

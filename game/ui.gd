@@ -1,6 +1,6 @@
 extends "res://interface/skin.gd"
 
-const SECTIONS = ["powers","island","life","council","watch","atlas"]
+const SECTIONS = ["powers","island","life","council","watch","atlas","build"]
 var atlas
 var inspection
 var house_id := -1
@@ -177,6 +177,10 @@ func create_hud():
 	hud = preload("res://interface/hud.gd").new()
 	overlay.add_child(hud)
 	hud.setup(self)
+
+func build_catalogue():
+	power = app.tool if book.actions[app.tool].type=="build" else "core:hut"
+	show_page("build")
 
 func show_page(key:String):
 	if key=="admin" and not app.workshop.allowed(app):
@@ -515,7 +519,7 @@ func unavailable(id:String)->String:
 		var reason = sim.orchard.candidate(sim,app.actor,player.patron)
 		if reason!="":
 			return reason
-	if a.type in ["spell","grove"] and player.e<a.cost:
+	if a.type in ["spell","grove","wild"] and player.e<a.cost:
 		return "tired"
 	return ""
 

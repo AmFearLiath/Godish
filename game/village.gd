@@ -185,10 +185,10 @@ func tick(sim):
 			plan(sim,b)
 
 func door(sim,b)->Vector2:
-	return sim.land.safe(b.p+Vector2(-.5,2.0))
+	return sim.land.safe(sim.craft.outside(b,Vector2(-.5,2.0)))
 
 func counter(sim,b)->Vector2:
-	return sim.land.safe(b.p+Vector2(1.,2.5))
+	return sim.land.safe(sim.craft.outside(b,Vector2(1.,2.5)))
 
 func plan(sim,b):
 	var s = sim.s

@@ -1,5 +1,6 @@
 extends Control
 
+var keys:Label
 var hud
 var ui
 var app
@@ -32,6 +33,47 @@ func setup(parent):
 	app = ui.app
 	mouse_filter = MOUSE_FILTER_IGNORE
 	set_anchors_and_offsets_preset(PRESET_FULL_RECT)
+	keys = ui.left(ui.label(self,"",15,ui.CREAM))
+	keys.mouse_filter = MOUSE_FILTER_IGNORE
+	keys.add_theme_constant_override("outline_size",6)
+	keys.add_theme_color_override("font_outline_color",Color("09110ffc"))
+	keys.add_theme_constant_override("line_spacing",4)
+
+func explain():
+	var lines := PackedStringArray()
+	match mode:
+		"land":
+			if app.terrain_mode:
+				lines.append(ui.t("site.terrain"))
+				lines.append(ui.t("site.smooth"))
+				if "core:grade" in app.sim.s.players[app.actor].known:
+					lines.append(ui.t("site.alt"))
+			else:
+				lines.append(ui.t(key+".tip"))
+			if not app.net.guest:
+				lines.append(ui.t("site.undo"))
+		"build":
+			lines.append(ui.t("site.turn"))
+			lines.append(ui.t("site.place"))
+		"road":
+			for id in ["site.road","site.edit","site.end"]:
+				lines.append(ui.t(id))
+		"wild":
+			if key in app.sim.wild.BRUSH:
+				lines.append(ui.t("site.paint"))
+				lines.append(ui.t("site.size"))
+			else:
+				lines.append(ui.t({"core:liftwild":"site.drag","core:harvest":"site.harvest","core:erasewild":"site.remove"}[key]))
+	if app.stage.spirit.active:
+		lines.append(ui.t("site.flight"))
+		if mode not in ["land","road"]:
+			lines.append(ui.t("site.air"))
+	keys.visible = lines.size()>0 and hud.bar.current==""
+	var next := "\n".join(lines)
+	if keys.text!=next:
+		keys.text = next
+		keys.reset_size()
+	keys.position = Vector2(22,size.y-keys.size.y-172)
 
 func reset():
 	points.clear()
@@ -56,17 +98,32 @@ func select():
 		panel.queue_free()
 		panel = null
 	controls.clear()
-	if not mode in ["land","road"]:
+	if mode not in ["land","road","build"] and key not in app.sim.wild.BRUSH:
 		return
 	panel = ui.panel(self,9)
 	panel.mouse_filter = MOUSE_FILTER_STOP
 	panel.mouse_force_pass_scroll_events = false
-	var row = ui.stack(panel,true,6)
-	if mode=="land":
+	var row = ui.stack(panel,mode!="road",7)
+	if mode=="wild":
+		radius = a.radius
+		slider(row,"radius",.4,6.,.1,radius)
+	elif mode=="build":
+		for side in [-1,1]:
+			var b = ui.tile(row,"back" if side<0 else "next","Q" if side<0 else "E",app.rotate_site.bind(side),63,35,19,15)
+			b.tooltip_text = ui.t("site.turn")
+			b.focus_mode = FOCUS_NONE
+		ui.tile(row,"book","B",ui.build_catalogue,65,35,21,15)
+	elif mode=="land":
 		radius = a.radius
 		strength = 1.
 		slider(row,"radius",.5,app.sim.brush_limit(),.1,radius)
 		slider(row,"strength",.05,2.,.05,strength)
+		if app.terrain_mode:
+			for id in ["core:grade","core:terrace","core:bank"]:
+				if id in app.sim.s.players[app.actor].known:
+					var pick = ui.tile(row,id,"",ui.use.bind(id),38,38,23,14)
+					pick.tooltip_text = ui.instructions(id)
+					pick.focus_mode = FOCUS_NONE
 		if "grade" in a.effects:
 			slider(row,"height",-2.,7.,.05,height)
 			panel.tooltip_text = ui.t("road.sample")
@@ -76,8 +133,13 @@ func select():
 				b.tooltip_text = ui.t("road.redo" if redo else "undo")
 				b.focus_mode = FOCUS_NONE
 	else:
-		hint = ui.label(row,"",15)
-		hint.custom_minimum_size.x = 354
+		for plan in ["core:trail","core:paved"]:
+			var b = ui.tile(row,plan,ui.t(plan),ui.use.bind(plan),205,39,22,15)
+			b.set_active(key==plan)
+			b.set_locked(ui.unavailable(plan)!="")
+			b.tooltip_text = ui.instructions(plan)
+		ui.rule(row)
+		hint = ui.paragraph(row,"",205,14,ui.HONEY)
 		extend_button = ui.button(row,ui.t("road.extend"),extend,false,107,14)
 		delete_button = ui.button(row,ui.t("road.remove"),commit.bind(true),false,102,14)
 		apply_button = ui.button(row,ui.t("road.finish"),commit.bind(false),true,105,14)
@@ -120,6 +182,7 @@ func commit(erase:=false):
 		reset()
 
 func refresh():
+	explain()
 	if not panel:
 		return
 	if mode=="land" and controls.has("radius"):
@@ -134,7 +197,11 @@ func refresh():
 		delete_button.visible = complete and editing>=0
 		extend_button.visible = complete and points.size()<app.sim.roads.MAX_POINTS
 	panel.reset_size()
-	panel.position = Vector2(roundf((size.x-panel.size.x)*.5),size.y-80-panel.size.y)
+	if mode=="road":
+		panel.position = Vector2(16,maxf(125.,(size.y-panel.size.y)*.45))
+		hud.active.position.y = size.y-108
+	else:
+		panel.position = Vector2(roundf((size.x-panel.size.x)*.5),size.y-80-panel.size.y)
 
 func behind(p:Vector2)->bool:
 	return app.stage.camera.is_position_behind(app.sim.land.world(p))
@@ -214,12 +281,14 @@ func _process(_dt):
 func draw_relief():
 	var land = app.sim.land
 	var p:Vector2 = app.stage.point
-	var parameters := [p,key,radius,strength,height,land.revision,app.sim.s.houses.size()]
+	var live = app.terrain_brush()
+	var plane = (app.plane_height if app.painting else clampf(land.height(p),-2.,7.)) if app.terrain_mode else height
+	var parameters := [p,live,radius,strength,plane,land.revision,app.sim.s.houses.size()]
 	if samples_at!=parameters:
 		samples_at = parameters
-		var a = app.book.actions[key]
+		var a = app.book.actions[live]
 		var power:float = a.power*strength*(-1. if "sink" in a.effects else 1.)
-		relief = land.plan(p,radius,power,"level" in a.effects,app.sim.s.houses,height if "grade" in a.effects else INF,"terrace" in a.effects,"bank" in a.effects)
+		relief = land.plan(p,radius,power,"level" in a.effects,app.sim.s.houses,plane if "grade" in a.effects else INF,"terrace" in a.effects,"bank" in a.effects)
 	var visible_points := {}
 	var transform_back := get_global_transform().affine_inverse()
 	var camera = app.stage.camera

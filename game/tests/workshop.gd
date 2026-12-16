@@ -24,6 +24,8 @@ func _initialize():
 	for key in scenarios:
 		var sim = lab.prepare(book,key)
 		check(sim and sim.s.test and Archive.valid(Archive.snapshot(sim),book),"scenario "+key)
+		if sim and key=="wild":
+			landscape(sim)
 		if sim and key=="hamlet":
 			craftsmanship(sim,lab)
 		if sim and key=="freight":
@@ -52,21 +54,56 @@ func _initialize():
 	print("RESULT ",failures)
 	quit(failures)
 
+func landscape(sim):
+	var w = sim.s.wild
+	var legacy = Archive.snapshot(sim)
+	legacy.state.schema = 9
+	legacy.state.erase("wild")
+	var old = Archive.restore(legacy,book)
+	check(old and old.s.wild.changes.is_empty() and legacy.state.schema==9,"old island keeps seeded stands")
+	var trees = sim.wild.objects(sim)
+	var id = trees.keys().filter(func(n):return trees[n][0].begins_with("tree") and sim.wild.visible(sim,trees[n])).front()
+	var stone = trees.keys().filter(func(n):return trees[n][0]=="stone" and sim.wild.visible(sim,trees[n])).front()
+	var free := Vector2(4,1)
+	var before = sim.s.items.size()
+	check(sim.act("host","core:liftwild",Vector2.ZERO,id)=="wild.site" and w.revision==0,"protect village square")
+	check(sim.act("host","core:liftwild",free,id)=="" and sim.wild.get_object(sim,id)[1]==free,"transplant seeded pine")
+	check(sim.act("host","core:harvest",free,id)=="" and sim.s.items.size()==before+1 and sim.s.items.back().kind=="wood","harvest timber")
+	check(sim.act("host","core:harvest",free,id)=="wild.target","felled pine cannot be harvested again")
+	check(sim.act("host","core:erasewild",trees[stone][1],stone)=="" and w.stone==0,"erase natural boulder without stock")
+	var first = w.next
+	check(sim.act("host","core:rocks",free,-1,{radius=3.5})=="" and w.next-first>=3,"paint area")
+	check(sim.act("host","core:harvest",free,first)=="wild.young","wait for growth")
+	for i in 25:
+		sim.tick(.1)
+	for n in range(first,first+3):
+		check(sim.act("host","core:harvest",free,n)=="","crush stone "+str(n))
+	check(w.stone==3 and sim.act("host","core:forest",free,-1,{radius=9.})=="invalid","stone yield and brush bounds")
+	var snap = Archive.snapshot(sim)
+	var restored = Archive.restore(snap,book)
+	check(restored and restored.s.wild.stone==3 and restored.wild.get_object(restored,id).is_empty() and restored.wild.get_object(restored,stone).is_empty(),"preserve edits on reload")
+	snap.state.wild.changes[id] = ["unknown",free,1.,1.,0.]
+	check(not Archive.valid(snap,book),"invalid scenery rejected")
+	check(sim.act("host","core:hut",Vector2(4,-3),-1,{turn=16})=="invalid","reject invalid rotation")
+
 func craftsmanship(sim,lab):
 	var s = sim.s
 	var m = s.folk[0]
 	var school = s.houses.back()
 	var cost = s.wood
+	s.wild.stone = 3
+	var hut = s.houses.front()
+	check(sim.act("host","craft.improve",hut.p,hut.id,{stone=true})=="" and s.wild.stone==0 and s.wood==cost,"stone instead of wood")
 	check(sim.act("host","craft.move",Vector2.ZERO,school.id)=="uneven" and s.wood==cost,"invalid destination free")
 	check(sim.act("host","craft.improve",school.p,school.id)=="" and sim.act("host","craft.improve",school.p,school.id)=="locked" and s.wood==cost-6,"single upgrade")
-	check(sim.act("host","craft.move",Vector2(0,4),school.id)=="" and school.improved and s.wood==cost-9,"move keeps upgrade")
+	check(sim.act("host","craft.move",Vector2(0,4),school.id,{turn=4})=="" and school.turn==4 and school.improved and s.wood==cost-9,"move keeps upgrade and rotates")
 	m.hunger = 65.
 	check(sim.act("host","craft.gift",m.p,0)=="" and m.hunger==47. and sim.act("host","craft.heal",m.p,0)=="craft.cool","personal cooldown")
 	s.folk[1].energy = 12.
 	check(sim.act("host","craft.heal",m.p,1)=="" and s.folk[1].energy==62.,"herbalist restores energy")
 	check(sim.act("host","craft.teach",m.p,2)=="" and sim.act("host","craft.teach",m.p,2)=="craft.learned" and s.players.host.e==75.,"tuition paid once")
 	var loaded = Archive.restore(Archive.snapshot(sim),book)
-	check(loaded and loaded.s.folk[2].builder and loaded.s.houses.back().improved,"restore school and builder")
+	check(loaded and loaded.s.folk[2].builder and loaded.s.houses.back().improved and loaded.s.houses.back().turn==4,"restore rotated school and builder")
 	var fresh = lab.prepare(book,"blank")
 	check(fresh.act("host","craft.teach",m.p,0)=="craft.class" and fresh.act("host","craft.heal",m.p,0)=="craft.clinic" and fresh.act("host","craft.gift",m.p,0)=="craft.first","early interactions gated")
 	fresh.belief.join("guest")
@@ -159,7 +196,7 @@ func coverage(lab):
 				var id = hit.get_string(1)
 				if id!="orch." and not routes.has(id):
 					missing.append(file+" "+id)
-	for event in sim.hearth.ORDERS+["watch.logs","watch.spark","orch.fruit","orch.wood","orch.plum","craft.gift","craft.teach","craft.heal","craft.improve","craft.move","craft.reserve"]:
+	for event in sim.hearth.ORDERS+["watch.logs","watch.spark","orch.fruit","orch.wood","orch.plum","craft.gift","craft.teach","craft.heal","craft.improve","craft.move","craft.reserve","wild.stone","wild.wood","wild.erase"]:
 		if not routes.has(event):
 			missing.append(event)
 	check(missing.is_empty(),"workshop event routes "+str(routes.size())+" missing "+str(missing))

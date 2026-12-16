@@ -29,7 +29,7 @@ func _initialize():
 			legacy.heights.append(sim.land.sample(x+16,y+16))
 	legacy.heights[37*97+21] = 4.875
 	var loaded = Archive.restore(legacy,book)
-	var same:bool = loaded and loaded.s.schema==9 and loaded.s.coast.opened==0
+	var same:bool = loaded and loaded.s.schema==10 and loaded.s.coast.opened==0
 	if loaded:
 		for y in 97:
 			for x in 97:

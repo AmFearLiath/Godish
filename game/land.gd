@@ -7,6 +7,7 @@ const KEYS = [Vector2(20,6), Vector2(-20,5), Vector2(1,-21)]
 const STEP = 0.5
 const SIDE = 16
 const OFFSET = Vector2(32,32)
+var scenery := {}
 var heights := PackedFloat32Array()
 var grid := AStarGrid2D.new()
 var dirty := {}
@@ -91,6 +92,11 @@ func generate(number:int):
 			elif j%6==0:
 				key = "bloom"+str(rng.randi_range(0,2))
 			flora.append([key,p,size,rng.randf()*TAU])
+
+	for i in flora.size():
+		var f = flora[i]
+		if f[0].begins_with("tree") or (f[0]=="stone" and f[2]>=.3):
+			scenery[i] = f
 
 func emerge(index:int,number:int,protected_sites:Array):
 	var centre:Vector2 = COASTS[index]

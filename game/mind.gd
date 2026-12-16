@@ -71,7 +71,7 @@ func step(m:Dictionary,dt:float):
 	if m.energy<15:
 		for b in sim.s.houses:
 			if "rest" in sim.book.actions[b.plan].effects and b.progress>=1:
-				if b.p.distance_to(m.p)>2.35 and route(m,b.p+Vector2(0,1.8),"walk"):
+				if b.p.distance_to(m.p)>2.35 and route(m,sim.craft.outside(b,Vector2(0,1.8)),"walk"):
 					return
 				sim.react(m,"sleep",7)
 				return

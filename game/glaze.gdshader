@@ -4,6 +4,8 @@ uniform bool wind=false;
 uniform bool orchard=false;
 uniform bool canopy=false;
 uniform bool mineral=false;
+uniform bool boulder=false;
+uniform bool faerie=false;
 uniform bool thatch=false;
 uniform vec3 focus;
 uniform vec3 observer;
@@ -14,6 +16,15 @@ varying vec3 surface;
 void vertex(){
 	pos=VERTEX;
 	surface=NORMAL;
+	if(boulder){
+		float radius=length(MODEL_MATRIX[1].xyz);
+		vec3 rock=MODEL_MATRIX[3].xyz+vec3(0.,radius*.56,0.);
+		vec3 axis=focus-observer;
+		float u=clamp(dot(rock-observer,axis)/max(dot(axis,axis),.01),0.,1.);
+		float gap=distance(rock,observer+axis*u)/max(.1,radius);
+		float shrink=mix(.035,1.,smoothstep(.85,1.5,gap));
+		VERTEX*=mix(shrink,1.,smoothstep(2.4,4.,distance(observer,rock)));
+	}
 	if(canopy){
 		vec3 crown = MODEL_MATRIX[3].xyz + vec3(0.,3.45*length(MODEL_MATRIX[1].xyz),0.);
 		vec3 axis=focus-observer;
@@ -50,6 +61,7 @@ void fragment(){
 	ROUGHNESS=mix(.85,.38,brass);
 	METALLIC=brass*.33;
 	EMISSION=col*glow+raw*smoothstep(.77,1.,raw.r)*.88;
+	if(faerie) EMISSION+=vec3(1.,.72,.24)*smoothstep(.9,1.,raw.r)*2.1;
 	if(wind) EMISSION+=raw*.13;
 	NORMAL_MAP=vec3(.5+(patina-.5)*.16,.5+(grit-.5)*.1,1.);
 }

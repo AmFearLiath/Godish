@@ -47,9 +47,9 @@ func setup(hud):
 	stats = ui.label(top,"",15,ui.MINT)
 	_process(0.)
 	var nav = ui.stack(self,true,8)
-	for id in ["lab.world","studio","inspector","lab.cases","log","ui.audio"]:
+	for id in ["lab.world","studio","inspector","lab.cases","log","ui.audio","core:wild"]:
 		var idx = tabs.size()
-		tabs.append(ui.button(nav,t(id),ui.tab.bind(idx),ui.admin_tab==idx,156,16))
+		tabs.append(ui.button(nav,t(id),ui.tab.bind(idx),ui.admin_tab==idx,134,15))
 	ui.rule(self)
 	content = ui.stack(self,true,16)
 	content.size_flags_vertical = Control.SIZE_EXPAND_FILL
@@ -60,6 +60,7 @@ func setup(hud):
 		3: scenarios()
 		4: journal()
 		5: listen()
+		6: nature()
 	ui.rule(self)
 	var footer = ui.stack(self,true,10)
 	ui.button(footer,t("language"),ui.language,false,120,16)
@@ -69,6 +70,42 @@ func setup(hud):
 	ui.spacer(footer)
 	ui.button(footer,t("leave"),app.end_lab,false,170,16)
 	ui.button(footer,t("lab.test"),ui.back,true,172,16)
+
+func nature():
+	var col = card("core:wild","forest")
+	var fauna = app.stage.wilderness.fauna
+	ui.paragraph(col,t("lab.fauna"),432,16)
+	var row
+	var i := 0
+	for kind in fauna.SPECIES:
+		if i%2==0:
+			row = ui.stack(col,true,6)
+		actions[kind] = ui.button(row,t("wild."+kind),observe.bind(kind),false,218,16)
+		i += 1
+	var right = card("lab.wild","rocks")
+	var w = sim.s.wild
+	ui.label(right,t("wild.stock")+"    "+str(w.stone),17,ui.HONEY)
+	ui.button(right,t("lab.masonry"),execute.bind("masonry"),false,210,16)
+	ui.paragraph(right,t("lab.desc.wild"),427,16)
+	ui.button(right,t("lab.wild"),execute.bind("scenario","wild"),true,235,16)
+
+func observe(kind:String):
+	if not lab.allowed(app):
+		return
+	var fauna = app.stage.wilderness.fauna
+	for animal in fauna.animals:
+		if animal.kind==kind:
+			app.equip("core:hand")
+			app.stage.spirit.stop(app.stage)
+			app.stage.focus_id = -1
+			app.tracking = false
+			animal.route.clear()
+			animal.next = fauna.clock+5.
+			app.stage.aim = animal.p
+			app.stage.distance = 5.6
+			app.stage.yaw = animal.root.rotation.y+.71
+			app.stage.pitch = .43
+			return
 
 func listen():
 	var menus = card("ui.menuvolume","seal")

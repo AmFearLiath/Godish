@@ -16,6 +16,9 @@ func house(s,id:int)->Dictionary:
 func has(s,plan:String)->bool:
 	return s.houses.any(func(b):return b.plan==plan and b.progress>=1.)
 
+func outside(b,local:Vector2)->Vector2:
+	return b.p+local.rotated(-b.get("turn",0)*TAU/16.)
+
 func service(sim,b):
 	var s = sim.s
 	if b.get("improved",false) or b.plan=="core:baths":
@@ -25,7 +28,7 @@ func service(sim,b):
 	if b.plan in ["core:yard","core:garden"]:
 		var kind := "wood" if b.plan=="core:yard" else "fruit"
 		if not s.items.any(func(x):return x.kind==kind and x.p.distance_to(b.p)<3.):
-			sim.spawn(kind,b.p+Vector2(0,1.9))
+			sim.spawn(kind,outside(b,Vector2(0,1.9)))
 
 func reason(sim,id:String,m)->String:
 	var s = sim.s
@@ -75,7 +78,7 @@ func person(sim,id:String,index:int)->String:
 	sim.event(id,m.p,"host",index)
 	return ""
 
-func order(sim,actor:String,id:String,index:int,p:Vector2)->String:
+func order(sim,actor:String,id:String,index:int,p:Vector2,options:Dictionary)->String:
 	if actor!="host":
 		return "denied"
 	if id in PEOPLE:
@@ -88,9 +91,14 @@ func order(sim,actor:String,id:String,index:int,p:Vector2)->String:
 		"craft.improve":
 			if s.built<2 or b.get("improved",false):
 				return "locked"
-			if s.wood<6:
+			if options.get("stone")==true:
+				if s.wild.stone<3:
+					return "poor"
+				s.wild.stone -= 3
+			elif s.wood>=6:
+				s.wood -= 6
+			else:
 				return "poor"
-			s.wood -= 6
 			b.improved = true
 		"craft.move":
 			if s.built<3 or b.plan==sim.watch.TOWER:
@@ -103,9 +111,10 @@ func order(sim,actor:String,id:String,index:int,p:Vector2)->String:
 				if not b.kitchen.job.is_empty():
 					return "busy"
 				for offset in [Vector2(-.5,2.),Vector2(1.,2.5)]:
-					if not sim.land.walk(p+offset):
+					if not sim.land.walk(p+offset.rotated(-options.get("turn",b.get("turn",0))*TAU/16.)):
 						return "uneven"
 			b.p = p
+			b.turn = options.get("turn",b.get("turn",0))
 			s.wood -= 3
 			sim.history.clear()
 			sim.future.clear()
@@ -148,8 +157,8 @@ func tick(sim):
 	f.next = s.time+.6
 	var mill = house(s,f.mill)
 	var yard = house(s,f.yard)
-	var start = sim.land.safe(mill.p+Vector2(0,1.8))
-	var end = sim.land.safe(yard.p+Vector2(0,1.8))
+	var start = sim.land.safe(outside(mill,Vector2(0,1.8)))
+	var end = sim.land.safe(outside(yard,Vector2(0,1.8)))
 	if f.carrier>=0:
 		var m = s.folk[f.carrier]
 		var pickup:bool = f.phase=="fetch"

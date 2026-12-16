@@ -12,7 +12,7 @@ static func valid(data,book)->bool:
 	if not data is Dictionary or not data.get("state") is Dictionary or not data.get("heights") is PackedFloat32Array or not data.get("rng") is int:
 		return false
 	var s = data.state
-	if s.get("schema")!=9 or s.get("gen")!=1 or s.get("packages")!=book.versions or data.heights.size()!=(Sim.Land.N+1)**2:
+	if s.get("schema")!=10 or s.get("gen")!=1 or s.get("packages")!=book.versions or data.heights.size()!=(Sim.Land.N+1)**2:
 		return false
 	if not s.get("seed") is int or not s.get("uid") is String or s.get("owner")!="host" or not s.get("test") is bool:
 		return false
@@ -48,6 +48,8 @@ static func valid(data,book)->bool:
 		for id in u.known:
 			if not book.actions.has(id):
 				return false
+	if not preload("res://wild.gd").valid(s,book):
+		return false
 	if not preload("res://orchard.gd").new().valid(s,book):
 		return false
 	for e in s.events:
@@ -79,6 +81,8 @@ static func valid(data,book)->bool:
 		if x.get("kind") not in ["wood","fruit","relic","plum"] or (x.get("gift")!="" and not s.players.has(x.get("gift"))) or not book.number(x.get("born"),0,1e10):
 			return false
 	for b in s.houses:
+		if not b.get("turn",0) is int or b.get("turn",0)<0 or b.get("turn",0)>15:
+			return false
 		if not book.actions.has(b.get("plan")) or book.actions[b.plan].type!="build" or not s.players.has(b.get("actor")) or not book.number(b.get("progress"),0,1) or not book.number(b.get("clock"),0,100):
 			return false
 	return preload("res://coast.gd").new().valid(s) and Village.new().valid(s,book) and preload("res://seventh.gd").new().valid(s,book) and preload("res://roads.gd").new().valid(s,book) and preload("res://craft.gd").new().valid(s,book) and watch_valid(s,book) and book.council.valid(s,book)
@@ -193,6 +197,10 @@ static func restore(data,book):
 		data = data.duplicate(true)
 		data.state.schema = 9
 		data.state.freight = preload("res://craft.gd").initial()
+	if data is Dictionary and data.get("state") is Dictionary and data.state.get("schema")==9:
+		data = data.duplicate(true)
+		data.state.schema = 10
+		data.state.wild = preload("res://wild.gd").initial()
 	if not valid(data,book):
 		return null
 	var sim = Sim.new()

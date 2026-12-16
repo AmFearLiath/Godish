@@ -1396,8 +1396,8 @@
 		"en": "Inspect"
 	},
 	"core:inspect.tip": {
-		"de": "Klicke auf eine Person für ihre Geschichte, ein Gebäude für den Bauplan oder den Segler für die Karte. Gegenstände zeigen ihren Nutzen.",
-		"en": "Click a person for their story, a building for its plan or the ship for its chart. Items reveal their use."
+		"de": "Untersuche Bewohner, Gebäude und Gegenstände. Ein Klick auf den Segler öffnet die Karte.",
+		"en": "Inspect people, buildings and objects. Click the ship to open the chart."
 	},
 	"core:follow": {
 		"de": "Folgen",
@@ -1432,8 +1432,8 @@
 		"en": "Up one level"
 	},
 	"bar.open": {
-		"de": "Öffnen oder schließen",
-		"en": "Open or close"
+		"de": "Zum Öffnen den Zeiger über das Symbol bewegen.",
+		"en": "Hover over the icon to open."
 	},
 	"bar.more": {
 		"de": "Weitere Werkzeuge",
@@ -3084,8 +3084,8 @@
 		"en": "Tier II   ·   Lantern and pennant"
 	},
 	"craft.effect": {
-		"de": "Stufe II spendet alle 16 s Kraft im Umkreis und verkürzt die Produktion von 22 auf 16 s.",
-		"en": "Tier II restores stamina nearby every 16 s and shortens production cycles from 22 to 16 s."
+		"de": "Stufe II spendet alle 16 s Kraft im Umkreis und verkürzt die Produktion von 22 auf 16 s. Drei Steine ersetzen die Holzkosten.",
+		"en": "Tier II restores stamina nearby every 16 s and shortens production from 22 to 16 s. Three stones cover the upgrade cost."
 	},
 	"craft.cycle": {
 		"de": "Nächster Durchgang in {n} s",
@@ -3270,5 +3270,225 @@
 	"craft.click": {
 		"de": "Anklicken für Details und Aktionen",
 		"en": "Click for details and actions"
+	},
+	"core:wild": {
+		"de": "Natur",
+		"en": "Nature"
+	},
+	"core:forest": {
+		"de": "Wald säen",
+		"en": "Sow a forest"
+	},
+	"core:forest.tip": {
+		"de": "Zaubere mit der Maus junge Nadelbäume. Die Kosten gelten pro Baum. Für einen einzelnen Baum den kleinsten Radius wählen.",
+		"en": "Paint young conifers. Cost is per tree. Choose minimum radius for one tree."
+	},
+	"core:rocks": {
+		"de": "Felsruf",
+		"en": "Call stone"
+	},
+	"core:rocks.tip": {
+		"de": "Male Findlinge auf freie Erde. Jeder Stein kostet Essenz.",
+		"en": "Paint boulders on free ground. Each costs essence."
+	},
+	"core:liftwild": {
+		"de": "Verpflanzen",
+		"en": "Transplant"
+	},
+	"core:liftwild.tip": {
+		"de": "Greife einen wilden Baum oder Fels, halte die Taste und lasse auf freiem Boden los.",
+		"en": "Hold a wild tree or boulder and release it on open ground."
+	},
+	"core:harvest": {
+		"de": "Verwerten",
+		"en": "Salvage"
+	},
+	"core:harvest.tip": {
+		"de": "Säge einen Baum zu einem Holzbündel oder zerdrücke einen Findling zu Baustein. Drei Steine bezahlen einen Ausbau.",
+		"en": "Saw a tree into loose timber or crush a boulder into stone. Three stones pay for an upgrade."
+	},
+	"core:erasewild": {
+		"de": "Entfernen",
+		"en": "Remove"
+	},
+	"core:erasewild.tip": {
+		"de": "Lässt einen einzelnen Baum oder Fels ohne Ertrag verschwinden. Patenbäume sind geschützt.",
+		"en": "Dismiss a tree or boulder without a yield. Sponsored trees are protected."
+	},
+	"wild.grow": {
+		"de": "Die Natur hat das Grundstück übernommen. Die Gemeinde widerspricht.",
+		"en": "Nature has claimed the plot. The parish objects."
+	},
+	"wild.wood": {
+		"de": "Holzbündel bereit. K zeigt den Weg zum Dorfplatz.",
+		"en": "Timber ready. K shows the way to the square."
+	},
+	"wild.stone": {
+		"de": "Ein Baustein für den nächsten Ausbau.",
+		"en": "One stone for the next upgrade."
+	},
+	"wild.moved": {
+		"de": "Erfolgreich umgesiedelt.",
+		"en": "Successfully relocated."
+	},
+	"wild.erase": {
+		"de": "Spurlos verschwunden.",
+		"en": "Gone without a trace."
+	},
+	"wild.young": {
+		"de": "Noch im Wachstum.",
+		"en": "Still growing."
+	},
+	"wild.target": {
+		"de": "Wähle einen wilden Baum oder einen Findling.",
+		"en": "Select a wild tree or boulder."
+	},
+	"wild.site": {
+		"de": "Hier ist kein Platz. Halte Abstand zu Wegen, Häusern und dem Dorfplatz.",
+		"en": "No space. Keep clear of roads, houses and the village square."
+	},
+	"wild.upgrade": {
+		"de": "Ausbau mit 3 Steinen   ·   Vorrat {n}",
+		"en": "Upgrade for 3 stone   ·   Stock {n}"
+	},
+	"wild.stock": {
+		"de": "Stein",
+		"en": "Stone"
+	},
+	"lab.wild": {
+		"de": "Wald und Weide",
+		"en": "Forest and pasture"
+	},
+	"lab.desc.wild": {
+		"de": "Male Wald und Felsen, verpflanze sie und teste die Ernte. V bringt dich auf Augenhöhe mit den Tieren.",
+		"en": "Paint forest and rocks, transplant them and try harvesting. V takes you down to meet the animals."
+	},
+	"site.catalog": {
+		"de": "Baukatalog",
+		"en": "Construction catalogue"
+	},
+	"site.next": {
+		"de": "Vorschau Stufe II",
+		"en": "Preview tier II"
+	},
+	"site.base": {
+		"de": "Zurück zu Stufe I",
+		"en": "Back to tier I"
+	},
+	"site.turn": {
+		"de": "Q / E    Links / rechts drehen",
+		"en": "Q / E    Rotate left / right"
+	},
+	"site.place": {
+		"de": "Klick    Platzieren   ·   Kamerataste    Abbrechen",
+		"en": "Click    Place   ·   Camera button    Cancel"
+	},
+	"site.paint": {
+		"de": "Halten    Fläche bemalen",
+		"en": "Hold    Paint area"
+	},
+	"site.size": {
+		"de": "Mausrad    Pinselgröße",
+		"en": "Wheel    Brush size"
+	},
+	"site.drag": {
+		"de": "Halten und ziehen    Versetzen",
+		"en": "Hold and drag    Move"
+	},
+	"site.terrain": {
+		"de": "Klick    Heben    ·    Strg    Senken",
+		"en": "Click    Raise    ·    Ctrl    Lower"
+	},
+	"site.undo": {
+		"de": "Strg Z / Y    Zurück / Wiederholen",
+		"en": "Ctrl Z / Y    Undo / Redo"
+	},
+	"site.road": {
+		"de": "P    Wege    ·    Umschalt    Weitere Punkte",
+		"en": "P    Roads    ·    Shift    Add points"
+	},
+	"site.edit": {
+		"de": "Strg    Weg wählen    ·    Ziehen    Ändern",
+		"en": "Ctrl    Select road    ·    Drag    Edit"
+	},
+	"site.end": {
+		"de": "Enter    Bauen    ·    Entf    Löschen",
+		"en": "Enter    Build    ·    Del    Delete"
+	},
+	"site.flight": {
+		"de": "Kamerataste halten und ziehen    Blick führen",
+		"en": "Hold camera button and drag    Look around"
+	},
+	"site.air": {
+		"de": "WASD    Fliegen    ·    Leertaste / Strg    Höhe",
+		"en": "WASD    Fly    ·    Space / Ctrl    Height"
+	},
+	"site.quick": {
+		"de": "Bauen   B   ·   Wege   P",
+		"en": "Build   B   ·   Roads   P"
+	},
+	"site.alt": {
+		"de": "Alt    Glätten auf Starthöhe",
+		"en": "Alt    Level at starting height"
+	},
+	"site.smooth": {
+		"de": "Umschalt    Glätten",
+		"en": "Shift    Smooth"
+	},
+	"site.roadtip": {
+		"de": "P öffnet den Wegeditor.",
+		"en": "P opens the road editor."
+	},
+	"site.open": {
+		"de": "Öffnen",
+		"en": "Open"
+	},
+	"site.harvest": {
+		"de": "Klick    Holz oder Stein gewinnen",
+		"en": "Click    Collect timber or stone"
+	},
+	"site.remove": {
+		"de": "Klick    Ohne Ertrag entfernen",
+		"en": "Click    Remove without harvesting"
+	},
+	"wild.hare": {
+		"de": "Mondhase",
+		"en": "Moon hare"
+	},
+	"wild.deer": {
+		"de": "Goldauge",
+		"en": "Golden-eyed deer"
+	},
+	"wild.cow": {
+		"de": "Kuh",
+		"en": "Cow"
+	},
+	"wild.sheep": {
+		"de": "Schaf",
+		"en": "Sheep"
+	},
+	"wild.pig": {
+		"de": "Schwein",
+		"en": "Pig"
+	},
+	"wild.hen": {
+		"de": "Henne",
+		"en": "Hen"
+	},
+	"wild.cock": {
+		"de": "Hahn",
+		"en": "Rooster"
+	},
+	"lab.masonry": {
+		"de": "Steinvorrat auf 3 setzen",
+		"en": "Set stone stock to 3"
+	},
+	"site.expense": {
+		"de": "Ausbau ab 2 Bauten   ·   6 Holz oder 3 Stein",
+		"en": "Upgrade at 2 buildings   ·   6 timber or 3 stone"
+	},
+	"lab.fauna": {
+		"de": "Eine Tierart wählen, um ein Tier fünf Sekunden aus der Nähe zu beobachten. Es bleibt stehen und sieht sich um.",
+		"en": "Choose a species to observe one animal up close for five seconds. It pauses to look around."
 	}
 }

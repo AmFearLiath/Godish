@@ -146,7 +146,7 @@ func inspect_bar(app):
 	var ui = app.ui
 	var bar = ui.hud.bar
 	check(ui.prefs.slots[9]=="vesper:vespers","preserved default slots")
-	check(bar.roots.keys()==["core:build","core:terrain","core:acts","core:magic","core:folk"],"five permanent categories")
+	check(bar.roots.keys()==["core:build","core:terrain","core:acts","core:magic","core:folk","core:wild"],"six permanent categories")
 	if not shots:
 		# Populate more than two pages, then remove the synthetic entries.
 		var known = app.sim.s.players.host.known
@@ -169,8 +169,8 @@ func inspect_bar(app):
 	check(bar.current=="core:acts" and not "watch:sea" in bar.entries,"hidden branch")
 	await tap(bar.roots["core:magic"])
 	check(bar.entries.has("core:boo") and bar.entries["core:boo"].glyph.locked and not "watch:haven" in bar.entries,"curated previews")
-	await tap(bar.roots["core:magic"])
-	check(bar.current=="","toggle popup")
+	bar.close()
+	check(bar.current=="","close popup")
 	if not shots:
 		ui.prefs.motion = false
 		bar.open("core:magic")
@@ -196,9 +196,15 @@ func inspect_bar(app):
 		ui.prefs.motion = true
 	await tap(bar.roots["core:terrain"])
 	await snap("bar-terrain")
-	await tap(bar.entries["core:up"])
-	check(bar.current=="" and app.tool=="core:up" and bar.roots["core:terrain"].highlighted,"equip through tray")
+	check(bar.current=="" and app.tool=="core:up" and bar.roots["core:terrain"].highlighted,"one click terrain mode")
 	await tap(bar.roots["core:build"])
+	check(ui.page=="build","construction button opens full catalogue")
+	await get_tree().process_frame
+	ui.back()
+	await get_tree().process_frame
+	await get_tree().process_frame
+	bar = ui.hud.bar
+	bar.open("core:acts")
 	var p = app.stage.camera.unproject_position(app.sim.land.world(Vector2(4,2)))
 	click(p,true)
 	click(p,false)
@@ -269,6 +275,13 @@ func run(app):
 		await get_tree().process_frame
 	var stage = app.stage
 	var ui = app.ui
+	if "wild" in OS.get_cmdline_user_args():
+		app.create_world()
+		await check_wild(app)
+		await app.drain_audio()
+		print("RESULT ",failures)
+		get_tree().quit(failures)
+		return
 	if "craft" in OS.get_cmdline_user_args():
 		app.create_world()
 		await check_craft(app)
@@ -329,7 +342,7 @@ func run(app):
 	var plot = stage.camera.unproject_position(sim.land.world(Vector2(-3,1)))
 	click(plot,true)
 	click(plot,false)
-	check(sim.s.orchard.has(0) and app.tool=="core:hand","plant through mouse")
+	check(sim.s.orchard.has(0) and app.tool=="core:plant","plant through mouse and retain tool")
 	stage.distance = 5.2
 	stage.yaw = -.345
 	stage.aim = sim.s.folk[0].p
@@ -617,7 +630,7 @@ func run(app):
 		click(at,false)
 		if id==0:
 			check(app.cook==0 and app.sim.s.life.invite.is_empty(),"first click chooses cook")
-	check(app.sim.s.life.invite.get("guest")==1 and app.tool=="core:hand" and app.cook==-1,"second click invites guest and restores hand")
+	check(app.sim.s.life.invite.get("guest")==1 and app.tool=="core:invite" and app.cook==-1,"second click invites guest and retains tool")
 	app.coast_lab()
 	await get_tree().process_frame
 	await get_tree().process_frame
@@ -754,6 +767,7 @@ func run(app):
 	if not shots:
 		await check_workshop(app)
 		await check_craft(app)
+		await check_wild(app)
 	check(app.book.missing.is_empty(),"translated keys")
 	if shots:
 		stage.distance = 24
@@ -785,6 +799,121 @@ func workshot(key:String):
 		await RenderingServer.frame_post_draw
 		var pic = get_viewport().get_texture().get_image()
 		check(pic.save_png("res://../.run/"+key+".png")==OK,key)
+
+func check_wild(app):
+	app.start_lab()
+	var ui = app.ui
+	var stage = app.stage
+	ui.prefs.language = "de"
+	ui.prefs.swap = false
+	ui.options()
+	check(app.workshop.command(app,"scenario","wild"),"launch wilderness")
+	var sim = app.sim
+	app.rate = 0.
+	sim.s.hour = .23
+	stage.aim = Vector2.ZERO
+	stage.distance = 23.
+	stage.pitch = 1.03
+	var view = stage.wilderness
+	await get_tree().create_timer(.45).timeout
+	check(view.shown.size()>10 and view.fauna.animals.size()==11,"seeded wild stands and pasture")
+	var bar = ui.hud.bar
+	await get_tree().process_frame
+	var motion := InputEventMouseMotion.new()
+	motion.position = bar.roots["core:wild"].get_global_rect().get_center()
+	get_viewport().push_input(motion,true)
+	check(bar.current=="core:wild" and bar.entries.size()==5,"nature opens on hover")
+	await workshot("wild-tray")
+	bar.close()
+	ui.use("core:forest")
+	ui.hud.works.controls.radius.value = .4
+	var id = sim.s.wild.next
+	var here := Vector2(-4,1)
+	var loc = stage.camera.unproject_position(sim.land.world(here))
+	click(loc,true)
+	click(loc,false)
+	check(id+1==sim.s.wild.next and app.tool=="core:forest","place one tree, stay equipped")
+	for i in 25:
+		sim.tick(.1)
+	await get_tree().process_frame
+	await get_tree().process_frame
+	ui.use("core:liftwild")
+	loc = stage.camera.unproject_position(sim.land.world(here)+Vector3.UP)
+	click(loc,true)
+
+	check(view.held==id,"lift by trunk")
+	var to := Vector2(4,2)
+	click(stage.camera.unproject_position(sim.land.world(to)),false)
+	check(view.held==-1 and sim.wild.get_object(sim,id)[1].distance_to(to)<.2,"drop on new ground")
+	await get_tree().process_frame
+	await get_tree().process_frame
+	ui.use("core:harvest")
+	loc = stage.camera.unproject_position(sim.land.world(to)+Vector3.UP)
+	click(loc,true)
+	click(loc,false)
+	check(sim.wild.get_object(sim,id).is_empty() and sim.s.items.back().kind=="wood","saw produces loose bundle")
+	press_key(KEY_B)
+	check(ui.page=="build" and ui.ledger.rows.size()>=10,"building catalogue shortcut")
+	ui.ledger.choose("core:school")
+	ui.ledger.preview_tier()
+	await get_tree().process_frame
+	await get_tree().process_frame
+	check(get_viewport().get_visible_rect().encloses(ui.overlay.get_child(1).get_child(0).get_global_rect()),"tier catalogue fits")
+	await workshot("wild-plans")
+	ui.use("core:hut")
+	await get_tree().process_frame
+	press_key(KEY_Q)
+	check(stage.turn==15,"turn counterclockwise")
+	press_key(KEY_E)
+	press_key(KEY_E)
+	loc = stage.camera.unproject_position(sim.land.world(Vector2(-4,-3)))
+	click(loc,true)
+	click(loc,false)
+	check(sim.s.houses.size()==1 and sim.s.houses[0].turn==1 and app.tool=="core:hut","place rotated and keep selection")
+	press_key(KEY_P)
+	check(app.tool=="core:trail","road editor shortcut")
+	await workshot("wild-road")
+	ui.use("core:up")
+	check(app.terrain_action(true,false,false)=="core:down" and app.terrain_action(false,true,false)=="core:flat" and app.terrain_action(false,false,true)=="core:grade","three held terrain modes")
+	await workshot("wild-earth")
+	ui.use("core:hand")
+	app.rate = 1.
+	if shots:
+		for i in [0,2,4,10]:
+			var animal = view.fauna.animals[i]
+			stage.aim = animal.p
+			animal.next = view.fauna.clock+4.
+			animal.route.clear()
+			stage.distance = 5.3
+			stage.yaw = animal.root.rotation.y+.71
+			ui.overlay.hide()
+			stage.pitch = .45
+			await get_tree().create_timer(.64).timeout
+			await workshot("wild-"+animal.kind)
+			ui.overlay.show()
+	app.flight()
+	await get_tree().create_timer(.48).timeout
+	var px = stage.camera.unproject_position(stage.spirit.position)
+	check(px.distance_to(app.cursor_position())<1.,"spirit centred on cursor")
+	var right := InputEventMouseButton.new()
+	right.button_index = MOUSE_BUTTON_RIGHT
+	right.position = get_viewport().get_visible_rect().get_center()
+	right.pressed = true
+	get_viewport().push_input(right,true)
+	motion.position = right.position
+	motion.relative = Vector2(18,-7)
+	get_viewport().push_input(motion,true)
+	check(app.captured and app.cursor_position()==right.position,"capture on flight drag")
+	right.pressed = false
+	get_viewport().push_input(right,true)
+	check(not app.captured and not app.turning,"release pointer on mouse up")
+	app.flight()
+	ui.show_page("admin")
+	ui.tab(6)
+	await tap(ui.workbench.actions["hare"])
+	check(ui.page=="game" and stage.aim==view.fauna.animals[0].p,"observe through F3")
+	check(app.book.missing.is_empty(),"nature translations "+str(app.book.missing))
+	app.end_lab()
 
 func check_craft(app):
 	var ui = app.ui
@@ -899,7 +1028,7 @@ func check_workshop(app):
 	for lang in ["en","de"]:
 		ui.prefs.language = lang
 		ui.options()
-		for i in 6:
+		for i in 7:
 			ui.tab(i)
 			await get_tree().process_frame
 			await get_tree().process_frame
@@ -919,6 +1048,8 @@ func check_workshop(app):
 				check(ui.workbench.scenario_list.item_count==lab.cases(app.book).size(),"all scenarios visible "+lang)
 			if i==5:
 				check(app.CUES.all(func(key):return ui.workbench.actions.has(key)),"audio preview "+lang)
+			if i==6:
+				check(app.stage.wilderness.fauna.SPECIES.keys().all(func(key):return ui.workbench.actions.has(key)),"animal preview "+lang)
 			if i==4:
 				check(ui.workbench.events.item_count>0,"log visible "+lang)
 			var rect = ui.overlay.get_child(1).get_child(0).get_global_rect()

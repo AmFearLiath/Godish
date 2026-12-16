@@ -16,6 +16,7 @@ var hint:PanelContainer
 var hint_title:Label
 var hint_text:Label
 var hover := ""
+var accelerators := {}
 var hover_at := 0.
 var previous := ""
 var tasks:VBoxContainer
@@ -109,7 +110,8 @@ func t(key:String,params:={})->String:
 	return ui.t(key,params)
 
 func shortcut(parent,key:String,caption:String,call:Callable,width:int,description:String):
-	var b = ui.tile(parent,key,caption,call,width,35,20,14)
+	var b = ui.tile(parent,key,"",call,width,37,23,14)
+	accelerators[description] = caption
 	b.focus_mode = Control.FOCUS_NONE
 	b.mouse_entered.connect(enter.bind(description))
 	b.mouse_exited.connect(enter.bind(""))
@@ -162,13 +164,18 @@ func setup(hud):
 	var ribbon = ui.panel(self,5,"oak")
 	ribbon.position = Vector2(16,14)
 	var top = ui.stack(ribbon,true,3)
-	atlas_button = ui.tile(top,"atlas","M",ui.show_page.bind("atlas"),177,35,22,14)
-	council_button = ui.tile(top,"seal","R",ui.show_page.bind("council"),115,35,20,14)
-	logbook = shortcut(top,"watch:guide",t("ui.watch")+"   J",ui.show_page.bind("watch"),145,"watch")
-	shortcut(top,"book","Tab",ui.show_page.bind("powers"),65,"ui.powers")
-	shortcut(top,"kitchen","L",ui.show_page.bind("life"),50,"life")
-	flight = ui.tile(top,"seal","V",app.flight,47,35,18,14)
-	shortcut(top,"pause","",ui.show_page.bind("pause"),35,"pause")
+	atlas_button = ui.tile(top,"atlas","",ui.show_page.bind("atlas"),42,37,24,14)
+	council_button = ui.tile(top,"seal","",ui.show_page.bind("council"),42,37,23,14)
+	logbook = shortcut(top,"watch:guide","J",ui.show_page.bind("watch"),42,"watch")
+	shortcut(top,"kitchen","L",ui.show_page.bind("life"),42,"life")
+	ui.icon(top,"rule",12)
+	shortcut(top,"book","Tab",ui.show_page.bind("powers"),42,"ui.powers")
+	shortcut(top,"core:hut","B",ui.build_catalogue,42,"site.catalog")
+	shortcut(top,"trailway","P",ui.use.bind("core:trail"),42,"core:trail")
+	flight = ui.tile(top,"flight","",app.flight,42,37,25,14)
+	ui.icon(top,"rule",12)
+	shortcut(top,"pause","Esc",ui.show_page.bind("pause"),42,"pause")
+	accelerators.flight = "V"
 	for b in top.get_children():
 		b.focus_mode = FOCUS_NONE
 	for b in [atlas_button,council_button,flight]:
@@ -216,7 +223,7 @@ func refresh():
 				break
 	if s.coast.settled==3:
 		caption = t("seat.duty" if s.seat.phase=="ready" else "seat.note")
-	atlas_button.caption.text = caption+"   M"
+	accelerators["coast.title"] = caption+"   M"
 	atlas_button.mark(coast_state=="coast.ready" or (s.coast.settled==3 and sim.hearth.goal(sim)=="seat.ask"),false)
 	flight.set_active(app.stage.spirit.active)
 	title.text = t(player.title)
@@ -225,15 +232,17 @@ func refresh():
 	day.text = t("life.day",{d=1+int(s.time/sim.cfg.day)})
 	var w = s.watch
 	objectives(s)
-	council_button.caption.text = t("c.prompt",{n=s.council.marks})
-	logbook.text = t("ui.watch")+"   J" if w.mode!="active" else "%d/%d    ·    %d s    J"%[w.rescued,w.rescued+w.rafts.size(),ceili(w.fuel)]
-	logbook.add_theme_color_override("font_color",ui.DANGER if w.mode=="active" and w.fuel<8 else ui.CREAM)
+	accelerators["c.title"] = t("c.prompt",{n=s.council.marks})
+	accelerators.watch = "J" if w.mode!="active" else "%d/%d    ·    %d s    J"%[w.rescued,w.rescued+w.rafts.size(),ceili(w.fuel)]
+	logbook.get_parent().get_parent().mark(w.mode=="active" and w.fuel<8,false)
 	bar.refresh()
 	works.select()
 	works.refresh()
 	if not works.panel:
 		active.position.y = size.y-108
-	var text := "   "+t(app.tool)+str(ui.price(app.tool))+"   "
+	var text := "   "+t(app.terrain_brush())+str(ui.price(app.tool))+"   "
+	if app.book.actions[app.tool].type=="wild":
+		text += "   ·   "+t("wild.stock")+" "+str(s.wild.stone)
 	if app.wood_guide:
 		text = t("wood.guide")
 	elif app.moving>=0:
@@ -264,7 +273,12 @@ func update_hint(sim,player):
 			name_tag = t("bar.new")+"   ·   "+name_tag
 	elif app.book.groups.has(id):
 		name_tag = ui.branch_title(id)
-		line = t("bar.open" if not app.book.groups[id].has("parent") else "bar.more")
+		if id=="core:terrain":
+			line = t("site.terrain")+"\n"+t("site.smooth")
+		elif id=="core:build":
+			line = t("site.quick")
+		else:
+			line = t("bar.open" if not app.book.groups[id].has("parent") else "bar.more")
 	elif id.begins_with("bar."):
 		name_tag = t(id)
 		line = t("bar.how",{key=OS.get_keycode_string(app.switch_key)}) if id=="bar.switch" else (ui.branch_title(bar.current) if bar.current!="" else t("bar.more"))
@@ -318,6 +332,10 @@ func update_hint(sim,player):
 					if app.tool=="core:hand":
 						line += "\n"+t("craft.click")
 					break
+	if id in accelerators:
+		name_tag += "     "+accelerators[id]
+		if line=="":
+			line = t("site.open")
 	if line=="":
 		hint.hide()
 		return

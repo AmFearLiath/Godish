@@ -4,6 +4,7 @@ var ui
 var app
 var list
 var catalogue:ScrollContainer
+var tier_two := false
 var side
 var details
 var rows := {}
@@ -29,7 +30,7 @@ func setup(hud):
 	list = ui.stack(left,false,10)
 	side = ui.panel(self,16,"inset")
 	side.custom_minimum_size = Vector2(428,492)
-	if ui.page=="powers":
+	if ui.page in ["powers","build"]:
 		powers()
 	else:
 		island()
@@ -45,20 +46,34 @@ func powers():
 	scroll.follow_focus = true
 	var col = ui.stack(scroll,false,5)
 	for root in app.book.children(""):
-		ui.left(ui.caps(col,t(root),14))
+		if ui.page=="build" and root!="core:build":
+			continue
+		ui.left(ui.caps(col,t("site.catalog" if ui.page=="build" else root),14))
 		var grid := GridContainer.new()
 		grid.columns = 4
 		grid.add_theme_constant_override("h_separation",6)
 		grid.add_theme_constant_override("v_separation",6)
 		col.add_child(grid)
 		for id in app.book.actions:
+			if ui.page=="build" and app.book.actions[id].type!="build":
+				continue
 			if app.book.ancestors(id)[0]!=root:
 				continue
-			var b = ui.tile(grid,id,t(id),choose.bind(id),125,60,32,15,true)
+			var build = ui.page=="build"
+			var b = ui.tile(grid,id,t(id),choose.bind(id),125,106 if build else 60,49 if build else 32,15,true)
+			if build:
+				b.caption.text += "\n"+str(int(app.sim.effective(app.book.actions[id]).cost))+" "+t("wood")
+				b.tooltip_text = ui.instructions(id)
 			b.set_locked(not id in user.known)
 			rows[id] = b
 	if rows.has(ui.power):
 		reveal.call_deferred(ui.power)
+	if ui.page=="build":
+		var row = ui.stack(list,true,8)
+		for id in ["core:trail","core:paved"]:
+			ui.tile(row,id,t(id),ui.use.bind(id),248,44,25,16).set_locked(ui.unavailable(id)!="")
+		ui.label(list,t("site.turn")+"    ·    "+t("site.roadtip"),15,ui.HONEY)
+		return
 	var reset = ui.button(list,t("ui.revert"),reset_slots,false,160,16)
 	reset.size_flags_horizontal = SIZE_SHRINK_BEGIN
 
@@ -89,8 +104,13 @@ func island():
 		var b = ui.row_button(list,"f" if m.state=="flee" else "b",app.book.names[m.id]+"    ·    "+t(m.state),choose.bind(m.id))
 		rows[m.id] = b
 
+func preview_tier():
+	tier_two = not tier_two
+	fill()
+
 func choose(key):
-	if ui.page=="powers":
+	tier_two = false
+	if ui.page in ["powers","build"]:
 		ui.power = key
 	else:
 		ui.person = key
@@ -101,12 +121,12 @@ func fill():
 		details.hide()
 		details.queue_free()
 	details = ui.stack(side,false,8)
-	var id = ui.power if ui.page=="powers" else ui.person
+	var id = ui.power if ui.page in ["powers","build"] else ui.person
 	for key in rows:
 		rows[key].set_active(id==key)
-		if ui.page=="powers":
+		if ui.page in ["powers","build"]:
 			rows[key].set_locked(not key in app.sim.s.players[app.actor].known)
-	if ui.page=="powers":
+	if ui.page in ["powers","build"]:
 		power_details()
 	else:
 		person_details()
@@ -121,7 +141,7 @@ func power_details():
 	if action.type in ["build","sail"]:
 		var art := Portrait.new()
 		details.add_child(art)
-		art.setup(ui,action.asset)
+		art.setup(ui,action.asset+("_ii" if tier_two and app.stage.meshes.has(action.asset+"_ii") else ""))
 	else:
 		ui.icon(details,id,78,ui.HONEY)
 		ui.rule(details,344)
@@ -134,7 +154,7 @@ func power_details():
 		var reason = ui.unavailable(id)
 		last_status = reason
 		if reason!="":
-			ui.paragraph(details,t(reason)+ui.price(id),378,16,ui.DANGER)
+			ui.paragraph(details,t(reason)+"\n"+ui.price(id).strip_edges().trim_prefix("· "),378,16,ui.DANGER)
 		elif action.get("context")=="course" and app.sim.s.watch.mode!="active":
 			ui.button(details,t("watch"),ui.show_page.bind("watch"),true)
 		else:
@@ -142,6 +162,13 @@ func power_details():
 	else:
 		ui.label(details,t("locked")+ui.price(id),18,ui.HONEY)
 		ui.label(details,ui.requirements(id),16,ui.MINT)
+	if ui.page=="build":
+		if tier_two:
+			ui.label(details,t("site.expense"),15,ui.HONEY)
+		if app.stage.meshes.has(action.asset+"_ii"):
+			ui.button(details,t("site.base" if tier_two else "site.next"),preview_tier,false,240,16)
+		ui.label(details,t("wood")+"   "+str(int(app.sim.s.wood))+"      "+t("wild.stock")+"   "+str(app.sim.s.wild.stone),16,ui.HONEY)
+		return
 	ui.spacer(details,0,4)
 	ui.caps(details,t("ui.pin"))
 	var strip = ui.stack(details,true,3)

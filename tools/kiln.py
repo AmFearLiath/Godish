@@ -655,4 +655,164 @@ panel([(.91,2.92,1.074),(1.54,2.92,1.074),(1.54,1.86,1.074),(1.21,2.11,1.074),(.
 hoop(1.23,2.56,1.1,.171,.025,bronze,True)
 lathe([(1.23,1.1,1.17,.19,.19),(1.23,1.21,1.17,.141,.141),(1.23,1.58,1.17,.136,.136),(1.23,1.76,1.17,.036,.036)],"ffc269",8)
 finish("pennant")
+# Complete second-tier meshes. Retain the original shell and its vertex pigment.
+def renovated(shell):
+    mesh=bpy.data.objects[shell].data
+    verts.extend(tuple(v.co) for v in mesh.vertices)
+    faces.extend(tuple(f.vertices) for f in mesh.polygons)
+    colors.extend(tuple(v.color) for v in mesh.color_attributes["Color"].data)
+    for i in range(18):
+        a=tau*i/18
+        rock((1.37*cos(a),.04,1.31*sin(a)),.3,.24,.31,rng.choice(["756755","62564c","887869"]))
+    def turret(x,z,h,w,color):
+        lathe([(x,.10,z,w,w),(x,h-.4,z,w*.84,w*.84),(x,h-.31,z,w,w),(x,h,z,w,w)],"74523b",10)
+        for i in range(8):
+            a=tau*i/8
+            p=V((x,h-.38,z))+radial(a)*w
+            stem(p,p+up*.29,.064,"ffbc62")
+        for j in range(4):
+            r=w*(1.46-j*.32)
+            y=h+j*.18
+            lathe([(x,y,z,r,r),(x,y+.05,z,r,r),(x,y+.29,z,r*.55,r*.55)],color,10)
+        egg(x,h+.85,z,.085,.12,.085,bronze)
+    if shell in ["hut","herbs","school"]:
+        turret(-.99,-.48,3.54 if shell!="school" else 4.2,.56,dict(hut="394850",herbs="66734b",school="98412e")[shell])
+        if shell=="school":
+            turret(.99,-.48,4.2,.56,"98412e")
+        for s in [-1,1]:
+            stem((s*.78,.1,1.47),(s*.78,2.1,1.47),.079,leather)
+        for i in range(14):
+            x=-.93+i*.143
+            stem((x,2.35,.76),(x,1.96,1.57),.107,["465355","69726a","495254"][i%3])
+    elif shell=="mill":
+        # Second, higher set of linen sails.
+        hub=V((0,3.44,1.51))
+        stem((0,1.26,.86),hub,.17,leather)
+        for i in range(4):
+            a=tau*i/4+.4
+            d=V((sin(a),cos(a),0))
+            cross=V((cos(a),-sin(a),0))
+            stem(hub,hub+d*1.58,.054,leather)
+            for j in range(6):
+                p=hub+d*(.42+.18*j)
+                panel([p,p+d*.17,p+d*.17+cross*.36,p+cross*.36],"e6c799" if j!=4 else "9d4228")
+        egg(*hub,.19,.19,.16,bronze)
+    elif shell in ["moon","sun","beacon"]:
+        h=3.12 if shell!="beacon" else 3.73
+        for i in range(8):
+            p=radial(tau*i/8)*1.32
+            stem(p,p+up*h,.142,"897b6b",.103)
+            stem(p+up*h,radial(tau*(i+1)/8)*1.32+up*h,.13,bronze)
+            egg(*(p+up*(h+.16)),.108,.215,.108,"ffc16b")
+        if shell!="beacon":
+            lathe([(0,h,0,1.52,1.52),(0,h+.14,0,1.55,1.55),(0,h+.53,0,.92,.92),(0,h+.93,0,.49,.49),(0,h+1.24,0,.09,.09)],"45645e" if shell=="moon" else "926239",8)
+    elif shell=="yard":
+        for x in [-1.12,1.12]:
+            stem((x,.2,0),(x,3.38,0),.14,leather)
+        for i in range(7):
+            stem((-1.43,3.23,(i-3)*.25),(1.43,3.23,(i-3)*.25),.162,"91552e")
+        for x in [-1.,1.]:
+            for z in [-.62,.62]:
+                stem((x,3.09,z),(x,3.56,z),.075,bronze)
+    elif shell=="forge":
+        turret(.87,-.53,3.24,.48,"525860")
+        for i in range(13):
+            y=i*.32
+            rock((-.81,y,-.37),.44,.38,.43,"5c5550")
+        for k in range(3):
+            y=3.31+k*.28
+            lathe([(-.81,y,-.37,.52,.52),(-.81,y+.12,-.37,.52,.52)],bronze)
+    else:
+        # Raised vine arbour or open steam pavilion.
+        h=2.41 if shell=="garden" else 2.67
+        for i in range(8):
+            p=radial(tau*i/8)*1.38
+            stem(p,p+up*h,.08,leather)
+            stem(p+up*h,up*(h+1.21),.09,bronze)
+            if shell=="garden":
+                for j in range(10):
+                    q=p*(1-j*.1)+up*(h+j*.12)
+                    egg(*q,.28,.22,.28,rng.choice(turf),n=7)
+                    if j%2==0:
+                        egg(*(q-up*.2),.12,.14,.12,"ca5934",n=8)
+        if shell=="baths":
+            lathe([(0,h,0,1.62,1.62),(0,h+.13,0,1.65,1.65),(0,h+1.1,0,.22,.22)],"377472",8)
+            stem((0,h+1,0),(0,h+1.74,0),.23,bronze)
+    finish(shell+"_ii")
+
+for name in ["hut","mill","moon","sun","beacon","yard","herbs","school","garden","forge","baths"]:
+    renovated(name)
+
+# Body, head, legs, ears and tail are separate pivots, all facing +Z.
+for animal,coat,pale in [("hare","bfafa7","eee3ca"),("deer","98633c","edc89b"),("cow","eee0c2","382e2a"),("sheep","dccbab","554339"),("pig","c48570","ebb290"),("hen","8e4727","eba543"),("cock","284541","dc7437")]:
+    bird=animal in ("hen","cock")
+    egg(0,0,0,.27,.31,.36 if bird else .49,coat,pear=.15)
+    for s in [-1,1]:
+        if bird:
+            egg(s*.214,.016,-.05,.094,.21,.27,pale)
+            for j in range(4):
+                z=-.21+j*.06
+                egg(s*.239,-.045,z,.069,.154,.08,coat)
+        elif animal=="sheep":
+            for j in range(24):
+                a=tau*j/24
+                egg(s*R(.12,.214),.21*sin(a),.36*cos(a),.136,.16,.152,"e1d3b9",n=7,wave=.09)
+        else:
+            egg(s*.135,-.052,-.264,.156,.25,.24,coat)
+            if animal=="cow":
+                egg(s*.145,.085,-.171,.157,.23,.22,pale)
+            if animal=="deer":
+                for i in range(7):
+                    egg(s*.219,.159+.03*sin(i*3),-.26+i*.08,.031,.024,.027,pale,n=6)
+    if animal=="deer":
+        stem((0,0,.25),(0,.48,.48),.205,coat,.123)
+    if animal in ["cow","sheep","pig","hare"]:
+        egg(0,-.116,.28,.197,.18,.18,pale if animal=="hare" else coat)
+    finish(animal+"_body")
+    fur=pale if animal=="sheep" else coat
+    egg(0,0,0,.191,.196,.199,fur,pear=-.09)
+    if not bird:
+        egg(0,-.068,.15,.142,.118,.165,"c58d78" if animal=="cow" else fur)
+        snout=.114 if animal=="pig" else .066
+        egg(0,-.058,.294,snout,snout*.79,.058,pale if animal=="pig" else "35262a")
+        for s in [-1,1]:
+            if animal=="pig": egg(s*.045,-.061,.35,.017,.024,.009,"834a48",n=7)
+            if animal in ["deer","cow"]:
+                stem((s*.12,.1,.01),(s*.253,.27,.016),.056,"baa681",.027)
+                if animal=="deer":
+                    stem((s*.253,.27,.016),(s*.34,.57,-.15),.033,"dbbe88",.009)
+                    stem((s*.253,.27,.016),(s*.198,.48,.113),.026,"dbbe88",.007)
+    else:
+        stem((0,-.033,.14),(0,-.051,.34),.081,"e2a24a",.008)
+        for j in range(4):
+            egg(0,.162+j*.011,.12-j*.076,.046,.09 if animal=="hen" else .145,.058,"af2f1e")
+        egg(0,-.156,.128,.077,.106,.064,"b23524")
+    for s in [-1,1]:
+        egg(s*.133,.029,.144,.049,.057,.044,"221d21",n=10)
+        egg(s*.143,.032,.175,.028,.034,.025,"ffe999" if animal=="deer" else "523525",n=9)
+        egg(s*.155,.046,.194,.011,.014,.011,"fffbd9",n=7)
+    finish(animal+"_head")
+    if not bird:
+        h=.39 if animal=="hare" else .106
+        egg(0,h,0,.086,h,.069,fur,n=12,wave=.044)
+        egg(0,h,.046,.058,h*.84,.027,"e39a8b")
+        if animal=="hare":
+            for i in range(13):
+                egg(.065*sin(i*2.7),.073+i*.05,-.012,.055,.092,.057,pale,n=7,wave=.083)
+        finish(animal+"_ear")
+    if bird:
+        for i in range(5):
+            egg(.047*(i-2),.18,-.045*i,.067,.328 if animal=="cock" else .169,.079,["254741","783c25",pale][i%3])
+    elif animal=="cow":
+        stem((0,0,0),(0,-.55,-.03),.023,pale)
+        egg(0,-.58,-.03,.051,.103,.057,pale)
+    else:
+        egg(0,.056,-.045,.106,.139,.104,"fff596" if animal=="deer" else pale,wave=.095)
+    finish(animal+"_tail")
+    length=dict(deer=.75,cow=.59,sheep=.46,hare=.29,pig=.34,hen=.31,cock=.34)[animal]
+    r=.025 if bird else (.049 if animal=="deer" else .077)
+    stem((0,.027,0),(0,-length,.014),r,"bc8137" if bird else fur,r*.58)
+    egg(0,-length,.044,r*1.25,.04,.109,"bb7337" if bird else "483935",n=8)
+    finish(animal+"_foot")
+
 bpy.ops.export_scene.gltf(filepath=str(root/"game/assets/kiln.glb"),export_format='GLB',export_vertex_color='ACTIVE',export_materials='NONE')

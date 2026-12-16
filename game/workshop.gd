@@ -13,6 +13,7 @@ const ROUTES = {
 	"cargo":["cargo.grafted","cargo.free","cargo.box","cargo.served","road.changed"],
 	"council":["c.adopt","c.seal","c.next"],
 	"festival":["c.festival"],
+	"wild":["wild.grow","wild.moved","wild.wood","wild.stone","wild.erase"],
 	"logs":["stock"],
 	"hamlet":["craft.improve","craft.move","craft.teach","craft.gift","craft.heal"],
 	"freight":["craft.reserve","craft.load","craft.stored"],
@@ -29,7 +30,7 @@ const ROUTES = {
 }
 const REACTIONS = {"gift":"r","poke":"f","panic":"f","lost":"f","blocked":"f","home":"r","parade":"r","watch.calm":"r","watch.shock":"f","watch.return":"r"}
 const FIELDS = {"hunger":"hunger","energy":"ui.energy","r":"r","f":"f","b":"b"}
-const TOOLS = {"land":["radius","power"],"spell":["cost","radius","power"],"hand":["radius"],"build":["cost"],"sail":[],"view":[],"road":["radius","power"],"grove":["radius"]}
+const TOOLS = {"wild":["radius","cost"],"land":["radius","power"],"spell":["cost","radius","power"],"hand":["radius"],"build":["cost"],"sail":[],"view":[],"road":["radius","power"],"grove":["radius"]}
 var checkpoint := {}
 var person := 0
 var seed := 73
@@ -125,7 +126,10 @@ func command(app,id:String,arg=null)->bool:
 			var result = unlock(sim,arg)
 			quiet = false
 			return result
+		"masonry":
+			sim.s.wild.stone = 3
 		"stock":
+			sim.s.wild.stone = 100
 			sim.s.wood = 9999.
 			sim.s.players.host.e = sim.cfg.cap
 		"seals":
@@ -201,6 +205,9 @@ func open_scene(app,id:String):
 		"storm": app.equip("core:boo")
 		"visit": app.ui.show_page("rights")
 		"mail": app.stage.aim = s.post.p
+		"wild":
+			app.equip("core:forest")
+			app.stage.distance = 33.
 		"logs": app.show_timber()
 		"hamlet": app.stage.distance = 25.
 		"freight","full","shortage","blocked":
@@ -239,6 +246,10 @@ func prepare(book,key:String):
 	s.hour = .15
 	var m = s.folk[0]
 	match id:
+		"wild":
+			unlock(sim,"*")
+			s.players.host.e = 100.
+			return sim
 		"blank","gift","logs": return sim
 		"visit":
 			sim.belief.join("guest")

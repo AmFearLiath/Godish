@@ -1,5 +1,5 @@
 extends Node3D
-# The light floats just below the line of sight. Only the host can trigger a greeting.
+# Project the spirit through the live pointer, including during captured camera movement.
 var active := false
 var speed := 5.
 var velocity := Vector3.ZERO
@@ -98,7 +98,9 @@ func move(app,motion:Vector2,lift:float,dt:float):
 		shader.set_shader_parameter("observer",cam.position)
 		shader.set_shader_parameter("focus",cam.position-cam.basis.z*.65)
 	var t:float = stage.time
-	position = cam.position+cam.basis*Vector3(.34,-.21+.009*sin(t*3.),-.7)
+	var pointer = app.cursor_position()
+	position = cam.project_position(pointer,.72)
+	scale = Vector3.ONE*.65
 	basis = cam.basis
 	get_child(2).rotation = Vector3(1.1,t*1.6,t*.52)
 	get_child(3).rotation = Vector3(t*.92,-t,1.)
@@ -106,7 +108,7 @@ func move(app,motion:Vector2,lift:float,dt:float):
 	material.emission = lamp.light_color
 	material.albedo_color = lamp.light_color
 	sparks.emitting = app.ui.prefs.motion
-	visible = app.ui.overlay.visible
+	visible = app.ui.overlay.visible and (app.captured or app.get_viewport().gui_get_hovered_control()==null)
 	if t>=next_call and cam.position.y-floor_y<3.6 and here.length()<44:
 		next_call = t+.55
 		if app.net.guest:

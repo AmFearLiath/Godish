@@ -4,6 +4,7 @@ const OWNER = "host"
 const GUEST = "guest"
 var land := Land.new()
 var coast = preload("res://coast.gd").new()
+var wild = preload("res://wild.gd").new()
 var craft = preload("res://craft.gd").new()
 var village = preload("res://village.gd").new()
 var belief = preload("res://belief.gd").new()
@@ -40,7 +41,7 @@ func new_world(catalog,number:int):
 	future.clear()
 	rng.seed = number
 	watch.configure(book)
-	s = {watch=watch.initial(),schema=9,freight=craft.initial(),seat=hearth.initial(),coast=coast.initial(),life=village.initial(book.founders),roads=[],supplies=PackedInt32Array(),orchard={},council=book.council.initial(),gen=1,seed=number,uid=Crypto.new().generate_random_bytes(12).hex_encode(),owner=OWNER,
+	s = {watch=watch.initial(),schema=10,wild=wild.initial(),freight=craft.initial(),seat=hearth.initial(),coast=coast.initial(),life=village.initial(book.founders),roads=[],supplies=PackedInt32Array(),orchard={},council=book.council.initial(),gen=1,seed=number,uid=Crypto.new().generate_random_bytes(12).hex_encode(),owner=OWNER,
 		time=0.,hour=0.,wood=cfg.timber,players={},folk=[],items=[],houses=[],built=0,serial=0,
 		post=mail.initial(),events=[],sequence=0,packages=book.versions.duplicate(),test=false,shards=0,steps=0}
 	locks.clear()
@@ -136,8 +137,11 @@ func greet(actor:String,p:Vector2)->String:
 func act(actor:String,id:String,p:Vector2,target:=-1,options:Dictionary={})->String:
 	if not s.players.has(actor) or not p.is_finite():
 		return "invalid"
+	var turn = options.get("turn",0)
+	if not turn is int or turn<0 or turn>15:
+		return "invalid"
 	if id.begins_with("craft."):
-		return craft.order(self,actor,id,target,p)
+		return craft.order(self,actor,id,target,p,options)
 	if id in hearth.ORDERS:
 		return hearth.order(self,actor,id)
 	if id=="coast.claim":
@@ -161,6 +165,8 @@ func act(actor:String,id:String,p:Vector2,target:=-1,options:Dictionary={})->Str
 		return "denied"
 	if not id in user.known:
 		return "locked"
+	if a.type=="wild":
+		return wild.order(self,id,p,target,options) if actor==OWNER else "denied"
 	if a.type=="road":
 		return roads.commit(self,actor,id,target,options)
 	if "invite" in a.effects:
@@ -203,7 +209,7 @@ func act(actor:String,id:String,p:Vector2,target:=-1,options:Dictionary={})->Str
 			return "uneven"
 		s.wood -= a.cost
 		s.serial += 1
-		s.houses.append({id=s.serial,plan=id,p=p,progress=0.,actor=actor,clock=0.})
+		s.houses.append({id=s.serial,plan=id,p=p,turn=turn,progress=0.,actor=actor,clock=0.})
 		history.clear()
 		future.clear()
 		obstacles()
@@ -288,7 +294,10 @@ func obstacles():
 				if x*x+y*y<=5:
 					land.grid.set_point_solid(c+Vector2i(x,y))
 		if b.has("kitchen"):
-			land.grid.fill_solid_region(Rect2i(c+Vector2i(1,3),Vector2i(3,2)),true)
+			for x in [1,2,3]:
+				for y in [3,4]:
+					var offset = Vector2(x,y).rotated(-b.get("turn",0)*TAU/16.)
+					land.grid.set_point_solid(c+Vector2i(offset.round()))
 
 func adapt(actor:String,observed:bool):
 	obstacles()
@@ -448,7 +457,7 @@ func tick(dt:float):
 					if hungry.hunger>=65:
 						hungry.hunger -= 24.
 				if not s.items.any(func(x):return x.kind=="fruit" and x.p.distance_to(b.p)<3):
-					spawn("fruit",b.p+Vector2(0,2))
+					spawn("fruit",craft.outside(b,Vector2(0,2)))
 			if "pray" in book.actions[b.plan].effects:
 				for player in s.players.values():
 					player.e = minf(cfg.cap,player.e+cfg.prayer)

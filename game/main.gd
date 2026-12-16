@@ -11,6 +11,10 @@ var tool := "core:hand"
 var held := -1
 var wood_guide := false
 var moving := -1
+var captured := false
+var capture_origin := Vector2.ZERO
+var plane_height := 0.
+var terrain_mode := false
 var last_sound := {}
 var samples := {}
 var menu_variant := 0
@@ -134,6 +138,8 @@ func activate(world,who:="host"):
 	tracking = false
 	stage.sailing = false
 	tool = "core:hand"
+	terrain_mode = false
+	stage.turn = 0
 	last_said = -20.
 	since_save = 0.
 	playing = true
@@ -299,7 +305,7 @@ func import_draft():
 	for id in safe:
 		var action_data = draft.actions.get(id)
 		# Drafts from before the command tree contain no presentation fields.
-		if action_data==null and (safe[id].type in ["grove","view","road","build"] or id in ["core:grade","core:terrace"]):
+		if action_data==null and (safe[id].type in ["grove","view","road","build","wild"] or id in ["core:grade","core:terrace"]):
 			continue
 		if action_data is Dictionary and not action_data.has("group"):
 			action_data.group = safe[id].group
@@ -347,6 +353,37 @@ func watch_lab(supply:=false):
 func equip(id:String):
 	ui.show_page("game")
 	choose(id)
+
+func cursor_position()->Vector2:
+	return get_viewport().get_visible_rect().size*.5 if captured else get_viewport().get_mouse_position()
+
+func free_pointer():
+	if captured:
+		captured = false
+		Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
+		if not testing:
+			get_viewport().warp_mouse(capture_origin)
+
+func terrain_action(ctrl:bool,shift:bool,alt:bool)->String:
+	if not terrain_mode:
+		return tool
+	if alt and "core:grade" in sim.s.players[actor].known:
+		return "core:grade"
+	if shift:
+		return "core:flat"
+	if ctrl:
+		return "core:down"
+	return "core:up"
+
+func terrain_brush():
+	if not terrain_mode:
+		return tool
+	return terrain_action(Input.is_key_pressed(KEY_CTRL),Input.is_key_pressed(KEY_SHIFT),Input.is_key_pressed(KEY_ALT))
+
+func rotate_site(step:int):
+	stage.turn = wrapi(stage.turn+step,0,16)
+	sound("menu")
+	ui.update()
 
 func flight():
 	cancel()
@@ -430,6 +467,7 @@ func choose(id:String):
 		return
 	cancel()
 	tool = id
+	terrain_mode = id=="core:up"
 	stage.sailing = tool==sim.watch.GUIDE
 	if not stage.sailing:
 		tracking = false
@@ -493,6 +531,11 @@ func inspect_house(mouse:Vector2)->bool:
 	return true
 
 func cancel():
+	free_pointer()
+	if stage and stage.wilderness and stage.wilderness.held>=0:
+		stage.wilderness.release()
+	if stage:
+		stage.improved_preview = false
 	moving = -1
 	wood_guide = false
 	cook = -1
@@ -508,13 +551,20 @@ func cancel():
 			sim.release(actor)
 	held = -1
 
-func action(p:Vector2,target:=-1,options:Dictionary={})->bool:
-	if book.actions[tool].type=="land":
+func action(p:Vector2,target:=-1,options:Dictionary={},override_id:="")->bool:
+	var id:String = tool if override_id=="" else override_id
+	if book.actions[id].type=="land":
 		options = ui.hud.works.options()
+		if terrain_mode and id=="core:grade":
+			options.height = plane_height
+	elif book.actions[id].type=="build":
+		options = {turn=stage.turn}
+	elif id in sim.wild.BRUSH:
+		options = {radius=ui.hud.works.radius}
 	if net.guest:
-		net.request(tool,p,target,options)
+		net.request(id,p,target,options)
 		return true
-	var code = sim.act(actor,tool,p,target,options)
+	var code = sim.act(actor,id,p,target,options)
 	if code!="" and code!="wait":
 		ui.flash(book.t(code))
 		if not painting:
@@ -526,6 +576,16 @@ func outcome(e:Dictionary):
 		workshop.log_entry(e)
 		if workshop.quiet:
 			return
+	if e.kind.begins_with("wild."):
+		if e.detail is Array:
+			stage.wilderness.fall(stage,e.detail,e.kind!="wild.erase")
+		elif e.kind=="wild.moved":
+			stage.wilderness.settle(stage,e.detail)
+		stage.burst(e.p,Color("d4db8b"),1.4)
+		sound("grow" if e.kind=="wild.grow" else ("build" if e.kind=="wild.wood" else "earth"))
+		if e.kind!="wild.grow" or not painting:
+			ui.flash(book.t(e.kind))
+		return
 	if e.kind.begins_with("craft."):
 		var transport = e.kind in ["craft.load","craft.stored"]
 		var key = e.kind if transport else e.kind+".done"
@@ -581,8 +641,6 @@ func outcome(e:Dictionary):
 	if e.kind.begins_with("orch."):
 		if e.kind=="orch.pick" and e.actor==actor and ui.page=="game" and ui.unavailable("core:plant")=="":
 			choose("core:plant")
-		elif e.kind=="orch.plan" and e.actor==actor:
-			choose("core:hand")
 		stage.burst(e.p,Color("d9e991") if e.kind!="orch.wood" else Color("ee9551"),1.4)
 		sound("grow" if e.kind!="orch.pick" else "bell")
 		ui.flash(book.t(e.kind,{name=book.names[e.detail]}))
@@ -610,7 +668,7 @@ func outcome(e:Dictionary):
 		if e.kind=="watch.course":
 			sound("pick")
 			return
-		if e.kind in ["watch.arrive","watch.aborted"]:
+		if e.kind in ["watch.arrive","watch.aborted"] and tool==sim.watch.GUIDE:
 			choose("core:hand")
 		if e.kind=="watch.spark":
 			stage.weather.flash = 1.
@@ -710,6 +768,15 @@ func _input(event):
 		if ui.page!="game":
 			return
 		var works = ui.hud.works
+		if event.keycode==KEY_B:
+			ui.build_catalogue()
+			return
+		if event.keycode==KEY_P:
+			ui.use("core:trail")
+			return
+		if works.mode=="build" and event.keycode in [KEY_Q,KEY_E]:
+			rotate_site(-1 if event.keycode==KEY_Q else 1)
+			return
 		if works.mode=="road" and event.keycode in [KEY_ENTER,KEY_KP_ENTER,KEY_DELETE]:
 			works.commit(event.keycode==KEY_DELETE)
 			return
@@ -763,11 +830,16 @@ func _input(event):
 		dismiss_click = ui.hud.bar.current!="" and not ui.hud.bar.blocks(event.position) and event.button_index in [MOUSE_BUTTON_LEFT,MOUSE_BUTTON_RIGHT]
 		if dismiss_click:
 			ui.hud.bar.close()
+	if event is InputEventMouseMotion and not turning:
+		ui.hud.bar.point_motion(event.position)
 	if event is InputEventMouseMotion and turning:
 		turn_distance += event.relative.length()
 		if turn_distance<4.:
 			return
 		if stage.spirit.active:
+			if not captured:
+				captured = true
+				Input.mouse_mode = Input.MOUSE_MODE_CAPTURED
 			stage.spirit.heading -= event.relative.x*.004*ui.prefs.speed
 			stage.spirit.tilt += event.relative.y*.004*ui.prefs.speed
 			return
@@ -775,12 +847,19 @@ func _input(event):
 		stage.pitch += event.relative.y*.005*ui.prefs.speed
 	if event is InputEventMouseButton and not event.pressed:
 		if event.button_index==(MOUSE_BUTTON_LEFT if ui.prefs.swap else MOUSE_BUTTON_RIGHT):
+			free_pointer()
 			if turning and turn_distance<4. and not get_viewport().gui_get_hovered_control() and not ui.hud.bar.blocks(event.position):
 				choose("core:hand")
 			turning = false
 		if event.button_index==(MOUSE_BUTTON_RIGHT if ui.prefs.swap else MOUSE_BUTTON_LEFT):
 			painting = false
 			ui.hud.works.drag = -1
+			if stage.wilderness.held>=0:
+				stage.pick(event.position)
+				if stage.valid and not ui.hud.bar.blocks(event.position) and not get_viewport().gui_get_hovered_control():
+					action(stage.point,stage.wilderness.held,{},"core:liftwild")
+				stage.wilderness.release()
+				return
 			if held>=0:
 				stage.pick(event.position)
 				if stage.valid and not ui.hud.bar.blocks(event.position) and not get_viewport().gui_get_hovered_control():
@@ -805,13 +884,18 @@ func _unhandled_input(event):
 		return
 	if dismiss_click or ui.hud.bar.blocks(event.position):
 		return
-	if stage.spirit.active and event.button_index in [MOUSE_BUTTON_WHEEL_UP,MOUSE_BUTTON_WHEEL_DOWN]:
+	if captured:
+		return
+	if tool in sim.wild.BRUSH and event.button_index in [MOUSE_BUTTON_WHEEL_UP,MOUSE_BUTTON_WHEEL_DOWN]:
+		ui.hud.works.controls.radius.value += .3 if event.button_index==MOUSE_BUTTON_WHEEL_UP else -.3
+	elif stage.spirit.active and event.button_index in [MOUSE_BUTTON_WHEEL_UP,MOUSE_BUTTON_WHEEL_DOWN]:
 		stage.spirit.speed = clampf(stage.spirit.speed*(1.25 if event.button_index==MOUSE_BUTTON_WHEEL_UP else .8),1.,20.)
 	elif event.button_index==MOUSE_BUTTON_WHEEL_UP:
 		stage.distance *= .86
 	elif event.button_index==MOUSE_BUTTON_WHEEL_DOWN:
 		stage.distance *= 1.16
 	elif event.button_index==(MOUSE_BUTTON_LEFT if ui.prefs.swap else MOUSE_BUTTON_RIGHT):
+		capture_origin = event.position
 		turn_distance = 0.
 		turning = true
 	elif event.button_index==(MOUSE_BUTTON_RIGHT if ui.prefs.swap else MOUSE_BUTTON_LEFT):
@@ -824,7 +908,7 @@ func _unhandled_input(event):
 				stage.resident = -1
 		if moving>=0:
 			if stage.valid:
-				var result = sim.act(actor,"craft.move",stage.point,moving)
+				var result = sim.act(actor,"craft.move",stage.point,moving,{turn=stage.turn})
 				if result=="":
 					choose("core:hand")
 				else:
@@ -833,6 +917,9 @@ func _unhandled_input(event):
 		if stage.valid and ui.hud.works.click(event):
 			return
 		var selected = book.actions[tool]
+		if tool in sim.wild.TOOLS:
+			handle_wild(event.position,true)
+			return
 		if "invite" in selected.effects:
 			if stage.resident<0:
 				ui.flash(book.t("bar.target"))
@@ -840,7 +927,7 @@ func _unhandled_input(event):
 				cook = stage.resident
 				ui.update()
 			elif action(sim.s.folk[stage.resident].p,stage.resident,{chef=cook}):
-				choose("core:hand")
+				cook = -1
 			return
 		if "graft" in selected.effects:
 			var id := tree_at(event.position)
@@ -876,10 +963,27 @@ func _unhandled_input(event):
 			ui.show_page("inspect")
 		elif tool=="core:hand" and inspect_house(event.position):
 			return
+		elif tool=="core:hand" and not net.guest and handle_wild(event.position,false):
+			return
 		elif stage.valid:
-			action(stage.point)
-			painting = book.actions[tool].type=="land"
+			plane_height = clampf(sim.land.height(stage.point),-2.,7.)
+			action(stage.point,-1,{},terrain_action(event.ctrl_pressed,event.shift_pressed,event.alt_pressed))
+			painting = selected.type=="land" or tool in sim.wild.BRUSH
 			last_stroke = Time.get_ticks_msec()
+
+func handle_wild(mouse:Vector2,explicit:bool)->bool:
+	var wild = stage.wilderness
+	var id = wild.nearest(stage,mouse)
+	if id<0:
+		if explicit:
+			ui.flash(book.t("wild.target"))
+		return false
+	if tool in ["core:hand","core:liftwild"]:
+		wild.lift(stage,id)
+		sound("pick")
+	else:
+		action(wild.shown[id][1],id)
+	return true
 
 func _process(dt:float):
 	if not sim:
@@ -890,6 +994,8 @@ func _process(dt:float):
 	if active:
 		var keys = [[KEY_W,KEY_A,KEY_S,KEY_D],[KEY_Z,KEY_Q,KEY_S,KEY_D],[KEY_UP,KEY_LEFT,KEY_DOWN,KEY_RIGHT]][ui.prefs.layout]
 		var motion = Vector2(int(Input.is_key_pressed(keys[3]))-int(Input.is_key_pressed(keys[1])),int(Input.is_key_pressed(keys[2]))-int(Input.is_key_pressed(keys[0])))
+		if ui.hud.works.mode=="build" and ui.prefs.layout==1 and Input.is_key_pressed(KEY_Q):
+			motion.x = 0
 		if tracking:
 			stage.aim = stage.weather.motion.point
 		if not stage.spirit.active and motion!=Vector2.ZERO:
@@ -899,16 +1005,17 @@ func _process(dt:float):
 		if stage.focus_id>=0:
 			stage.aim = stage.aim.lerp(sim.s.folk[stage.focus_id].p,1.-exp(-dt*6))
 		if stage.spirit.active:
-			var lift := 0. if ui.hud.works.mode=="road" else float(Input.is_key_pressed(KEY_SPACE))-float(Input.is_key_pressed(KEY_CTRL))
+			var lift := 0. if ui.hud.works.mode in ["road","land"] else float(Input.is_key_pressed(KEY_SPACE))-float(Input.is_key_pressed(KEY_CTRL))
 			stage.spirit.move(self,motion,lift,dt)
 		else:
 			stage.orbit(dt)
-		var mouse := get_viewport().get_mouse_position()
+		var mouse := cursor_position()
 		stage.pick(mouse)
 		stage.update_hover(sim,mouse)
 		net.mouse = stage.aim if stage.spirit.active and held<0 else stage.point
 		var over:bool = get_viewport().gui_get_hovered_control()!=null or ui.hud.bar.blocks(mouse) or ui.hud.bar.current!=""
-		Input.mouse_mode = Input.MOUSE_MODE_HIDDEN if not over and stage.valid and not stage.spirit.active else Input.MOUSE_MODE_VISIBLE
+		if not captured:
+			Input.mouse_mode = Input.MOUSE_MODE_HIDDEN if not over and (stage.valid or stage.spirit.active) else Input.MOUSE_MODE_VISIBLE
 		stage.valid = stage.valid and not over
 		if over:
 			painting = false
@@ -927,10 +1034,10 @@ func _process(dt:float):
 		since_save += dt
 		if since_save>60 and not lab:
 			save_slot(false)
-	if active and painting and stage.valid and Time.get_ticks_msec()-last_stroke>=85:
+	if active and painting and stage.valid and Time.get_ticks_msec()-last_stroke>=(260 if tool in sim.wild.BRUSH else 85):
 		last_stroke = Time.get_ticks_msec()
-		action(stage.point)
+		action(stage.point,-1,{},terrain_brush())
 	if active:
 		stage.brush_size = ui.hud.works.radius
 	stage.moving = moving>=0
-	stage.show_world(sim,dt,actor,tool,held,active and ui.overlay.visible,net)
+	stage.show_world(sim,dt,actor,terrain_brush(),held,active and ui.overlay.visible,net)

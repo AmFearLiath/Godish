@@ -26,7 +26,7 @@ func _initialize():
 	var real = "res://../.run/pre-oath.world"
 	if FileAccess.file_exists(real):
 		var old = Archive.read(real,book)
-		check(old and old.s.schema==9 and old.s.built>=1 and old.s.orchard.is_empty() and "core:inspect" in old.s.players.host.known,"real v3 save")
+		check(old and old.s.schema==10 and old.s.built>=1 and old.s.orchard.is_empty() and "core:inspect" in old.s.players.host.known,"real v3 save")
 	var sim = Sim.new()
 	sim.new_world(book,73)
 	var legacy = Archive.snapshot(sim)
