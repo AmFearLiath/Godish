@@ -10,6 +10,8 @@ GODISH ist ein humorvolles, visuell ausdrucksstarkes 3D-God-Game für Solo und k
 
 **Projektstand 16.12.2026** · Spielbarer Windows-Entwicklungsstand mit Godot 4.7.2. [Spielanleitung, Testbericht und offene Punkte](docs/production/spielstand.md) · [Entwicklungsplan und Freischaltungen](docs/game-design/fortschritt.md) · [Art Bible](docs/game-design/art-bible.md) · [Humor Bible](docs/game-design/humor-bible.md)
 
+**Nächste Entwicklung** · [Umbau ab der ersten Handbewegung](docs/game-design/umbau.md) · [Vererbung und Lernen](docs/game-design/siedlerlogik.md) · [Interaktives Beispiel](docs/game-design/geschwister.html) lokal im Browser öffnen. Die neuen Regeln sind Entwürfe.
+
 **Start für autorisierte Tester** per Doppelklick auf `GODISH.cmd` mit der lokalen Godot-Installation in `_engine`. Bei einem frischen Klon alternativ `game/project.godot` in Godot 4.7.2 öffnen, den Import abwarten und F5 drücken. Blender ist nur für die Produktion nötig.
 
 ![Abendlicht im Dorf](docs/screens/village.png)

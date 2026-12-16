@@ -1,5 +1,7 @@
 # Vom ersten Dach zum Inselbund
 
+Der [Umbauplan für Hand, Siedler und Höhlen](umbau.md) legt die aktuelle technische Reihenfolge und die Änderungen am Einstieg fest. Diese Seite ordnet die Geschichten und Freischaltungen ein.
+
 Entwicklungsplan für GODISH · 16.12.2026 · Grundlage ist [Spielstand 11](huehnerholm.md). Die erste Etappe ordnet den Einstieg. Die folgenden Etappen sind Entwürfe. Zahlen für neue Inhalte sind Startwerte für Spieltests.
 
 **Neue Leitidee** · [Was du vormachst, wird Religion](goettertier.md). Die Hand prägt ein lernendes Göttertier. Bewohner machen aus beobachteten Taten Bräuche. Auf fremden Inseln ringen Gottheiten um ganze Siedlungen. Der Felskeller ergänzt später den Städtebau. Der folgende Überblick trennt die heute vorhandenen Freischaltungen von diesen Entwürfen.
@@ -36,7 +38,7 @@ Die erste Hütte bringt Runa und den Bauplan des Leuchtfeuers. Das fertige Leuch
 
 ### 2 · Der Fall Bettwäsche
 
-**Als Nächstes umsetzen.** Nach dem ersten Ei sprechen der Küchendienst und Hildes Bezugsperson über das Frühstück. Der Spieler klickt die betroffene Hütte an. Im bestehenden Gebäudemenü liegen drei Antworten. Identität und Ausgang müssen über das kurze Ereignisprotokoll hinaus erhalten bleiben.
+**Erste persönliche Geschichte nach dem Umbau der Hand und der Bewohnerprofile.** Nach dem ersten Ei sprechen der Küchendienst und Hildes Bezugsperson über das Frühstück. Der Spieler klickt die betroffene Hütte an. Im bestehenden Gebäudemenü liegen drei Antworten. Identität und Ausgang müssen über das kurze Ereignisprotokoll hinaus erhalten bleiben.
 
 | Entscheidung | Sofort | Später |
 | --- | --- | --- |
@@ -73,7 +75,11 @@ Die Lieblingsarbeit bleibt ein kleiner Vorteil. Spezialisierung entsteht über b
 
 Der erste automatisierte Auftrag braucht eine sichtbare Wirkung, eine Pause und eine leicht verständliche Reserve. Keine zweite globale Aufgabenverwaltung. Am Arbeitsplatz zeigen wir Tätigkeit und Hindernis, an der Person Erfahrung und Beziehung.
 
-### 6 · Die erste Entdeckungsfahrt mit einer echten Wahl
+### 6 · Unter der Schieferkrone
+
+Die besiedelte Schieferkrone und ein versorgtes Holzlager eröffnen die erste Mine. Eine einzelne Übergabe mit der Hand genügt. Die automatische Lieferung bleibt Yrsas spätere Erleichterung. Erst Stein abbauen und nach Hause bringen, dann Kammern mit Funden und überraschenden Angriffen aufschließen. Bracks Perspektive hilft später bei einer Suche. Der Weg zum Inselbund bleibt auch ohne Mine erreichbar.
+
+### 7 · Die erste Entdeckungsfahrt mit einer echten Wahl
 
 Nach Hilde und einem veredelten Proviantkorb schickt die Schnecke eine feuchte Seekarte. Im vorhandenen Logbuch erscheint eine zusätzliche Route zu den **Salzwiesen**. Normale Rettungskurse bleiben wählbar. Auf der Hinfahrt muss der Kapitän entscheiden, ob er den Korb mit einer gestrandeten Schäferin teilt oder die Ladung für die Rückfahrt behält.
 
@@ -84,10 +90,6 @@ Nach Hilde und einem veredelten Proviantkorb schickt die Schnecke eine feuchte S
 Die vier Ecken der aktuellen Insel sind bereits belegt. Zuerst eine getrennte Seekarte und einen kleinen besuchbaren Zielort erproben. Die Baufläche der Heimatinsel bleibt unverändert. Eine weitere Region mit eigenem Speicherzustand folgt erst nach geprüftem Hin- und Rückweg. Bei 18 Bewohnern bleibt die Schäferin Besucherin, bis eigene Haushalte und weitere Siedlungen tragfähig sind.
 
 Bei der nächsten Überfahrt wird die Flut zum [Wettstreit um das Salzdorf](goettertier.md). Wer bereits geholfen hat, wird von der Schäferin gerufen. Die geschützte Anlegestelle bietet den anderen Zugang. Die Wahl der ersten Fahrt beeinflusst den Einstieg. Anziehung, Herrschaft und Einigung bleiben in beiden Fällen erreichbar.
-
-### 7 · Unter der Schieferkrone
-
-Nach dem ersten spielbaren Wettstreit auf See erproben wir den Felskeller. Im Spiel öffnen die besiedelte Schieferkrone und die erste Holzlieferung den Zugang. Räume, Lärm und kurze Wege sollen beeinflussen, wer dort arbeitet und wie die Vorräte zum Hafen kommen. Bracks Perspektive hilft bei einer Suche. Der Weg zum Inselbund bleibt auch ohne Keller erreichbar.
 
 ### 8 · Inselbund und freies Weiterspielen
 

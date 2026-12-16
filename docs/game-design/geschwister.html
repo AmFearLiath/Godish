@@ -1,0 +1,123 @@
+<!doctype html>
+<html lang="de">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>GODISH · Zwei Geschwister unter Tage</title>
+<style>
+*{box-sizing:border-box}
+:root{color-scheme:dark;--gold:#efd09a;--sea:#95d8c8;--paper:#f4ebdc;--muted:#c0c6c0;--line:#756345;--shade:#101d20}
+body{margin:0;color:var(--paper);background:radial-gradient(ellipse at 75% 0%,#233638,transparent 58%),#0a1417;font:16px/1.53 system-ui,sans-serif}
+main{width:min(1120px,94%);margin:2rem auto 4rem}
+h1,h2,h3,p{margin:0}
+h1,h2,.choice{font-family:Georgia,serif;font-weight:400;line-height:1.13}
+h1{font-size:clamp(2rem,4vw,3.35rem);margin:.4rem 0 1rem}
+h2{font-size:1.8rem}
+h3,.over{font-size:.77rem;letter-spacing:.14em;text-transform:uppercase;color:var(--gold);font-weight:600}
+p{max-width:84ch;color:var(--muted)}
+section,.person,details{border:1px solid var(--line);background:linear-gradient(120deg,#17282b,#101c1f);padding:clamp(.85rem,2vw,1.35rem);margin-top:1.2rem;box-shadow:0 7px 20px #0002}
+.wrap,.row,.values{display:flex;align-items:center;justify-content:space-between;gap:.65rem;flex-wrap:wrap}
+.wrap{justify-content:flex-start;margin-top:1rem}
+.grid,.settings,.genes{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:1rem}
+.settings{grid-template-columns:repeat(3,minmax(0,1fr));margin-top:.7rem;gap:1.7rem}
+.genes{margin:1rem 0 .7rem;gap:.7rem}
+.gene{padding:.45rem .7rem;border-left:3px solid var(--gold);background:#040c0d55;font-size:.94rem}
+.gene.alt{border-color:var(--sea)}
+.origin{font-size:.8rem;color:var(--gold)}
+.alt .origin{color:var(--sea)}
+label{display:block}
+output{font-variant-numeric:tabular-nums;color:var(--gold)}
+input[type=range]{accent-color:var(--gold);width:100%;margin:.65rem 0;cursor:pointer}
+input[type=checkbox]{accent-color:var(--sea);width:1.15rem;height:1.15rem;vertical-align:middle}
+button{color:var(--paper);border:1px solid #ad8d58;background:linear-gradient(#543e29,#34261c);padding:.55rem .85rem;font:inherit;cursor:pointer;border-radius:3px}
+button:hover{background:#65482c}
+:focus-visible{outline:3px solid var(--sea);outline-offset:3px}
+.choice{font-size:1.5rem;color:var(--sea);margin:.95rem 0 .5rem}
+.reason{min-height:3.3em;font-size:.95rem}
+.score{display:grid;grid-template-columns:5.3rem 1fr 3.2rem;gap:.6rem;align-items:center;font-size:.94rem;margin:.5rem 0}
+.score b{text-align:right;font-weight:400;font-variant-numeric:tabular-nums}
+.track{background:#070e11;height:.55rem}
+.fill{background:#aa956e;height:100%}
+.win{color:var(--sea)}
+.win .fill{background:var(--sea)}
+.note,footer{margin-top:1rem;color:var(--muted);font-size:.93rem}
+summary{cursor:pointer;color:var(--gold)}
+details p{margin-top:.75rem}
+@media(max-width:780px){.grid,.settings{grid-template-columns:1fr;gap:0}.settings{gap:.65rem}.reason{min-height:0}.genes{gap:.5rem}.gene{padding:.4rem}.values{gap:.2rem;font-size:.85rem}}
+@media(max-width:470px){.genes{grid-template-columns:1fr}.wrap label{display:flex;align-items:flex-start;gap:.45rem}.wrap input{flex-shrink:0}}
+</style>
+<main>
+<header>
+<div class="over">GODISH &nbsp; / &nbsp; Entwurfsversuch 01</div>
+<h1>Zwei Geschwister unter Tage</h1>
+<p>Ein Seitengang öffnet sich. Orin braucht Hilfe mit einer schweren Ladung. Neben dem Gang steht eine Bank. Beide Geschwister haben dieselben Möglichkeiten. Wer macht was?</p>
+</header>
+<section aria-label="Versuch einstellen">
+<div class="row"><h3>Gemeinsame Situation</h3><span class="over">Schieferkrone · erste Schicht</span></div>
+<div class="settings" id="settings"></div>
+<div class="wrap">
+<button id="reset">Ausgangslage</button><button id="learn">Jonna hatte Pech</button><button id="tired">Lange Schicht</button>
+<label><input id="same" type="checkbox"> Beide mit Jonnas Erbe vergleichen</label>
+</div>
+<p class="note">Probiere zuerst „Jonna hatte Pech“. Vergleiche dann beide mit demselben Erbe. Die Erinnerung bleibt bei der Person, die sie gemacht hat.</p>
+</section>
+<div class="grid" id="people"></div>
+<details><summary>Wie kommen die Entscheidungen zustande?</summary>
+<p>Die farbigen Ränder zeigen die Herkunft der beiden geerbten Abschnitte. Edda bringt viel Neugier und eine hohe Reizempfindlichkeit mit, Arved hat ein ruhigeres Profil. Hier sind beide Elternbeiträge fest gewählt. Der Vergleich mit gleichem Erbe ist eine kontrollierte Gegenprobe.</p>
+<p>Die Balken sind Vergleichspunkte. Die höchste Zahl gewinnt. Bei einem exakten Gleichstand gewinnt die erste der drei Optionen. Die Anzeige ist gerundet, die Entscheidung verwendet den ungerundeten Wert.</p>
+<p>Belastung = Lärm × Reizempfindlichkeit / 100. Müdigkeit = 100 − Kraft.</p>
+<p>Erkunden = 20 + 0,55 × Neugier + 0,15 × Orientierung + Erfahrung − 0,65 × Belastung − 0,25 × Müdigkeit.</p>
+<p>Helfen = 15 + 0,55 × Hilfsbereitschaft + 0,18 × Bindung + 0,08 × Orientierung − 0,12 × Müdigkeit.</p>
+<p>Pause = 6 + 0,68 × Müdigkeit + 0,22 × Belastung.</p>
+</details>
+<footer>Eigenständiger Offline-Versuch zum Entwicklungsplan. Die Regler setzen Momentwerte. Sie verändern keinen Spielstand. Die vollständige Simulation soll zusätzlich Wege, laufende Aufträge und Sicherheit beachten.</footer>
+</main>
+<script>
+"use strict";
+const el=id=>document.getElementById(id);
+const profiles=[[80,75,35,25],[30,40,80,80]];
+const names=["Jonna","Leif"];
+const roles=["Erkunden","Helfen","Pause"];
+const choices=["Untersucht den Seitengang","Hilft Orin beim Tragen","Setzt sich auf die Bank"];
+const fmt=new Intl.NumberFormat("de-DE",{minimumFractionDigits:1,maximumFractionDigits:1});
+function scores([curiosity,sense,help,sensitivity],noise,energy,friend,experience){
+ const strain=noise*sensitivity/100, fatigue=100-energy;
+ return [20+.55*curiosity+.15*sense+experience-.65*strain-.25*fatigue,
+  15+.55*help+.18*friend+.08*sense-.12*fatigue,6+.68*fatigue+.22*strain];
+}
+function slider(id,label,min,max,value){
+ return '<label for="'+id+'"><span class="row">'+label+'<output id="'+id+'Val" for="'+id+'"></output></span><input type="range" id="'+id+'" min="'+min+'" max="'+max+'" value="'+value+'"></label>';
+}
+el("settings").innerHTML=slider("noise","Lärm im Gang",0,100,35)+slider("energy","Verbleibende Kraft",0,100,80)+slider("friend","Bindung zu Orin",0,100,60);
+el("people").innerHTML=names.map((name,i)=>'<article class="person"><h2>'+name+'</h2><div class="genes" id="genes'+i+'"></div>'+slider("exp"+i,"Erfahrung im Seitengang", -24,24,0)+'<div class="choice" id="choice'+i+'" aria-live="polite"></div><p class="reason" id="reason'+i+'"></p><div id="scores'+i+'"></div></article>').join("");
+const controls=["noise","energy","friend","exp0","exp1"];
+function render(){
+ const [noise,energy,friend,j,l]=controls.map(id=>{el(id+"Val").textContent=el(id).value;return Number(el(id).value)});
+ names.forEach((name,i)=>{
+  const origin=el("same").checked?0:i, traits=profiles[origin], exp=i?l:j;
+  el("genes"+i).innerHTML=[0,1].map(k=>{
+   const alt=k!==origin;
+   return '<div class="gene'+(alt?' alt':'')+'"><div class="origin">Von '+(alt?'Arved':'Edda')+'</div>'+
+    (k?["Hilfsbereitschaft","Reizempfindlichkeit"]:["Neugier","Orientierung"]).map((label,n)=>'<div class="values"><span>'+label+'</span><b>'+traits[k*2+n]+'</b></div>').join("")+'</div>';
+  }).join("");
+  const points=scores(traits,noise,energy,friend,exp);
+  const win=points.indexOf(Math.max(...points));
+  el("choice"+i).textContent=choices[win];
+  const base=scores(traits,noise,energy,friend,0);
+  const changed=win!==base.indexOf(Math.max(...base));
+  el("reason"+i).textContent=changed?(exp<0?"Die schlechte Erfahrung gibt den Ausschlag. Ohne sie würde der Gang locken.":"Die gute Erfahrung gibt den Ausschlag. Ohne sie wäre eine andere Aufgabe wichtiger."):
+    ["Die Neugier überwiegt trotz der Belastung.","Der Träger braucht Hilfe. Die Bindung zu Orin zählt mit.","Erschöpfung und Lärm machen die Ruhepause wertvoll."][win];
+  el("scores"+i).innerHTML=points.map((p,n)=>'<div class="score'+(n===win?' win':'')+'"><span>'+roles[n]+'</span><div class="track"><div class="fill" style="width:'+Math.min(100,Math.max(0,p))+'%"></div></div><b>'+fmt.format(p)+'</b></div>').join("");
+ });
+}
+function preset(values){
+ controls.forEach((id,i)=>el(id).value=values[i]);
+ el("same").checked=false;
+ render();
+}
+el("reset").onclick=()=>preset([35,80,60,0,0]);
+el("learn").onclick=()=>preset([35,80,60,-24,0]);
+el("tired").onclick=()=>preset([85,10,60,0,0]);
+document.addEventListener("input",render);
+render();
+</script>
+</html>

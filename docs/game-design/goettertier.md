@@ -76,7 +76,7 @@ Der Wettstreit ist gewonnen, wenn der Ort die nächste Flut mit der gewählten O
 
 ## 4 · Unter der Schieferkrone
 
-Nach der Besiedlung der Schieferkrone und der ersten Lieferung von der Mühle zum Holzlager erscheint ein verschütteter Eingang. Ein einziger aufgeschnittener Felsraum reicht zum Testen. Markiere Adern und Flächen mit dem Wegwerkzeug. Arbeiter räumen den Stein weg. Türen, kurze Wege und die Platzierung der Einrichtung bestimmen, was funktioniert.
+Nach der Besiedlung der Schieferkrone und der ersten Übergabe ans Holzlager erscheint ein verschütteter Eingang. Eine eigenhändige Lieferung genügt. In der [ersten Mine](umbau.md) markierst du Adern und Flächen mit derselben Geste wie beim Wegebau. Arbeiter räumen den Stein weg. Türen, kurze Wege und die Platzierung der Einrichtung bestimmen, was funktioniert.
 
 * **Kühler Keller** hält Küchenvorräte zurück. Kurze Wege zum Kai beschleunigen das Beladen. Eine feste Reserve kann bei der nächsten Feier fehlen.
 * **Schlafgewölbe** lockt Nachtarbeiter an. Direkt neben dem Steinbruch ist der Arbeitsweg herrlich kurz. Die Nachtruhe ebenfalls.
@@ -92,13 +92,13 @@ Die Reihenfolge der Entwicklung unterscheidet sich von der Freischaltung auf ein
 
 | Schritt | Erste spielbare Probe | Kriterium für die nächste Erweiterung |
 | --- | --- | --- |
-| 1 · Der Fall Bettwäsche | Die bestehende Entscheidung über Hildes Ei hinterlässt eine persönliche Erinnerung mit einer späteren Folge. | Eine Person erinnert sich nach Laden und Umzug an den richtigen Beteiligten. |
+| 1 · Der Fall Bettwäsche | Nach Einführung der neuen Hand und der persönlichen Profile hinterlässt die Entscheidung über Hildes Ei eine Erinnerung mit einer späteren Folge. | Eine Person erinnert sich nach Laden und Umzug an den richtigen Beteiligten. |
 | 2 · Wem gehört der Apfel? | Brack beobachtet eine Übergabe, wiederholt sie und kann zwischen Tür und Person umlernen. | Spieler erkennen den Irrtum am Verhalten und können ihn ohne Textanleitung korrigieren. |
 | 3 · Der erste Brauch | Runa macht einen Vorschlag. Ein echter Apfel wartet am Hafen oder wird bei Abbruch freigegeben. | Am Kai lässt sich erkennen, welche Wahl getroffen wurde. Eine friedliche und eine strenge Variante werden getestet. |
 | 4 · Hof und Arbeit | Tierpflege schützt die Küchenreserve. Brack übernimmt bei Bedarf die Herde. Die Lehrhalle vertieft die Berufe. | Der Hof funktioniert auch ohne Tierbefehle und bei knappen Vorräten. |
-| 5 · Salzwiesen | Erst die Fährstelle, eine Flut und zwei konkurrierende Angebote. Anschließend die dritte Lösung und das große Wunder. | Ein Ort lässt sich auf mehreren Wegen gewinnen. Jede Lösung verändert die nächste Heimkehr. |
-| 6 · Felskeller | Zwei Räume, ein Lärmproblem, eine Suche aus Tierperspektive. | Eine andere Raumaufteilung löst das Problem sichtbar. Erst danach weitere Räume oder Untergrundgebiete. |
+| 5 · Erste Mine | Stein, ein Fund, ein überraschender Angriff und ein sicherer Rückweg. | Eine andere Raumaufteilung hilft bei Alarm. Die Suche aus Tierperspektive folgt später. |
+| 6 · Salzwiesen | Erst die Fährstelle, eine Flut und zwei konkurrierende Angebote. Anschließend die dritte Lösung und das große Wunder. | Ein Ort lässt sich auf mehreren Wegen gewinnen. Jede Lösung verändert die nächste Heimkehr. |
 
-Für den ersten Prototyp reichen beobachtbare Regeln und gespeicherte Erinnerungen. Genetik, frei erzeugte Dialoge und eine vollständige Unterwelt bleiben zurückgestellt. Der erste Maßstab für Erfolg ist, ob jemand Brack nach einem Missverständnis freiwillig noch etwas beibringen möchte.
+Für die Bewohner beginnen wir mit [vererbbaren Anlagen und gespeicherten Erfahrungen](siedlerlogik.md). Frei erzeugte Dialoge und eine vollständige Unterwelt bleiben zurückgestellt. Der erste Maßstab für Bracks Erfolg ist, ob jemand ihm nach einem Missverständnis freiwillig noch etwas beibringen möchte.
 
 **Technische Abnahme je Umsetzung.** Der Gastgeber entscheidet über Reservierungen, Lernfortschritt und einmalige Folgen. Die Beziehung zu jeder Gottheit bleibt getrennt. Besucher dürfen nur mit entsprechender Freigabe vorführen. Die Hand kann eine Übergabe abbrechen, ohne das Objekt zu verdoppeln. Ältere Inseln erhalten keine erfundenen Erinnerungen. Für jede neue Lage in F3 eine getrennte Testkopie vor der Entscheidung und vor der Folge vorsehen. Besonders wichtig sind widersprüchliche Vorführungen, fehlende Äpfel, Abriss des Zielhauses, abgebrochene Fahrt, blockierte Ufer, gleichzeitiger Zugriff und Wiederbeitritt. Dazu gehören die deutschen und englischen Texte, echte Ereignisrouten und der [Prüfbericht](../production/spielstand.md).

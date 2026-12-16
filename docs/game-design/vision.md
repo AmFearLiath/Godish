@@ -8,7 +8,7 @@ GODISH – **They Think I'm God**: Eine kleine Welt voller eigenständiger, leic
 **Elevator Pitch:** *You don't create a civilization. You inspire one.*
 
 ## Kernerlebnis
-Die nächste Entwicklungsrichtung verbindet die göttliche Hand mit einem lernenden Moorhirsch, der Entstehung örtlicher Bräuche und dem Wettstreit um fremde Siedlungen. [Was du vormachst, wird Religion](goettertier.md) beschreibt den Entwurf und erste Spielversuche.
+Der [Umbauplan](umbau.md) verbindet die göttliche Hand mit einem lernenden Moorhirsch, örtlichen Bräuchen und dem Wettstreit um fremde Siedlungen. [Individuelle Siedler](siedlerlogik.md) reagieren je nach Anlage und Erfahrung anders auf dieselbe Situation. Unter der Schieferkrone können sie Rohstoffe gewinnen, Kammern entdecken und bei Überfällen einander helfen.
 
 - Eine wunderschöne, lustige, überschaubare Miniaturwelt zum Anfassen.
 - Bewohner mit klar lesbaren Emotionen und nachvollziehbaren Handlungen.
@@ -37,10 +37,10 @@ Die nächste Entwicklungsrichtung verbindet die göttliche Hand mit einem lernen
 - Terraforming ist eine Kernmechanik, nicht ein späteres Add-on.
 - Gut und Böse entstehen aus Spielerhandlungen; Respekt und Angst sind gleichwertige Fortschrittswege mit eigenen visuellen Folgen und Freischaltungen. Siehe [Divine Identity](divine-identity.md).
 
-## Nicht zum ersten MVP
-- Komplexe Wirtschafts-, Politik-, Diplomatie-, Genetik- und Evolutionssimulationen.
-- Kriege, Armeen, Reiche, MMO-Strukturen.
-- Offene endlose Welt, fortgeschrittene Höhlen-/Voxel-Geometrie.
+## Grenzen der nächsten Ausbaustufe
+- Wenige vererbbare Anlagen zuerst. Eine vollständige Evolutionssimulation bleibt offen.
+- Lokale Überfälle und Rivalen vor großen Armeen, Reichen und komplexer Diplomatie.
+- Eine räumlich begrenzte Mine mit eigenem Raster. Die Heimatinsel behält ihr Höhenfeld.
 - Vollständige prozedurale Geschichten mit komplexer Grammatik.
 - Eine autonome, generalistische LLM-KI pro Bewohner.
 - Tausende Bewohner oder biomeübergreifende Langzeitökologie.

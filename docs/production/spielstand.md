@@ -1,5 +1,13 @@
 # GODISH · Spielstand und Prüfbericht
 
+## 16.12.2026 · Entwurfsprüfung für Hand, Bewohner und Schieferkrone
+
+Der [Umbauplan](../game-design/umbau.md) und die [Siedlerlogik](../game-design/siedlerlogik.md) beschreiben die nächste Entwicklung. Spielcode, Speicherformat 11 und F3-Szenarien bleiben in diesem Schritt unverändert. Die vorgeschlagenen neuen F3-Fälle haben noch keine spielbare Umsetzung.
+
+Der unabhängige [Versuch mit zwei Geschwistern](../game-design/geschwister.html) lässt sich lokal im Browser öffnen. Jonna erkundet den Gang, Leif hilft. Nach „Jonna hatte Pech“ helfen beide. Mit gleichem Erbe und unterschiedlichen Erlebnissen hilft Jonna, Leif erkundet. „Lange Schicht“ führt bei beiden zur Pause. In Edge wurden die Ausgangsansicht bei 1280 × 1024 sowie die Bedienung und Breite in 360 und 412 Pixel breiten Rahmen geprüft. Die Gegenproben, Zurücksetzen und Regler bestanden. Der Versuch setzt die Erwartung direkt und berechnet eine Wahl. Vererbung über Generationen und Lernen im Spiel müssen separat implementiert und geprüft werden.
+
+Der Ausgangsstand `a3ff9dc` bestand `tools/check.ps1` mit `GODISH OK` und 1.024 PASS-Zeilen. Die bekannte Sandbox-Meldung zum Windows-Zertifikatsspeicher blieb bestehen. Der Lauf prüft das bisherige Spiel einschließlich Bedienung und lokalem Besuch. Die Zeitfenster und Abnahmewerte im neuen Entwurf sind noch keine Spielergebnisse.
+
 ## 16.12.2026 · Das erste Licht
 
 **Spielstand 11 bleibt erhalten.** [Vom ersten Dach zum Inselbund](../game-design/fortschritt.md) ordnet die vorhandenen Freischaltungen. Die erste Etappe ist spielbar. Die persönliche Geschichte nach dem Ei, die Tierpflege als erlernter Beruf und die Fahrt zu den Salzwiesen stehen als Nächstes im Entwurf.
