@@ -16,6 +16,14 @@ GODISH ist ein humorvolles, visuell ausdrucksstarkes 3D-God-Game für Solo und k
 
 Wähle „Neue Insel“ und „Erschaffen“. Ziehe eine Gruppe Äpfel zur winkenden Eydis. Mit dem Mausrad zoomst du, mit gedrückter rechter Maustaste drehst du die Kamera. F3 öffnet im Solospiel eine Testkopie. Der lokale Besuch unterstützt einen Gast auf demselben Rechner.
 
+## Hühnerholm und die letzte freie Matratze
+
+Neue Inseln beginnen mit drei Bewohnern. **I** zeigt, was für die nächste Ankunft fehlt. In einer Hütte wohnen zwei Personen, nach dem Ausbau drei. Mit Essen, Briefen, Rettungsfahrten und Hildes erstem Ei kann das Dorf auf 18 Personen wachsen. Bestehende Spielstände behalten ihre Bewohner.
+
+Klicke jemanden kurz an, um ein Bett oder einen Arbeitsplatz zuzuweisen. **Auf Karte wählen** markiert passende Dächer. Beim Ziehen kannst du die Person tragen. Lass mit Schwung los, falls du den Schwimmunterricht verantworten möchtest. **T** öffnet die Bodenpinsel. Nach dem ersten fertigen Bau verwertet **Strg + Klick** mit der Hand Bäume und Findlinge.
+
+[Freischaltungen, Erlasse, Hof und Hühnerholm](docs/game-design/huehnerholm.md) · [Vier neue Tests in F3](docs/technical/admin-and-testing.md)
+
 ## Wald und Weide
 
 Öffne **B** für den Baukatalog mit beiden Ausbaustufen. **Q und E** drehen das Gebäude vor dem Setzen. **P** öffnet den Wegeditor. Bei **Terraformen** verändern Strg, Umschalt und später Alt das Werkzeug am Cursor. Unter **Natur** kannst du Wald und Felsen setzen, versetzen oder verwerten. Drei Steine bezahlen einen Ausbau. Zeige mit der Maus auf die Kategorien, um ihre Auswahl zu öffnen. [Bedienung mit Bildern](docs/game-design/wald-und-weide.md)

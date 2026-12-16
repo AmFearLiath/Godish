@@ -44,7 +44,7 @@ Für den ersten Holzauftrag genügt weiterhin **K**. Gefällte Stämme ergeben d
 
 ![Ein Goldauge und ein Hahn am Waldrand](../screens/wild-cock.png)
 
-Auf der Insel streifen Mondhasen, Goldaugen, Kühe, Schafe, Schweine, Hennen und Hähne umher. Sie gehen, hüpfen, schauen sich um und grasen. Glühende Augen und Schweife verraten die Rehe im Dunkeln. Die Tiere sind lokale Umgebungsanimationen. Sie liefern keine Produkte und ihre Positionen werden beim Laden neu aufgebaut.
+Auf der Insel streifen Mondhasen, Goldaugen, Kühe, Schafe, Schweine, Hennen und Hähne umher. Sie gehen, hüpfen, schauen sich um und grasen. Glühende Augen und Schweife verraten die Rehe im Dunkeln. Die Tierpositionen werden beim Laden lokal neu aufgebaut. [Hildes Bindung, ihre Eier und die Wartezeit](huehnerholm.md) bleiben erhalten.
 
 Mit **V** fliegst du auf Augenhöhe. Die Lichtgestalt folgt dem Cursor. Halte die Kamerataste und ziehe, um dich umzusehen. Die Maus wird dabei gefangen und beim Loslassen wieder freigegeben. Auf Bedienelementen erscheint der normale Zeiger. Die unteren Hinweise passen sich dem Werkzeug an.
 

@@ -1,5 +1,27 @@
 # GODISH · Spielstand und Prüfbericht
 
+## 16.12.2026 · Hühnerholm und die letzte freie Matratze
+
+**Spielstand 11** ab `208ff63`, ergänzt in `f921195`. [Spielanleitung und Freischaltungen](../game-design/huehnerholm.md) · [Versuchsaufbauten der Götterwerkstatt](../technical/admin-and-testing.md)
+
+### Abnahme
+
+1. **Dorf und Dienste** prüft Tragen, Absetzen, Wurf, Schichten und [Zuweisung über ein markiertes Dach](../screens/haven-map.png). Die [Arbeitskarte](../screens/haven-job.png) nennt die persönliche Vorliebe und den Effekt. Die Bevölkerung wächst auf neuen Inseln von drei auf bis zu 18 Personen. Frühere Inseln behalten ihre Bewohner und die Plätze von Yrsa und den sechs ersten Figuren.
+2. **Hildes Seekarte** beginnt nach dem ersten Essen und einer Fahrt. Nach einer weiteren Rettung führt eine Landbrücke zum Hühnerholm. Der Stall bietet eine zweite Baustufe. Futter, Bindung, Eier und die nächste Fälligkeit bleiben im Spielstand erhalten.
+3. **Bodenpinsel** stellt alle zwölf Palettenfelder bereit. Aufgewertete Wegabschnitte erlauben steilere Passagen. Die Wegvorschau verändert keine Höhen. Die Ernte ist zusätzlich mit der Hand und **Strg + Klick** erreichbar.
+4. **Die letzte freie Matratze** bereitet die Vorgeschichte bis zur vorletzten Ankunft vor. Der Test lässt Hedda einziehen, prüft den letzten Eintrag der scrollbaren Liste und lädt einen Stand mit 18 Personen.
+
+### Prüflauf unter Windows mit Godot 4.7.2
+
+- `tools/check.ps1` endete mit `GODISH OK`. Die 982 PASS-Zeilen verteilen sich auf Logik, Schifffahrt, Rat, Obstgärten, Wege, Küsten, Werkstatt, Küchen, Wiederherstellung, Neustart, Bedienung und zwei lokale ENet-Instanzen. Der Lauf prüfte auch den Belag bei Übertragung und erneutem Beitritt. Die isolierte Windows-Umgebung meldete beim Start den bekannten Lesefehler für den Stammzertifikatspeicher. Es gab keine weiteren Engine-, Skript- oder Shaderfehler.
+- Die Werkstatt prüfte 31 Szenarien und die Zuordnung von 92 Ereigniskennungen. Zusätzliche Ablaufprüfungen deckten Blockade und Freigabe von Betten, Umzug, Abriss, Dienstzeiten, Erlasse, Wasserlandung, Rettung, Ei, falsche Tierbindung, benachbarte Steine, Beläge, Rückgängig und Wiederholen ab. Ein Grenztest hob alle Höhenzellen auf einen Meter. Das Schiff brach über die äußere Fahrrinne auf und nahm einen Kurs zum Floß an.
+- Vier einstündige Küchentests mit sechs vorbereiteten Bewohnern und zwei Küchen lieferten 189 bis 193 Essen. Pro Insel wurden 60 Speicherprüfungen ausgeführt. Diese Messung beschreibt den Küchenbetrieb. Das Spieltempo einer vollständigen Kampagne mit 18 Personen bleibt separat zu beurteilen.
+- Grafiklauf `-- capture haven` mit Vulkan Forward+ auf einer RTX 3060 Laptop GPU bei 1920 × 1080. 45 PASS-Zeilen einschließlich zwölf gespeicherter Ansichten. Geprüft wurden unter anderem Klick und Ziehen, Karte, Wurf mit Schwung, acht per Maus aufgetragene Beläge, Füttern, Fahrt, Bau und die letzte Listenzeile.
+
+### Grenzen
+
+Die elf weiteren Figuren haben eigene Namen, Textstimmen, Vorlieben und Varianten bestehender Körpermodelle. Die nasse Landung und das Schwimmen werden lokal animiert. Die Simulation sichert sofort eine begehbare Position und sperrt den nächsten Griff vorübergehend. Das Ei wirkt als Frühstück und Beziehungsereignis. Ein separates transportierbares Ei und weitere Hoftiere mit eigener Produktion stehen aus. Hildes Weg ist lokal animiert, ihr Hofzustand wird gemeinsam übertragen. Der Gastgeber verwaltet Zuweisungen, Erlasse und Beläge. Beim Entfernen eines Wegs bleibt die modellierte Böschung bestehen. Das Hafenverfahren verlegt Ankerplatz und betroffene Flöße, ein auf offener Fahrt absichtlich eingeschlossenes Schiff kann weiterhin stranden.
+
 ## 16.12.2026 · Wald und Weide, Dorfhandwerk und Klang
 
 **Spielstand 10** ab `480545a` mit dem [Dorfhandwerk](../game-design/dorfhandwerk.md) aus `b865531`. Autorisierte Tests starten über **GODISH.cmd**. [Wald und Weide](../game-design/wald-und-weide.md) zeigt den neuen Baukatalog, Stein, Waldpinsel, Tiere und die Steuerung. Alte Inseln werden beim Laden ergänzt. Der Generator muss seine Reihenfolge beibehalten, damit veränderte Originalobjekte zugeordnet bleiben.

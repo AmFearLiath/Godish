@@ -8,6 +8,23 @@
 
 Wähle **F3 → Szenarien → Yrsa zu Tisch → Szenario starten**. Öffne vor dem ersten Essen mit **F3** die Werkstatt und setze einen Prüfpunkt. Auf der Testinsel öffnet **L** das Dorfleben. Stelle die Küche auf **Zehnt**. Nach dem Essen kannst du unter **F3 → Protokoll** nach `seat.refuse` suchen. Lade den Prüfpunkt und lass die Küche dieses Mal teilen. Das Ereignis `seat.learn` zeigt, dass Yrsa die Feuerwache anbietet. Für den direkten Vergleich auf See gibt es das Szenario **Yrsas Feuerwache**.
 
+## Hühnerholm und Zuzug testen
+
+Unter **F3 → Szenarien** gibt es vier zusätzliche Einstiege. Zwischen zwei Versuchen kannst du einen Prüfpunkt setzen. Auch Belag, Betten, Arbeitsplätze und Hildes Bindung gehören zur Kopie.
+
+| Szenario | Versuch | Erwartete Wirkung |
+| --- | --- | --- |
+| Dorf und Dienste | Eine Person kurz anklicken, unter **Zuhause** auf der Karte ein Dach wählen. Dann die Person mit Schwung ins Meer ziehen und loslassen. | Goldene Ringe zeigen freie Plätze. Im Protokoll stehen `town.home` und `town.drop`. Außerhalb der Reaktionspause erscheint bei Wasser auch `town.splash`. Die Person kehrt an Land zurück. |
+| Hildes Seekarte | Vor der Fütterung jemanden am Trog einsetzen. Den Trog anklicken, einen Apfel verfüttern. Mit **J** die nächste Fahrt erst abbrechen, dann abschließen. Stall bauen und wieder füttern. | Beim Abbruch bleibt die Küste unverändert. Bei der Heimkehr folgt `town.holm`. Nach der zweiten Fütterung und bis zu 34 Sekunden Inselzeit meldet `town.egg` das Frühstück. |
+| Bodenpinsel | Zwei Beläge malen, **Strg+Z** und **Strg+Y** vergleichen. Mit **T** einen Hügel formen und mit **P** einen Weg darüber ziehen. | Das Malen lässt die Höhe unverändert. Bestätige den Weg mit **Enter** und beobachte den Höhenausgleich. |
+| Die letzte freie Matratze | Mit **I** oder **Esc** aus der Übersicht ins Spiel wechseln und mindestens sechs Sekunden laufen lassen. **I** erneut öffnen und zu Hedda scrollen. | Die Vorgeschichte enthält fünf Fahrten, drei Briefe, einen Hof und 17 Bewohner. Der letzte Zuzug folgt den normalen Regeln. Jetzt sind 18 von 18 Plätzen belegt. |
+
+![Goldener Ring über einer freien Hütte](../screens/haven-map.png)
+
+Für einen Versuch ab Gründung eine frische Testinsel wählen. Mit einer fertigen Hütte, einem Essen, einem Ausbau und der ersten Rettungsfahrt lassen sich die Ankünfte vier bis sechs verfolgen. **Dorf und Dienste** eignet sich auch für die Erlasse. Setze eine Baustelle für die Doppelschicht, lass ein Essen für den Regentanz servieren und verbrauche vor der Seelensteuer etwas Essenz. Für den Hafentest schütte nach einer abgeschlossenen Fahrt den Ankerplatz zu. Prüfe, ob das Schiff versetzt wird und ein neuer Kurs möglich ist.
+
+Unter **F3 → Inhalte → Direkt zum Test** startet die Futterstelle nach einer Mahlzeit und einer Fahrt. Der Hühnerstall startet mit der entdeckten Insel und einer bereits gefütterten Hilde. Im Szenario **Wald und Weide** erntet die normale Hand mit **Strg + Klick**. [Freischaltungen und Bedienung](../game-design/huehnerholm.md)
+
 ## Dorfhandwerk gezielt testen
 
 - **Bündel ins Lager** zeigt die erste Lieferung. Ziehe das umreifte Holz zweimal mit der Hand in den Ring. Prüfe den Ratszähler, pro Bündel zwei Holz und die nächste Markierung. **K** setzt die Kamera zurück.
@@ -29,7 +46,7 @@ Teste **Wald säen**, **Felsruf**, **Verpflanzen**, **Verwerten** und **Entferne
 | Welt & Zeit | Tageszeit in Prozent des Tages einstellen, Holz, Stein und Essenz auffüllen, alle Werkzeuge freischalten, eine Ratsrunde mit drei Siegeln abrechnen, Gelände zurücknehmen oder wiederholen. Respekt, Angst, Glaube und Hunger wirken hier auf alle Bewohner. Bei laufender Fahrt kannst du die Glut ändern. |
 | Inhalte | Werkzeuge nach Name, Gruppe oder ID suchen, einzeln freischalten und benutzen oder mit passender Ausgangslage starten. Die Auswahl zeigt je nach Werkzeug Kosten, Stärke, Radius und Voraussetzungen. |
 | Bewohner | Eine Person auswählen, ihr folgen, Hunger, Kraft, Respekt, Angst und Glauben verändern, Zuneigung zu einer zweiten Person einstellen, Gegenstände ablegen und Reaktionen auslösen. Zuneigung wirkt nur in der gewählten Richtung. |
-| Szenarien | 27 vorbereitete Starts nach Name oder Ereignis-ID durchsuchen. Die rechte Seite nennt den Versuch und die zugehörigen Ereignisse. Eine neue Testinsel akzeptiert eine eigene Inselzahl. |
+| Szenarien | 31 vorbereitete Starts nach Name oder Ereignis-ID durchsuchen. Die rechte Seite nennt den Versuch und die zugehörigen Ereignisse. Eine neue Testinsel akzeptiert eine eigene Inselzahl. |
 | Natur | Einzelne Tierarten beobachten, den Steinvorrat für einen Ausbau setzen und Wald und Weide starten. |
 | Klang | Menü, Seitenwechsel, Greifen, Ablegen, Gelände, Bau, Feedback und Signalhorn einzeln anhören. |
 | Protokoll | Die letzten 300 Einträge dieser Testumgebung filtern. Wähle eine Zeile für Nummer, Position und Details. Die Welt speichert weiterhin höchstens 48 letzte Ereignisse. |
