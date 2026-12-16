@@ -1,6 +1,6 @@
 # Spielvision und bewusste Grenzen
 
-**Stand 16.12.2026** · [Spielbarer Stand](../production/spielstand.md) und [Entwicklungsplan](fortschritt.md)
+**Stand 16.12.2026** · [Die letzte Glocke](die-letzte-glocke.md) · [Spielbarer Stand](../production/spielstand.md) · [Entwicklungsplan](fortschritt.md)
 
 ## Prämisse
 GODISH – **They Think I'm God**: Eine kleine Welt voller eigenständiger, leicht tollpatschiger Lebewesen hält einen Spieler-Cursor zunehmend für eine göttliche Erscheinung. Der Spieler kann helfen, experimentieren, Landschaften verformen und Wunder wirken. Die Bewohner interpretieren seine Taten, entwickeln Glauben und formen daraus eigene Geschichten.
@@ -8,6 +8,9 @@ GODISH – **They Think I'm God**: Eine kleine Welt voller eigenständiger, leic
 **Elevator Pitch:** *You don't create a civilization. You inspire one.*
 
 ## Kernerlebnis
+Die erste Person, die deine Macht erlebt, soll noch am Ende etwas dazu zu sagen haben. Die Geschichte der Glocke beginnt beim Apfel. Sie führt über den gemeinsamen Tisch zur ersten Rettungsfahrt und zur Frage, wem das Dorf seine Arbeitskraft schuldet. Du kannst einen gefährlichen Schacht öffnen oder der Schneckenpost helfen. In beiden Fällen steht die Antwort am Ende mitten im Dorf.
+
+## Weitere Richtung
 Der [Umbauplan](umbau.md) verbindet die göttliche Hand mit einem lernenden Moorhirsch, örtlichen Bräuchen und dem Wettstreit um fremde Siedlungen. [Individuelle Siedler](siedlerlogik.md) reagieren je nach Anlage und Erfahrung anders auf dieselbe Situation. Unter der Schieferkrone können sie Rohstoffe gewinnen, Kammern entdecken und bei Überfällen einander helfen.
 
 - Eine wunderschöne, lustige, überschaubare Miniaturwelt zum Anfassen.

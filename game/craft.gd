@@ -63,6 +63,7 @@ func person(sim,id:String,index:int)->String:
 	m.care = s.time+24.
 	s.players.host.e -= COST[id]
 	if id=="craft.gift":
+		sim.toll.remember(sim,m,id)
 		m.hunger = maxf(0,m.hunger-18.)
 		m.links.host.r = minf(100,m.links.host.r+4.)
 		m.links.host.b = minf(100,m.links.host.b+2.)
@@ -179,6 +180,7 @@ func tick(sim):
 				f.phase = "full"
 				f.carrier = -1
 				sim.react(m,"joy",1.)
+				sim.toll.stocked(sim,end)
 				sim.event("craft.stored",end,"host",m.id)
 		return
 	if s.wood<sim.watch.rules.logs:

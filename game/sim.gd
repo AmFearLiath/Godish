@@ -5,6 +5,7 @@ const GUEST = "guest"
 var land := Land.new()
 var coast = preload("res://coast.gd").new()
 var ground
+var toll = preload("res://toll.gd").new()
 var settlers = preload("res://settlers.gd").new()
 var wild = preload("res://wild.gd").new()
 var craft = preload("res://craft.gd").new()
@@ -29,7 +30,7 @@ signal happened(entry:Dictionary)
 var hearth = preload("res://seventh.gd").new()
 
 func resident(i:int,p:Vector2)->Dictionary:
-	return {id=i,p=p,angle=0.,hunger=78. if i==0 else 31.+i*5,energy=88.-i*4,
+	return {id=i,nature=toll.profile(s.seed,i),p=p,angle=0.,hunger=78. if i==0 else 31.+i*5,energy=88.-i*4,
 		state="wave" if i==0 else "idle",wait=14. if i==0 else 1.+i*.6,links={},target=-1,
 		path=PackedVector2Array(),carry=false,prayer=0.,stuck=0.}
 
@@ -44,7 +45,7 @@ func new_world(catalog,number:int,population:=3):
 	future.clear()
 	rng.seed = number
 	watch.configure(book)
-	s = {watch=watch.initial(),schema=11,town=settlers.initial(),wild=wild.initial(),freight=craft.initial(),seat=hearth.initial(),coast=coast.initial(),life=village.initial(population),roads=[],supplies=PackedInt32Array(),orchard={},council=book.council.initial(),gen=1,seed=number,uid=Crypto.new().generate_random_bytes(12).hex_encode(),owner=OWNER,
+	s = {watch=watch.initial(),schema=12,toll=toll.initial(),town=settlers.initial(),wild=wild.initial(),freight=craft.initial(),seat=hearth.initial(),coast=coast.initial(),life=village.initial(population),roads=[],supplies=PackedInt32Array(),orchard={},council=book.council.initial(),gen=1,seed=number,uid=Crypto.new().generate_random_bytes(12).hex_encode(),owner=OWNER,
 		time=0.,hour=0.,wood=cfg.timber,players={},folk=[],items=[],houses=[],built=0,serial=0,
 		post=mail.initial(),events=[],sequence=0,packages=book.versions.duplicate(),test=false,shards=0,steps=0}
 	locks.clear()
@@ -143,6 +144,8 @@ func act(actor:String,id:String,p:Vector2,target:=-1,options:Dictionary={})->Str
 	var turn = options.get("turn",0)
 	if not turn is int or turn<0 or turn>15:
 		return "invalid"
+	if id.begins_with("toll."):
+		return toll.order(self,actor,id,target,options)
 	if id.begins_with("town."):
 		return settlers.order(self,actor,id,p,target,options)
 	if id.begins_with("craft."):
@@ -360,6 +363,13 @@ func hand(actor:String,p:Vector2,target:int,radius:float)->String:
 	if locks[target]!=actor:
 		return "busy"
 	locks.erase(target)
+	if x.kind=="wood" and s.houses.any(func(b):return b.plan=="core:yard" and b.progress>=1 and b.p.distance_to(p)<2.):
+		s.wood += 2
+		s.items.erase(x)
+		toll.stocked(self,p)
+		event("stock",p,actor)
+		event("drop",p,actor,target)
+		return ""
 	if not land.walk(p):
 		return "uneven"
 	var old:Vector2 = x.p

@@ -27,7 +27,6 @@ func glass()->StyleBoxFlat:
 
 func track(key:String,caption:String,description:String,progress:String,done:bool):
 	var data = cards.get(key)
-	var now := Time.get_ticks_msec()
 	if data==null:
 		var frame = ui.panel(tasks,0)
 		frame.add_theme_stylebox_override("panel",glass())
@@ -37,12 +36,15 @@ func track(key:String,caption:String,description:String,progress:String,done:boo
 		pin.size_flags_vertical = SIZE_SHRINK_CENTER
 		var text_box = ui.stack(row,false,2)
 		data = {node=frame,button=pin,head=ui.left(ui.caps(text_box,caption,12,ui.HONEY,1)),body=ui.paragraph(text_box,"",255,14,ui.CREAM),stamp="",until=0,tween=null,showing=false}
-		if key=="stock":
+		if key in ["stock","guide"]:
 			data.body.mouse_filter = MOUSE_FILTER_STOP
 			data.body.mouse_default_cursor_shape = CURSOR_POINTING_HAND
 			data.body.gui_input.connect(func(e):
 				if e is InputEventMouseButton and e.pressed and e.button_index==MOUSE_BUTTON_LEFT:
-					app.show_timber())
+					if key=="stock":
+						app.show_timber()
+					else:
+						ui.show_page("story"))
 		cards[key] = data
 		frame.hide()
 	var stamp := caption+description+progress+str(done)
@@ -51,19 +53,11 @@ func track(key:String,caption:String,description:String,progress:String,done:boo
 	if key=="guide" and app.sim.s.post.mode not in ["hungry","bridge","travel"] and tree and tree.count==0 and tree.planted>=0 and not tree.blocked and app.sim.s.watch.mode!="active":
 		stamp = str([patron,tree.planted,tree.next<=app.sim.s.time,ui.prefs.language])
 		data.body.text = description
-	var notice_key = ui.pin_key(key)
 	var fixed:bool = ui.pinned(key) and not done
 	if data.stamp!=stamp:
-		var first:bool = not ui.notices.has(notice_key)
 		data.stamp = stamp
 		data.head.text = ("✓  " if done else "")+caption.to_upper()+"    "+progress
 		data.body.text = description
-		data.until = now+(3200 if done else (9000 if key=="guide" else 5500))
-		if ui.notices.get(notice_key,{}).get("stamp")==stamp:
-			data.until = ui.notices[notice_key].until
-		elif first and (done or (key!="guide" and app.sim.s.council.round==0)):
-			data.until = 0
-		ui.notices[notice_key] = {stamp=stamp,until=data.until}
 		if ui.prefs.motion:
 			data.body.modulate = Color("ffe296")
 			data.body.create_tween().tween_property(data.body,"modulate",Color.WHITE,.85)
@@ -71,7 +65,7 @@ func track(key:String,caption:String,description:String,progress:String,done:boo
 	data.button.set_active(fixed)
 	data.button.tooltip_text = t("bar.unpin" if fixed else "bar.pin")
 	var alert:bool = key=="guide" and app.sim.s.watch.mode=="active" and (app.sim.s.watch.blocked or app.sim.s.watch.fuel<=0)
-	var display:bool = (key=="stock" and not done and ui.prefs.goals and (saw_wood() or app.wood_guide)) or fixed or alert or (ui.prefs.goals and now<data.until)
+	var display:bool = fixed or alert or (ui.prefs.goals and (key=="guide" or (key=="stock" and app.wood_guide and not done)))
 	if display==data.showing:
 		return
 	data.showing = display
@@ -102,7 +96,13 @@ func objectives(s):
 			cards[key].node.queue_free()
 			cards.erase(key)
 	var guide = ui.objective_text()
-	track("guide",t("ui.aim"),guide,"",false)
+	var chapter = app.sim.toll.chapter(s)
+	var title_key = "toll.ch"+str(chapter)
+	if s.watch.mode=="active":
+		title_key = "watch"
+	elif ui.mail_focus(s) and s.toll.alarm<0 and chapter not in [0,6]:
+		title_key = "ui.aim"
+	track("guide",t(title_key),guide,"C",false)
 	var village = app.sim.settlers
 	var info = village.report(app.sim)
 	var lines := PackedStringArray()
@@ -123,7 +123,7 @@ func t(key:String,params:={})->String:
 	return ui.t(key,params)
 
 func shortcut(parent,key:String,caption:String,call:Callable,width:int,description:String):
-	var b = ui.tile(parent,key,"",call,width,37,23,14)
+	var b = ui.tile(parent,key,"",call,width,33,21,14)
 	accelerators[description] = caption
 	b.focus_mode = Control.FOCUS_NONE
 	b.mouse_entered.connect(enter.bind(description))
@@ -176,18 +176,19 @@ func setup(hud):
 	tasks.mouse_filter = MOUSE_FILTER_IGNORE
 	var ribbon = ui.panel(self,5,"oak")
 	ribbon.position = Vector2(16,14)
-	var top = ui.stack(ribbon,true,3)
-	atlas_button = ui.tile(top,"atlas","",ui.show_page.bind("atlas"),42,37,24,14)
-	council_button = ui.tile(top,"seal","",ui.show_page.bind("council"),42,37,23,14)
-	logbook = shortcut(top,"watch:guide","J",ui.show_page.bind("watch"),42,"watch")
-	shortcut(top,"kitchen","L",ui.show_page.bind("life"),42,"life")
+	var top = ui.stack(ribbon,true,2)
+	shortcut(top,"pin","C",ui.show_page.bind("story"),37,"toll.title")
+	atlas_button = ui.tile(top,"atlas","",ui.show_page.bind("atlas"),37,33,22,14)
+	council_button = ui.tile(top,"seal","",ui.show_page.bind("council"),37,33,21,14)
+	logbook = shortcut(top,"watch:guide","J",ui.show_page.bind("watch"),37,"watch")
+	shortcut(top,"kitchen","L",ui.show_page.bind("life"),37,"life")
 	ui.icon(top,"rule",12)
-	shortcut(top,"book","Tab",ui.show_page.bind("powers"),42,"ui.powers")
-	shortcut(top,"core:hut","B",ui.build_catalogue,42,"site.catalog")
-	shortcut(top,"trailway","P",ui.use.bind("core:trail"),42,"core:trail")
-	flight = ui.tile(top,"flight","",app.flight,42,37,25,14)
+	shortcut(top,"book","Tab",ui.show_page.bind("powers"),37,"ui.powers")
+	shortcut(top,"core:hut","B",ui.build_catalogue,37,"site.catalog")
+	shortcut(top,"trailway","P",ui.use.bind("core:trail"),37,"core:trail")
+	flight = ui.tile(top,"flight","",app.flight,37,33,22,14)
 	ui.icon(top,"rule",12)
-	shortcut(top,"pause","Esc",ui.show_page.bind("pause"),42,"pause")
+	shortcut(top,"pause","Esc",ui.show_page.bind("pause"),37,"pause")
 	accelerators.flight = "V"
 	for b in top.get_children():
 		b.focus_mode = FOCUS_NONE
@@ -310,6 +311,7 @@ func update_hint(sim,player):
 				line = t("coast.goal"+str(c.settled)) if c.settled<c.opened else (t("coast.complete") if c.settled==3 else (t("coast.free") if error=="" else t(error)))
 				if c.settled==3:
 					line = t(sim.hearth.goal(sim))
+			"toll.title": line = t("toll.opening")
 			"flight": line = t("flight.help")
 			"pause": line = t("ui.save")
 			"watch": line = t("watch.fuel",{a=sim.s.watch.rescued,b=sim.s.watch.rescued+sim.s.watch.rafts.size(),s=ceili(sim.s.watch.fuel)}) if sim.s.watch.mode=="active" else t("watch."+sim.watch.chapter(sim.s.watch).key)
@@ -327,7 +329,7 @@ func update_hint(sim,player):
 			elif sim.s.orchard.has(m.id):
 				line += "\n"+ui.tree_line(m.id)
 			if app.tool=="core:hand":
-				line += "\n"+t("craft.click")
+				line += "\n"+t("toll."+sim.toll.disposition(m))+"  ·  "+t("craft.click")
 		elif app.stage.hover>=0:
 			var item = sim.item(app.stage.hover)
 			if item:

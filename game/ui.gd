@@ -3,6 +3,7 @@ extends "res://interface/skin.gd"
 const Guidance = preload("res://interface/guidance.gd")
 const SECTIONS = ["powers","island","life","council","watch","atlas","build"]
 var atlas
+var ballad
 var inspection
 var house_id := -1
 var village_page
@@ -13,7 +14,6 @@ const SETTINGS = {
 	"ui.audio":["sound","music","fx","menu_fx","wind"]
 }
 var quick := false
-var notices := {}
 var lab_pins := {}
 var slot := 1
 
@@ -223,6 +223,11 @@ func show_page(key:String):
 		create_hud()
 		return
 	Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
+	if key in ["story","mine"]:
+		ballad = preload("res://interface/ballad.gd").new()
+		overlay.add_child(ballad)
+		ballad.setup(self,key=="mine")
+		return
 	if key=="inspect":
 		inspection = preload("res://interface/inspect.gd").new()
 		overlay.add_child(inspection)
@@ -325,6 +330,8 @@ func front(key:String):
 		rule(col,330)
 		match key:
 			"new":
+				heading(col,t("toll.title"),23,HONEY)
+				paragraph(col,t("toll.opening"),350,15)
 				caps(col,t("slot",{n=slot})+"    /    "+t("seed"))
 				var number := SpinBox.new()
 				col.add_child(number)
@@ -496,7 +503,7 @@ func back():
 		show_page("new")
 	elif page=="rights" and app.lab:
 		show_page("admin")
-	elif page in SECTIONS or page in ["pause","admin","inspect"]:
+	elif page in SECTIONS or page in ["pause","admin","inspect","story","mine"]:
 		show_page("game")
 	elif page=="connecting":
 		app.net.close()
@@ -627,6 +634,9 @@ func tree_line(id:int,history:=false)->String:
 		return t("orch.wait",{name=book.names[id]})
 	return (t("cargo.flag")+" · " if tree.get("grafted",false) else "")+t("orch.clear" if tree.next<=sim.s.time else "orch.next",{n=ceili(tree.next-sim.s.time),crop=crop})
 
+func mail_focus(s)->bool:
+	return s.post.mode in ["bridge","travel"] or (s.post.mode=="hungry" and s.post.index==0 and s.toll.witness>=0)
+
 func objective_text()->String:
 	var sim = app.sim
 	var s = sim.s
@@ -636,9 +646,16 @@ func objective_text()->String:
 		if w.blocked or w.fuel<=0:
 			return t("watch.blocked" if w.blocked else "watch.dark")
 		return t("watch.turn" if w.rafts.is_empty() else "watch.hint")
-	if s.post.mode in ["hungry","bridge","travel"]:
+	if s.toll.alarm>=0:
+		return t("toll.alarm")
+	var chapter = sim.toll.chapter(s)
+	if chapter==0:
+		return t("toll.first")
+	if chapter==6:
+		return t("toll.finale")
+	if mail_focus(s):
 		return t("mail."+s.post.mode,{trip=s.post.index+1})
-	if player.patron>=0:
+	if player.patron>=0 and chapter==7:
 		if not s.orchard.has(player.patron):
 			return t("orch.hint",{name=book.names[player.patron]})
 		if s.orchard[player.patron].count==0:
@@ -646,11 +663,27 @@ func objective_text()->String:
 	if s.built==0:
 		if s.houses:
 			return Guidance.build(sim,s.houses.front().plan,"goal1")
-		if "core:patron" in discoveries and player.patron<0:
-			return t("orch.help")
-		if player.b<5 and s.time<30:
-			return t("intro" if player.b==0 and s.time<15 else "help")
-		return Guidance.build(sim,"core:hut","goal1")
+		return Guidance.build(sim,"core:hut","toll.house")
+	if chapter==4 and s.coast.settled>=2 and not s.toll.stocked:
+		if not sim.craft.has(s,"core:yard"):
+			return Guidance.build(sim,"core:yard","toll.yard")
+		return t("toll.deliver")
+	if chapter==4 and sim.toll.unlocked(s):
+		return t("toll.enter")
+	if chapter in [4,5] and s.coast.settled<3:
+		if s.coast.settled<s.coast.opened:
+			return t("coast.goal"+str(s.coast.settled))
+		var gate = sim.coast.gate(sim,s.coast.opened)
+		if gate=="poor":
+			return Guidance.wood(sim,t("guide.coast"),sim.coast.COST[s.coast.opened])
+		return t(gate if gate!="" else "guide.expand")
+	if chapter==5 and s.coast.settled==3:
+		var hint = sim.hearth.goal(sim)
+		if hint=="seat.voyage":
+			return Guidance.sailing(sim,hint)
+		return t(hint)
+	if chapter==7:
+		return t("toll.after."+s.toll.ending)
 	return Guidance.island(sim)
 
 func update():

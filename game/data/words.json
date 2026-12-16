@@ -3692,8 +3692,8 @@
 		"en": "Drag villagers  ·  Ctrl + click a tree or stone to harvest"
 	},
 	"town.hold": {
-		"de": "Loslassen zum Absetzen   ·   Mit Schwung werfen   ·   Esc abbrechen",
-		"en": "Release to place   ·   Flick to throw   ·   Esc to cancel"
+		"de": "Absetzen oder werfen   ·   Strg am Betrieb für eine Schicht   ·   Esc abbrechen",
+		"en": "Place or throw   ·   Ctrl at work for one shift   ·   Esc cancel"
 	},
 	"town.hen": {
 		"de": "Hilde · {name} · Eier {n}",
@@ -4098,5 +4098,317 @@
 	"guide.other": {
 		"de": "{items}  +{n}",
 		"en": "{items}  +{n}"
+	},
+	"toll.title": {
+		"de": "Die letzte Glocke",
+		"en": "The Last Bell"
+	},
+	"toll.opening": {
+		"de": "Seit der Flut schweigt die Inselglocke. Gewinne einen Zeugen, hol die Vermissten heim und entscheide, wem die Glocke gehört.",
+		"en": "The flood silenced the island bell. Find a witness, bring the missing home and decide who owns the bell."
+	},
+	"toll.story": {
+		"de": "Inselchronik",
+		"en": "Island chronicle"
+	},
+	"toll.mine": {
+		"de": "Schieferstollen",
+		"en": "Slate mine"
+	},
+	"toll.ch0": {
+		"de": "Ein erster Zeuge",
+		"en": "A first witness"
+	},
+	"toll.ch1": {
+		"de": "Ein Dach gegen die Flut",
+		"en": "Shelter from the flood"
+	},
+	"toll.ch2": {
+		"de": "Am selben Tisch",
+		"en": "At the same table"
+	},
+	"toll.ch3": {
+		"de": "Stimmen im Nebel",
+		"en": "Voices in the fog"
+	},
+	"toll.ch4": {
+		"de": "Die verlorene Glocke",
+		"en": "The lost bell"
+	},
+	"toll.ch5": {
+		"de": "Die siebte Stimme",
+		"en": "The seventh voice"
+	},
+	"toll.ch6": {
+		"de": "Dein Urteil",
+		"en": "Your verdict"
+	},
+	"toll.ch7": {
+		"de": "Freies Inselleben",
+		"en": "Free play"
+	},
+	"toll.part0": {
+		"de": "Die Flut nahm die Glocke. Erst muss jemand glauben, dass du überhaupt da bist.",
+		"en": "The flood took the bell. First someone must believe you exist."
+	},
+	"toll.part1": {
+		"de": "Ein Zeichen ist gut. Ein trockenes Bett überzeugt auch bei Regen.",
+		"en": "A sign is nice. A dry bed is convincing even in the rain."
+	},
+	"toll.part2": {
+		"de": "Gerüchte über eine Stimme auf See machen beim Essen die Runde.",
+		"en": "Word of a voice at sea travels over supper."
+	},
+	"toll.part3": {
+		"de": "Hol die erste Besatzung heim. Sie kennt den letzten Liegeplatz der Glocke.",
+		"en": "Bring the first crew home. They know where the bell was last seen."
+	},
+	"toll.part4": {
+		"de": "Zwei Wege zur Glocke. Öffne den Stollen der Schieferkrone oder begleite alle drei Briefe mit G.",
+		"en": "Two routes to the bell. Open the Slate mine or escort all three letters with G."
+	},
+	"toll.part5": {
+		"de": "Yrsa kennt den Ruf der Glocke. Verbinde die drei Küsten, rette sie und lade sie ohne Zehnt ein.",
+		"en": "Yrsa knows the call of the bell. Unite the three coasts, rescue her and host her without a tithe."
+	},
+	"toll.part6": {
+		"de": "Wofür läutet sie künftig? Deine Wahl gilt für diese Insel. Die Glocke wirkt sofort und dann auf Ruf einmal täglich.",
+		"en": "What will it ring for? Your choice stays with this island. It takes effect now and can be called once per day."
+	},
+	"toll.part7": {
+		"de": "Die Vermissten sind heimgekehrt. Der Rat hat dir einen Feiertag gewidmet. Du musst arbeiten.",
+		"en": "The missing have come home. The council has declared a holiday in your honour. You’re on duty."
+	},
+	"toll.first": {
+		"de": "Zieh einen Apfel zu einem Hungrigen oder klick einen Bewohner an und wähle „Stupsen“.",
+		"en": "Drag an apple to a hungry villager or click someone and choose Poke."
+	},
+	"toll.house": {
+		"de": "Baue mit B eine Langhütte auf flachem Boden. Sie kostet {n} Holz.",
+		"en": "Press B to build a longhouse on level ground for {n} timber."
+	},
+	"toll.gift": {
+		"de": "{name} erinnert sich an deine erste Gabe.",
+		"en": "{name} remembers your first gift."
+	},
+	"toll.fear": {
+		"de": "{name} erinnert sich an den ersten Schreck. Sehr deutlich.",
+		"en": "{name} remembers the first fright. Vividly."
+	},
+	"toll.legacy": {
+		"de": "{name} bezeugt das alte Dorf.",
+		"en": "{name} bears witness to the old village."
+	},
+	"toll.finale": {
+		"de": "Die Glocke ist zurück. Öffne mit C die Chronik und bestimme ihren Ruf.",
+		"en": "The bell has returned. Press C to choose its call."
+	},
+	"toll.share": {
+		"de": "Tischruf · Alle +20 Kraft und +1 Respekt",
+		"en": "Supper · All gain 20 energy and 1 respect"
+	},
+	"toll.levy": {
+		"de": "Tribut · +6 Holz und alle +1 Furcht",
+		"en": "Tribute · 6 timber and 1 fear for all"
+	},
+	"toll.confirm": {
+		"de": "Diesen Ruf für immer wählen",
+		"en": "Make this call permanent"
+	},
+	"toll.after.share": {
+		"de": "Die Glocke ruft zu Tisch. Selbst der Tod hat einen Löffel mitgebracht.",
+		"en": "The bell calls everyone to supper. Even Death brought a spoon."
+	},
+	"toll.after.levy": {
+		"de": "Die Glocke fordert Tribut. Das Dorf schläft jetzt mit einem Auge offen.",
+		"en": "The bell demands tribute. The village sleeps with one eye open."
+	},
+	"toll.ring": {
+		"de": "Glocke läuten",
+		"en": "Ring the bell"
+	},
+	"toll.wait": {
+		"de": "Beende zuerst die Fahrt oder löse den Alarm im Stollen.",
+		"en": "Finish the voyage or resolve the mine alarm first."
+	},
+	"toll.map": {
+		"de": "Küsten im Atlas ansehen   M",
+		"en": "View coasts in the atlas   M"
+	},
+	"toll.yard": {
+		"de": "Baue ein Holzlager mit B für {n} Holz. Der Stollen braucht Nachschub.",
+		"en": "Build a timber yard with B for {n} timber. The mine needs supplies."
+	},
+	"toll.deliver": {
+		"de": "K zeigt ein Bündel. Zieh es auf das Dach des fertigen Holzlagers.",
+		"en": "K reveals a bundle. Drag it onto the roof of a completed timber yard."
+	},
+	"toll.store": {
+		"de": "Das Lager ist versorgt.",
+		"en": "The yard is stocked."
+	},
+	"toll.enter": {
+		"de": "X öffnet den Stollen. Folge den goldenen Adern bis zur Glocke am rechten Rand.",
+		"en": "X opens the mine. Follow the golden seams to the bell on the right."
+	},
+	"toll.access": {
+		"de": "Besiedle die Schieferkrone im Atlas und liefere ein Holzbündel ans Holzlager. Dann öffnen die Träger den Stollen.",
+		"en": "Settle Slate Crown in the atlas and deliver a timber bundle to the yard. The carriers will open the mine."
+	},
+	"toll.require": {
+		"de": "Küsten {n}/2   ·   Holzlieferung {v}",
+		"en": "Coasts {n}/2   ·   Timber delivery {v}"
+	},
+	"toll.curious": {
+		"de": "Neugierig",
+		"en": "Curious"
+	},
+	"toll.steady": {
+		"de": "Trittsicher",
+		"en": "Sure-footed"
+	},
+	"toll.kind": {
+		"de": "Hilfsbereit",
+		"en": "Helpful"
+	},
+	"toll.alert": {
+		"de": "Wachsam",
+		"en": "Alert"
+	},
+	"toll.skill": {
+		"de": "Stollen · Übung {n}/4 · {cost} Kraft je Feld",
+		"en": "Mine · Skill {n}/4 · {cost} energy per tile"
+	},
+	"toll.energy": {
+		"de": "Kraft {n}  ·  Einsatz −{cost}  ·  Übung {level}/4  ·  Stein {stone}",
+		"en": "Energy {n}  ·  Cost −{cost}  ·  Skill {level}/4  ·  Stone {stone}"
+	},
+	"toll.pick": {
+		"de": "Freiwilligen wählen",
+		"en": "Pick a volunteer"
+	},
+	"toll.rest": {
+		"de": "Diese Person schläft, ist beschäftigt oder braucht eine Pause. Wechsle mit den Pfeilen oder kehre ins Dorf zurück.",
+		"en": "This villager is busy, asleep or needs rest. Use the arrows or return to the village."
+	},
+	"toll.directions": {
+		"de": "Klicke goldene Felder zum Abbau. Rechts ruht die Glocke. Rote Augen bedeuten Ärger.",
+		"en": "Click gold tiles to dig. The bell lies on the right. Red eyes mean trouble."
+	},
+	"toll.open": {
+		"de": "Erkundet",
+		"en": "Explored"
+	},
+	"toll.dark": {
+		"de": "Noch keine Verbindung zum Eingang.",
+		"en": "No path from the entrance yet."
+	},
+	"toll.hint.rock": {
+		"de": "Schiefer abbauen · +1 Stein",
+		"en": "Mine slate · +1 stone"
+	},
+	"toll.hint.nest": {
+		"de": "Etwas kratzt an der Wand. Der Rückweg ist frei.",
+		"en": "Scratching behind the wall. The retreat is clear."
+	},
+	"toll.hint.bell": {
+		"de": "Ein heller Klang hinter dem Fels.",
+		"en": "A clear note behind the rock."
+	},
+	"toll.hint.cache": {
+		"de": "Eine alte Vorratskiste.",
+		"en": "An old supply crate."
+	},
+	"toll.rock": {
+		"de": "{name} fördert einen Stein. Für drei gibt es einen Gebäudeausbau.",
+		"en": "{name} brings back one stone. Three pay for a building upgrade."
+	},
+	"toll.bell": {
+		"de": "{name} birgt die Glocke. „Die Toten wollen angeblich ausschlafen.“",
+		"en": "{name} recovers the bell. “Apparently the dead would like a lie-in.”"
+	},
+	"toll.cache": {
+		"de": "{name} findet fünf Holz. Der Kassenwart meldet vier.",
+		"en": "{name} finds five timber. The treasurer reports four."
+	},
+	"toll.alarm": {
+		"de": "Schachtkrabbler im Stollen! X öffnet den Rückweg oder den Schutzruf.",
+		"en": "Mine crawlers! Press X to retreat or protect the crew."
+	},
+	"toll.nest": {
+		"de": "Schachtkrabbler greifen {name} an! Licht rettet zwei Steine. Rückzug lässt die Beute zurück.",
+		"en": "Crawlers attack {name}! Light saves two stones. Retreat leaves them behind."
+	},
+	"toll.offer": {
+		"de": "{name} rettet zwei Steine und fasst Mut für die nächste Schicht.",
+		"en": "{name} saves two stones and gains confidence for the next shift."
+	},
+	"toll.retreat": {
+		"de": "{name} entkommt. Die Krabbler behalten die Steine und die Gewerkschaft erhält Post.",
+		"en": "{name} escapes. The crawlers keep the stones and the union gets a letter."
+	},
+	"toll.light": {
+		"de": "Schutzlicht · 4 Essenz",
+		"en": "Warding light · 4 essence"
+	},
+	"toll.flee": {
+		"de": "Rückzug",
+		"en": "Retreat"
+	},
+	"lab.shaft": {
+		"de": "Die letzte Glocke · Stollen",
+		"en": "The Last Bell · Mine"
+	},
+	"lab.desc.shaft": {
+		"de": "X zeigt die Schieferkrone. Klicke über die goldenen Felder nach rechts. Prüfe Fund, Alarm und die nächste Schicht. In der Personenprüfung kannst du die vier Anlagen ändern.",
+		"en": "X shows the mine. Click gold tiles towards the right. Test the find, the alarm and the next shift. Edit four traits in the resident inspector."
+	},
+	"lab.ring": {
+		"de": "Die letzte Glocke · Urteil",
+		"en": "The Last Bell · Verdict"
+	},
+	"lab.desc.ring": {
+		"de": "Yrsa hat gegessen und alle Briefe sind da. Setze einen Prüfpunkt. Wähle mit C einen Ruf und bestätige. Vergleiche beide Ausgänge über den Prüfpunkt.",
+		"en": "Yrsa has eaten and all letters arrived. Set a checkpoint. Choose a call with C and confirm. Compare both outcomes from the checkpoint."
+	},
+	"toll.routes": {
+		"de": "Postweg  ·  Häuser {h}/3  ·  Splitter {a}/3  ·  Briefe {b}/3",
+		"en": "Mail route  ·  Buildings {h}/3  ·  Shards {a}/3  ·  Letters {b}/3"
+	},
+	"toll.gift.share": {
+		"de": "{name} hebt den Löffel. „Damals ein Apfel. Jetzt deckt der Himmel den Tisch.“",
+		"en": "{name} raises a spoon. “First an apple. Now heaven sets the table.”"
+	},
+	"toll.gift.levy": {
+		"de": "{name} legt den Löffel hin. „Ich wusste, der Apfel war auf Kredit.“",
+		"en": "{name} puts the spoon down. “I knew that apple was a loan.”"
+	},
+	"toll.fear.share": {
+		"de": "{name} setzt sich. „Ich hab mich geduckt. Dabei war es nur die Suppe.“",
+		"en": "{name} sits down. “I ducked. Turns out it was soup.”"
+	},
+	"toll.fear.levy": {
+		"de": "{name} nickt. „Früher zuckte nur ich zusammen. Jetzt können wir es im Chor.“",
+		"en": "{name} nods. “I used to flinch alone. Now we can do it in unison.”"
+	},
+	"toll.legacy.share": {
+		"de": "{name} verteilt die Schalen. „So viele Jahre. Endlich zahlt der Wirt.“",
+		"en": "{name} passes the bowls. “After all these years, the host finally pays.”"
+	},
+	"toll.legacy.levy": {
+		"de": "{name} seufzt. „Wir hätten das Ding vergraben lassen sollen.“",
+		"en": "{name} sighs. “We should have left it buried.”"
+	},
+	"toll.calm": {
+		"de": "Wachsam · Der Rückzug hinterlässt weniger Angst.",
+		"en": "Alert · Retreat leaves a lighter scar."
+	},
+	"town.help": {
+		"de": "{name} übernimmt eine Schicht. Die Stelle bleibt frei verhandelbar.",
+		"en": "{name} covers one shift. The contract is still negotiable."
+	},
+	"town.break": {
+		"de": "Für eine Schicht braucht es einen fertigen Betrieb, freie Hände und etwas Ruhe.",
+		"en": "One shift needs a finished workplace, free hands and a little rest."
 	}
 }

@@ -26,13 +26,15 @@ func notice(m:Dictionary,actor:String,axis:String,reason:String):
 	link.last = sim.s.time
 	link.memory = reason
 	var bump:float = cfg.respect if axis=="r" else cfg.fear
-	if m.id==2 and axis=="f":
-		bump *= 1.3
+	if axis=="f":
+		bump *= m.nature.fear
 	link[axis] = minf(100,link[axis]+bump)
 	link.b = minf(100,link.b+cfg.faith)
 	if axis=="r" and link.f>0:
 		link.f = maxf(0,link.f-2)
 	sim.react(m,"joy" if axis=="r" else "flee",2.3)
+	if actor=="host":
+		sim.toll.remember(sim,m,reason)
 	sim.event(reason,m.p,actor,m.id)
 	sim.village.witness(sim,m,actor,reason)
 	review(actor)

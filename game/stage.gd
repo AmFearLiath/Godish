@@ -43,6 +43,9 @@ func _ready():
 	var tile := noise.get_seamless_image(512,512)
 	tile.generate_mipmaps()
 	var grain := ImageTexture.create_from_image(tile)
+	belfry.grain = grain
+	belfry.visible = false
+	add_child(belfry)
 	var library = preload("res://assets/kiln.glb").instantiate()
 	for obj in library.get_children():
 		var mat := ShaderMaterial.new()
@@ -352,6 +355,7 @@ func animate(node:Node3D,m:Dictionary,dt:float):
 
 var visitor:MeshInstance3D
 var centre:MeshInstance3D
+var belfry = preload("res://belfry.gd").new()
 var sailing := false
 var look_height := .64
 var beacon_at := Vector2.INF
@@ -485,6 +489,7 @@ func show_world(sim,dt:float,actor:String,tool:String,held:int,playing:bool,net)
 		ghost.material_override = ghost_glass
 		ghost.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 		centre = model("orbit")
+		belfry.reparent(centre,false)
 		centre.scale = Vector3.ONE*1.22
 		visitor = model("eye")
 		var jewel := OmniLight3D.new()
@@ -492,6 +497,7 @@ func show_world(sim,dt:float,actor:String,tool:String,held:int,playing:bool,net)
 		jewel.light_energy = 4
 		visitor.add_child(jewel)
 	centre.position = land.world(Vector2.ZERO)+Vector3.UP*.12
+	belfry.update(sim,dt)
 	visitor.visible = net.remote!=0
 	if visitor.visible:
 		visitor.position = land.world(net.other)+Vector3.UP*1.62

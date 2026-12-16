@@ -17,6 +17,19 @@ Wähle **F3 → Szenarien → Yrsa zu Tisch → Szenario starten**. Öffne vor d
 
 [Reihenfolge der Freischaltungen und geplante Geschichten](../game-design/fortschritt.md)
 
+## Die letzte Glocke testen
+
+Öffne **F3 → Szenarien** im lokalen Solospiel. Die Testkopie hat eigene Fortschritte. **C** öffnet die Chronik, **X** den Stollen. Zum Vergleichen vor der Entscheidung einen Prüfpunkt setzen oder das Szenario neu starten. Die [Kampagnenanleitung](../game-design/die-letzte-glocke.md) enthält die regulären Voraussetzungen.
+
+| Einstieg | Versuch | Erwartete Wirkung |
+| --- | --- | --- |
+| Hungrige Eydis | Öffne C, kehre mit Esc zurück und gib Eydis einen Apfel. Versuche nach dem Neustart des Szenarios stattdessen **Stupsen** im Porträt. | `toll.witness` erscheint einmal. Ein zweites Zeichen darf den Namen und die Erinnerung in der Chronik nicht ersetzen. |
+| Dorf und Dienste | Ziehe jemanden zur Mühle und halte Strg beim Loslassen. Versuche es sofort erneut. | `town.help` gibt fünf Sekunden Fortschritt. Der Vertrag bleibt unverändert. Der zweite Einsatz wartet auf das Ende der Schichtpause. |
+| Die letzte Glocke · Stollen | Der Versuch hat die Holzlieferung bereits über die Hand ausgeführt. Zähle ab links oben ab eins. Wähle auf Insel 73 nacheinander Zeile/Spalte **3/2, 3/3, 2/3, 2/4**. | Eine Kiste enthält fünf Holz. Beim Angriff stoppen die Züge. Schutzlicht kostet vier Essenz und rettet zwei Steine. Rückzug ist kostenlos. Danach führen **2/5, 2/6** zur Glocke. |
+| Die letzte Glocke · Urteil | Dieser Versuch startet nach Yrsas Mahlzeit und drei Briefen, ohne Grabung. Klicke den Ruf an, wechsle die Auswahl und bestätige erst dann. Kehre mit einem Klick auf den Glockenkörper zur Chronik zurück. | Erst die Bestätigung legt den Ruf fest. Tischruf gibt bis zu 20 Kraft und einen Punkt Respekt pro Kopf. Tribut gibt sechs Holz und einen Punkt Furcht pro Kopf. Ein Spieltag trennt zwei Rufe. |
+
+Unter **Bewohner** lassen sich Neugier, Trittsicherheit, Hilfsbereitschaft und Wachsamkeit getrennt ändern. Vergleiche bei gleicher Übung die Grabungskosten vor und nach einer Änderung der Trittsicherheit. Ab 75 Wachsamkeit belastet ein Rückzug die nächste Schicht weniger stark. Schließe die Werkstatt vor der Erprobung auf der Testinsel. **Test verwerfen** bringt dich zum echten Spielstand zurück.
+
 ## Hühnerholm und Zuzug testen
 
 Unter **F3 → Szenarien** gibt es vier zusätzliche Einstiege. Zwischen zwei Versuchen kannst du einen Prüfpunkt setzen. Auch Belag, Betten, Arbeitsplätze und Hildes Bindung gehören zur Kopie.
@@ -55,7 +68,7 @@ Teste **Wald säen**, **Felsruf**, **Verpflanzen**, **Verwerten** und **Entferne
 | Welt & Zeit | Tageszeit in Prozent des Tages einstellen, Holz, Stein und Essenz auffüllen, alle Werkzeuge freischalten, eine Ratsrunde mit drei Siegeln abrechnen, Gelände zurücknehmen oder wiederholen. Respekt, Angst, Glaube und Hunger wirken hier auf alle Bewohner. Bei laufender Fahrt kannst du die Glut ändern. |
 | Inhalte | Werkzeuge nach Name, Gruppe oder ID suchen, einzeln freischalten und benutzen oder mit passender Ausgangslage starten. Die Auswahl zeigt je nach Werkzeug Kosten, Stärke, Radius und Voraussetzungen. |
 | Bewohner | Eine Person auswählen, ihr folgen, Hunger, Kraft, Respekt, Angst und Glauben verändern, Zuneigung zu einer zweiten Person einstellen, Gegenstände ablegen und Reaktionen auslösen. Zuneigung wirkt nur in der gewählten Richtung. |
-| Szenarien | 32 vorbereitete Starts nach Name oder Ereignis-ID durchsuchen. Die rechte Seite nennt den Versuch und die zugehörigen Ereignisse. Eine neue Testinsel akzeptiert eine eigene Inselzahl. |
+| Szenarien | 34 vorbereitete Starts nach Name oder Ereignis-ID durchsuchen. Die rechte Seite nennt den Versuch und die zugehörigen Ereignisse. Eine neue Testinsel akzeptiert eine eigene Inselzahl. |
 | Natur | Einzelne Tierarten beobachten, den Steinvorrat für einen Ausbau setzen und Wald und Weide starten. |
 | Klang | Menü, Seitenwechsel, Greifen, Ablegen, Gelände, Bau, Feedback und Signalhorn einzeln anhören. |
 | Protokoll | Die letzten 300 Einträge dieser Testumgebung filtern. Wähle eine Zeile für Nummer, Position und Details. Die Welt speichert weiterhin höchstens 48 letzte Ereignisse. |

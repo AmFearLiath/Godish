@@ -347,6 +347,12 @@ func inspector():
 	var m = sim.s.folk[lab.person]
 	var l = m.links.host
 	ui.paragraph(left,t(l.memory),443,16,ui.HONEY)
+	var genes = ui.stack(left,true,6)
+	for i in sim.toll.TRAITS.size():
+		var key = sim.toll.TRAITS[i]
+		var field = ui.stack(genes,false,2)
+		var value = ui.spin(field,"toll."+key,m.nature.genes[i],0,100,1)
+		value.value_changed.connect(change.bind(key))
 	ui.button(left,t("lab.observe"),follow,false,0,16)
 	var side = card("lab.choose","pin")
 	var row = ui.stack(side,true,6)

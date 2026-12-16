@@ -219,7 +219,7 @@ func person_details():
 	details.add_child(portrait)
 	portrait.setup(ui,"",m.id)
 	ui.heading(details,app.book.names[m.id],26)
-	var trait_text = ui.paragraph(details,t("life.trait"+str(m.id)),386,15,ui.HONEY)
+	var trait_text = ui.paragraph(details,t("toll."+app.sim.toll.disposition(m))+" · "+t("life.trait"+str(m.id)),386,15,ui.HONEY)
 	trait_text.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	ties = ui.label(details,relations(m.id),14,ui.MINT)
 	ties.tooltip_text = t("life.chef",{n=app.sim.s.life.people[m.id].cooked,g=app.sim.s.life.people[m.id].ate})

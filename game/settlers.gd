@@ -129,6 +129,20 @@ func order(sim,actor:String,id:String,p:Vector2,index:int,options:Dictionary)->S
 	if index<0 or index>=s.folk.size():
 		return "invalid"
 	var m = s.folk[index]
+	if id=="town.help":
+		var site = options.get("house")
+		if not site is int:
+			return "invalid"
+		var workplace = sim.craft.house(s,site)
+		if not workplace or workplace.progress<1. or workplace.plan=="core:hut":
+			return "town.break"
+		if not available(sim,m) or m.energy<25 or m.get("shift_at",0.)>s.time:
+			return "town.break"
+		m.p = sim.land.safe(sim.craft.outside(workplace,Vector2(0,2)))
+		m.energy -= 10.
+		shift(sim,m,workplace)
+		sim.event(id,m.p,actor,index)
+		return ""
 	if id in ["town.home","town.job"]:
 		var role := id.get_slice(".",1)
 		var dest = options.get("house")
@@ -203,6 +217,10 @@ func work(sim,m)->bool:
 			return true
 		m.shift_at = sim.s.time+10.
 		return false
+	shift(sim,m,b)
+	return true
+
+func shift(sim,m,b):
 	m.shift_at = sim.s.time+interval(m,b)
 	b.clock = minf(99.,b.clock+5.)
 	if b.plan=="core:coop" and sim.s.town.due>sim.s.time:
@@ -211,7 +229,6 @@ func work(sim,m)->bool:
 		m.energy = minf(100.,m.energy+8.)
 		sim.s.players.host.e = minf(sim.cfg.cap,sim.s.players.host.e+1.)
 	sim.react(m,"build",2.)
-	return true
 
 func voyage(sim):
 	var s = sim.s

@@ -1,6 +1,6 @@
 # Vom ersten Dach zum Inselbund
 
-Der [Umbauplan für Hand, Siedler und Höhlen](umbau.md) legt die aktuelle technische Reihenfolge und die Änderungen am Einstieg fest. Diese Seite ordnet die Geschichten und Freischaltungen ein.
+**Ab Spielstand 12** gibt [Die letzte Glocke](die-letzte-glocke.md) die Reihenfolge der Kampagne vor. Hühnerholm und der Inselrat bleiben parallele Geschichten. Der [Umbauplan für Hand, Siedler und Höhlen](umbau.md) beschreibt den weiteren Ausbau.
 
 Entwicklungsplan für GODISH · 16.12.2026 · Grundlage ist [Spielstand 11](huehnerholm.md). Die erste Etappe ordnet den Einstieg. Die folgenden Etappen sind Entwürfe. Zahlen für neue Inhalte sind Startwerte für Spieltests.
 

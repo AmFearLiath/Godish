@@ -1,13 +1,17 @@
 # Roadmap – vertikale, testbare Meilensteine
 
-**Stand 16.12.2026** · Der [Umbauplan](../game-design/umbau.md) legt die nächste Arbeitsfolge fest. [Vom ersten Dach zum Inselbund](../game-design/fortschritt.md) ordnet die vorhandenen Werkzeuge und Voraussetzungen. [Hühnerholm](../game-design/huehnerholm.md) ist spielbar. Die [Götterwerkstatt](../technical/admin-and-testing.md) begleitet jeden Schritt mit einem eigenen Testweg.
+**Stand 16.12.2026** · [Die letzte Glocke](../game-design/die-letzte-glocke.md) verbindet die ersten Begegnungen, das Dorf, die Rettung, den Stollen und die Schneckenpost mit einem bleibenden Urteil. [Hühnerholm](../game-design/huehnerholm.md) bleibt freiwillig. Die [Götterwerkstatt](../technical/admin-and-testing.md) begleitet jeden Schritt mit einem eigenen Testweg.
+
+**Nächster Versuch** · Zwei Spieler sollen unabhängig voneinander vom ersten Zeichen bis zum Urteil kommen. Einer sucht die Glocke unter Tage, der andere folgt der Post. Beobachte, wo sie zum ersten Mal Hilfe brauchen und ob sie ohne Erklärung sagen können, wer ihre erste Tat gesehen hat. Danach soll die erste erfahrene Bergarbeiterin eine zweite Person einlernen können. Das schafft einen Anlass, eine Beziehung zu pflegen, bevor weitere Berufe hinzukommen.
+
+## Längerfristiger Ausbau aus dem [Umbauplan](../game-design/umbau.md)
 
 1. **Das erste Licht** ordnet die ersten Freischaltungen. Das Leuchtfeuer gibt die Navigation frei. Hauptziel, Dorf und Inselrat erklären unterschiedliche Aufgaben. Der nächste Test mit neuen Spielern soll zeigen, ob sie den Weg vom ersten Holz bis zur Rettungsfahrt selbst finden.
 2. **Hand und Bewohner** vereinheitlichen Greifen, Ablegen, Werfen und Probeschicht. [Veranlagung und Lernen](../game-design/siedlerlogik.md) beginnen bei den Gründern. Der Fall Bettwäsche prüft, ob die Beteiligten sich nach einem Umzug und nach dem Laden an die Folgen einer Entscheidung erinnern.
 3. **Wem gehört der Apfel?** testet den lernenden Moorhirsch Brack. Die erste Übung unterscheidet einen Menschen von seinem Wohnort. Ein Zeuge kann der Küche daraus einen Brauch vorschlagen. [Was du vormachst, wird Religion](../game-design/goettertier.md) beschreibt die neue Richtung und ihre Abnahme.
 4. **Hof und Tierpflege** verbinden die Futterstelle mit den Reserven der Küche. Sichtbare Wege, freiwillige Handarbeit und eine verlässliche Bezugsperson kommen vor der nächsten Nutztierart.
 5. **Spezialisierte Berufe** entstehen aus geleisteter Arbeit. Die Lehrhalle macht daraus eine Wahl. Tierpflege, Küche, Wegebau und Lotsendienst übernehmen jeweils eine konkrete Routine.
-6. **Unter der Schieferkrone** beginnt eine freiwillige Bergbauschicht. Nach dem ersten sicheren Förderweg kommen Kammern mit Funden, überraschende Angriffe und ein geordneter Rückzug hinzu.
+6. **Unter der Schieferkrone** gibt es bereits Funde, Angriffe und Rückzug auf der Karte. Als Nächstes sollen sichtbare Träger die Schichten mit der Logistik im Dorf verbinden.
 7. **Salzwiesen** beginnen mit einem Proviantkorb und einer gestrandeten Schäferin. Bei der nächsten Flut konkurriert der Spieler mit einer anderen Gottheit um die Zukunft des Salzdorfs.
 8. **Inselbund und freies Weiterspielen** brauchen Lasttests, örtliche Suche, abgestufte Simulation und die Übernahme älterer Spielstände. Die bisher angedachten 60–80 Stunden Hauptgeschichte und mindestens 120 Stunden mit Nebengeschichten sind langfristige Inhaltsziele. Es gibt bisher keine entsprechende Spielzeitmessung.
 

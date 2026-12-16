@@ -29,6 +29,17 @@ func _initialize():
 	for key in scenarios:
 		var sim = lab.prepare(book,key)
 		check(sim and sim.s.test and Archive.valid(Archive.snapshot(sim),book),"scenario "+key)
+		if sim and key=="gift":
+			var witness = sim.s.folk[0]
+			witness.links.host.last = -100.
+			check(sim.toll.chapter(sim.s)==0 and sim.act("host","craft.poke",Vector2.ZERO,0)=="" and sim.s.toll.deed=="fear","first poke makes a fearful witness")
+			sim.toll.remember(sim,sim.s.folk[1],"gift")
+			var saved = Archive.restore(Archive.snapshot(sim),book)
+			check(saved and saved.s.toll.witness==0 and saved.s.toll.deed=="fear","later gifts never overwrite the first witness")
+		if sim and key=="shaft":
+			mine(sim,lab)
+		if sim and key=="ring":
+			finale(sim)
 		if sim and key=="firstlight":
 			firstlight(sim,lab)
 		if sim and key=="roster":
@@ -67,6 +78,66 @@ func _initialize():
 	check(book.missing.is_empty(),"no missing keys")
 	print("RESULT ",failures)
 	quit(failures)
+
+func mine(sim,lab):
+	var s = sim.s
+	var rules = sim.toll
+	var crew:int = rules.suggest(sim)
+	check(crew>=0 and rules.unlocked(s) and rules.chapter(s)==4,"yard delivery opens the mine before the verdict")
+	if crew<0:
+		return
+	var m = s.folk[crew]
+	var p := Vector2.ZERO
+	var options = {crew=crew}
+	var start = s.wild.stone
+	var cost = rules.effort(m)
+	check(sim.act("guest","toll.dig",p,13,options)=="invalid","unknown visitor cannot mine")
+	sim.belief.join("guest")
+	check(sim.act("guest","toll.dig",p,13,options)=="denied","visitor cannot spend a shift")
+	check(sim.act("host","toll.dig",p,11,options)=="locked" and sim.act("host","toll.dig",p,6,options)=="","frontier never wraps across rows")
+	check(s.wild.stone==start+1 and rules.effort(m)<cost and sim.act("host","toll.dig",p,6,options)=="locked","practice and stone paid once")
+	var wood = s.wood
+	for i in [13,14,8,9]:
+		check(sim.act("host","toll.dig",p,i,options)=="","excavate "+str(i))
+	check(s.wood==wood+5 and s.toll.alarm==9 and sim.act("host","toll.dig",p,10,options)=="locked","cache and surprise stop further digging")
+	var snapshot = Archive.snapshot(sim)
+	var fallback = Archive.restore(snapshot.duplicate(true),book)
+	check(fallback and fallback.act("host","toll.retreat",p)=="" and fallback.s.toll.alarm==-1 and fallback.s.folk[crew].nature.impression<0,"alarm survives reload and retreat leaves a memory")
+	var before = s.wild.stone
+	check(sim.act("host","toll.offer",p)=="" and s.wild.stone==before+2 and m.nature.impression>0 and sim.act("host","toll.offer",p)=="locked","light saves cargo once")
+	for i in [10,11]:
+		check(sim.act("host","toll.dig",p,i,{crew=rules.suggest(sim)})=="","advance to bell "+str(i))
+	check(rules.bell(s) and Archive.restore(Archive.snapshot(sim),book)!=null,"bell survives a save")
+	var invalid = Archive.snapshot(sim)
+	invalid.state.toll.crew = -1
+	check(not Archive.valid(invalid,book),"mine report must have a real crew member")
+	snapshot.state.toll.opened.append(9)
+	check(not Archive.valid(snapshot,book),"corrupt duplicate seam rejected")
+	check(lab.change(sim,crew,"curious",99) and m.nature.genes[0]==99,"workshop edits inherited trait")
+	var old = Archive.snapshot(sim)
+	old.state.schema = 11
+	old.state.erase("toll")
+	for person in old.state.folk:
+		person.erase("nature")
+	var migrated = Archive.restore(old,book)
+	check(migrated and migrated.s.toll.deed=="legacy" and old.state.schema==11 and not old.state.has("toll"),"old village gains profiles without touching the old save")
+
+func finale(sim):
+	var p := Vector2.ZERO
+	var snapshot = Archive.snapshot(sim)
+	check(sim.toll.chapter(sim.s)==6 and sim.s.toll.opened.size()==1,"third letter offers a peaceful alternative to mining")
+	for ending in ["share","levy"]:
+		var world = Archive.restore(snapshot.duplicate(true),book)
+		var s = world.s
+		var m = s.folk[0]
+		m.energy = 30.
+		var wood = s.wood
+		check(world.act("host","toll."+ending,p)=="" and world.toll.chapter(s)==7,"verdict "+ending)
+		check((m.energy==50. and s.wood==wood) if ending=="share" else (m.energy==30. and s.wood==wood+6),"ending has real effect "+ending)
+		var copy = Archive.restore(Archive.snapshot(world),book)
+		check(copy and copy.act("host","toll.ring",p)=="locked" and copy.act("host","toll.share",p)=="locked","verdict and cooldown survive restart")
+		s.time = s.toll.next
+		check(world.act("host","toll.ring",p)=="" and s.toll.ending==ending,"daily call in free play")
 
 func firstlight(sim,lab):
 	var s = sim.s

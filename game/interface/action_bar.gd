@@ -110,7 +110,7 @@ func point_motion(pos:Vector2):
 				return
 
 func hover_group(id:String):
-	if ui.page!="game" or ui.app.painting or ui.app.turning or ui.app.held>=0 or ui.app.stage.wilderness.held>=0:
+	if ui.page!="game" or ui.app.painting or ui.app.turning or ui.app.held>=0 or ui.app.stage.wilderness.held>=0 or ui.app.sim.settlers.held>=0:
 		return
 	if id in ["core:terrain","core:build"]:
 		close()

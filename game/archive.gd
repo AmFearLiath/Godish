@@ -3,6 +3,7 @@ extends RefCounted
 const Sim = preload("res://sim.gd")
 const Village = preload("res://village.gd")
 const Watch = preload("res://watch.gd")
+const Toll = preload("res://toll.gd")
 const LIMIT = 4000000
 
 static func snapshot(sim)->Dictionary:
@@ -14,7 +15,7 @@ static func valid(data,book)->bool:
 	if not preload("res://ground.gd").valid(data.get("paint")):
 		return false
 	var s = data.state
-	if s.get("schema")!=11 or s.get("gen")!=1 or s.get("packages")!=book.versions or data.heights.size()!=(Sim.Land.N+1)**2:
+	if s.get("schema")!=12 or s.get("gen")!=1 or s.get("packages")!=book.versions or data.heights.size()!=(Sim.Land.N+1)**2:
 		return false
 	if not s.get("seed") is int or not s.get("uid") is String or s.get("owner")!="host" or not s.get("test") is bool:
 		return false
@@ -87,7 +88,7 @@ static func valid(data,book)->bool:
 			return false
 		if not book.actions.has(b.get("plan")) or book.actions[b.plan].type!="build" or not s.players.has(b.get("actor")) or not book.number(b.get("progress"),0,1) or not book.number(b.get("clock"),0,100):
 			return false
-	return preload("res://settlers.gd").new().valid(s,book) and preload("res://coast.gd").new().valid(s) and Village.new().valid(s,book) and preload("res://seventh.gd").new().valid(s,book) and preload("res://roads.gd").new().valid(s,book) and preload("res://craft.gd").new().valid(s,book) and watch_valid(s,book) and book.council.valid(s,book)
+	return preload("res://settlers.gd").new().valid(s,book) and preload("res://coast.gd").new().valid(s) and Village.new().valid(s,book) and preload("res://seventh.gd").new().valid(s,book) and preload("res://roads.gd").new().valid(s,book) and preload("res://craft.gd").new().valid(s,book) and watch_valid(s,book) and book.council.valid(s,book) and Toll.valid(s,book)
 
 static func watch_valid(s,book)->bool:
 	var w = s.get("watch")
@@ -208,6 +209,22 @@ static func restore(data,book):
 		data.state.schema = 11
 		data.paint = preload("res://ground.gd").new().mask.get_data()
 		data.state.town = preload("res://settlers.gd").initial()
+	if data is Dictionary and data.get("state") is Dictionary and data.state.get("schema")==11:
+		data = data.duplicate(true)
+		var state = data.state
+		if not state.get("folk") is Array or state.folk.size()>book.names.size() or not state.get("seed") is int:
+			return null
+		state.schema = 12
+		state.toll = Toll.initial()
+		for i in state.folk.size():
+			if not state.folk[i] is Dictionary:
+				return null
+			state.folk[i].nature = Toll.profile(state.seed,i)
+		if state.get("built") is int and state.built>0:
+			state.toll.witness = 0
+			state.toll.deed = "legacy"
+		if state.get("freight") is Dictionary and state.freight.get("phase")=="full":
+			state.toll.stocked = true
 	if not valid(data,book):
 		return null
 	var sim = Sim.new()

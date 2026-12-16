@@ -43,6 +43,14 @@ func _draw():
 	draw_polyline(ring,gold,2.,true)
 	var centre := point(Vector2.ZERO)
 	tag(centre+Vector2(0,6),"wood.zone")
+	if app.held>=0 and app.sim.item(app.held).get("kind")=="wood":
+		for b in app.sim.s.houses:
+			if b.plan!="core:yard" or b.progress<1. or camera.is_position_behind(land.world(b.p)):
+				continue
+			var yard := point(b.p,1.4)
+			draw_arc(yard,21,0,TAU,40,Color("140e08ba"),5.,true)
+			draw_arc(yard,21,0,TAU,40,Color("a7ffcf"),2.,true)
+			tag(yard-Vector2(0,27),"core:yard")
 	if app.held>=0 or not app.wood_guide:
 		return
 	var x = app.sim.bundle()

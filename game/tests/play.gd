@@ -26,8 +26,9 @@ func snap(key:String):
 		var pic = get_viewport().get_texture().get_image()
 		check(pic.save_png("res://../docs/screens/"+key+".png")==OK,key)
 
-func click(p:Vector2,down:bool):
+func click(p:Vector2,down:bool,ctrl:=false):
 	var event := InputEventMouseButton.new()
+	event.ctrl_pressed = ctrl
 	event.button_index = MOUSE_BUTTON_LEFT
 	event.pressed = down
 	event.position = p
@@ -810,6 +811,58 @@ func workshot(key:String):
 		var pic = get_viewport().get_texture().get_image()
 		check(pic.save_png("res://../.run/"+key+".png")==OK,key)
 
+func check_toll(app):
+	var ui = app.ui
+	check(app.workshop.command(app,"scenario","gift"),"first witness scenario")
+	await get_tree().process_frame
+	press_key(KEY_C)
+	check(ui.page=="story" and app.sim.toll.chapter(app.sim.s)==0,"C opens the first mission")
+	await workshot("bell-story")
+	press_key(KEY_ESCAPE)
+	check(ui.page=="game","chronicle returns to island")
+	press_key(KEY_X)
+	check(ui.page=="mine" and ui.ballad.controls.has("map"),"locked mine explains the route")
+	press_key(KEY_ESCAPE)
+	if not app.workshop.command(app,"scenario","shaft"):
+		check(false,"shaft setup")
+		return
+	await get_tree().process_frame
+	check(ui.page=="mine" and ui.ballad.controls.has(13),"mine opens with real targets")
+	await workshot("bell-shaft")
+	for i in [13,14,8,9]:
+		await tap(ui.ballad.controls[i])
+	check(app.sim.s.toll.alarm==9 and ui.ballad.controls.has("offer"),"click connected cells to uncover nest")
+	if ui.ballad.controls.has("offer"):
+		await workshot("bell-alarm")
+		await tap(ui.ballad.controls.offer)
+		check(app.sim.s.toll.alarm<0,"click to save the cargo")
+	if not app.workshop.command(app,"scenario","ring"):
+		check(false,"verdict setup")
+		return
+	await get_tree().process_frame
+	if not ui.ballad.controls.has("share"):
+		check(false,"verdict offered")
+		return
+	await tap(ui.ballad.controls.share)
+	check(app.sim.s.toll.ending=="" and ui.ballad.controls.has("accept"),"verdict needs an explicit confirmation")
+	await workshot("bell-verdict")
+	await tap(ui.ballad.controls.accept)
+	check(app.sim.s.toll.ending=="share" and ui.page=="game","verdict leads to free play")
+	app.stage.aim = Vector2.ZERO
+	app.stage.distance = 16.
+	await get_tree().process_frame
+	await get_tree().process_frame
+	check(app.stage.belfry.visible,"village displays the recovered bell")
+	if shots:
+		await get_tree().create_timer(3.35).timeout
+	await workshot("bell-home")
+	var bell = app.stage.camera.unproject_position(app.stage.belfry.to_global(Vector3.UP*1.35))
+	click(bell,true)
+	click(bell,false)
+	check(ui.page=="story" and ui.ballad.controls.has("ring"),"click recovered bell to recall the witness")
+	if ui.page=="story":
+		ui.back()
+
 func check_haven(app):
 	app.start_lab()
 	var ui = app.ui
@@ -817,9 +870,12 @@ func check_haven(app):
 	ui.prefs.language = "de"
 	ui.prefs.swap = false
 	ui.options()
+	await check_toll(app)
 	check(app.workshop.command(app,"scenario","firstlight"),"first light scenario")
 	app.rate = 0.
 	await get_tree().process_frame
+	await get_tree().process_frame
+	check(not app.stage.belfry.visible,"unrecovered bell stays hidden on a fresh island")
 	check(ui.objective_text()==ui.t("guide.meal",{n=int(app.sim.cfg.kitchen)}),"kitchen guidance in village HUD")
 	await workshot("firstlight")
 	press_key(KEY_J)
@@ -881,6 +937,20 @@ func check_haven(app):
 	check(m.p.distance_to(dest)<.2 and sim.settlers.held==-1,"slow release places resident")
 	for i in 7:
 		sim.tick(.1)
+	var site = sim.s.houses.back()
+	m.carry = false
+	m.energy = 80.
+	m.shift_at = 0.
+	sim.react(m,"idle",0.)
+	var clock = site.clock
+	var contract = m.get("job",-1)
+	var hand = stage.camera.unproject_position(sim.land.world(m.p)+Vector3.UP*1.04)
+	click(hand,true)
+	motion.position = stage.camera.unproject_position(sim.land.world(site.p)+Vector3.UP*1.4)
+	get_viewport().push_input(motion,true)
+	click(motion.position,false,true)
+	check(site.clock==clock+5. and m.get("job",-1)==contract and sim.settlers.held==-1,"Ctrl drop works a single shift without changing job")
+	check(sim.act("host","town.help",site.p,0,{house=site.id})=="town.break","shift cannot pay twice")
 	m.p = sim.land.safe(Vector2(11,2))
 	m.links.host.last = -100.
 	m.carry = false

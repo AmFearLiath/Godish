@@ -15,8 +15,10 @@ const ROUTES = {
 	"festival":["c.festival"],
 	"palette":[],
 	"roster":["town.arrive"],
+	"shaft":["toll.store","toll.rock","toll.cache","toll.nest","toll.bell","toll.offer","toll.retreat"],
+	"ring":["toll.end","toll.rung"],
 	"firstlight":["unlock","done","watch.depart"],
-	"haven":["town.arrive","town.home","town.job","town.drop","town.splash","town.shift","town.nap","town.dance","town.tax"],
+	"haven":["town.arrive","town.home","town.job","town.help","town.drop","town.splash","town.shift","town.nap","town.dance","town.tax"],
 	"farm":["town.holm","town.feed","town.egg"],
 	"wild":["wild.grow","wild.moved","wild.wood","wild.stone","wild.erase"],
 	"logs":["stock"],
@@ -25,7 +27,7 @@ const ROUTES = {
 	"shortage":["craft.reserve"],
 	"full":["craft.stored"],
 	"blocked":["craft.load"],
-	"gift":["pick","drop","found","gift","lost","unlock","action","presence"],
+	"gift":["toll.witness","pick","drop","found","gift","lost","unlock","action","presence"],
 	"storm":["poke","panic","watch.calm"],
 	"dark":["watch.dark","watch.logs","watch.spark","watch.shock","watch.blocked"],
 	"mail":["postwake","postmeal","postride","parade","letter","postdone"],
@@ -81,7 +83,9 @@ func change(sim,index:int,key:String,value:float)->bool:
 	if not sim.s.test or not OS.is_debug_build() or index<0 or index>=sim.s.folk.size() or not sim.book.number(value,0,100):
 		return false
 	var m = sim.s.folk[index]
-	if key in FIELDS:
+	if key in sim.toll.TRAITS:
+		m.nature.genes[sim.toll.TRAITS.find(key)] = int(value)
+	elif key in FIELDS:
 		if key in ["energy","hunger"]:
 			m[key] = value
 		else:
@@ -232,6 +236,8 @@ func open_scene(app,id:String):
 			app.stage.distance = 33.
 		"logs": app.show_timber()
 		"firstlight": app.stage.distance = 27.
+		"shaft": app.ui.show_page("mine")
+		"ring": app.ui.show_page("story")
 		"hamlet": app.stage.distance = 25.
 		"freight","full","shortage","blocked":
 			app.ui.house_id = s.freight.mill
@@ -297,6 +303,9 @@ func prepare(book,key:String):
 	if not build(sim,"core:hut",Vector2(-4,-3)):
 		return null
 	sim.admin("host","b",12)
+	if id in ["firstlight","shaft","ring"]:
+		m.links.host.last = -100.
+		sim.belief.notice(m,"host","r","gift")
 	if id=="firstlight":
 		return sim
 	if id=="haven":
@@ -349,6 +358,32 @@ func prepare(book,key:String):
 	if not build(sim,sim.watch.TOWER,Vector2(0,10)):
 		return null
 	s.hour = .15
+	if id in ["shaft","ring"]:
+		s.wood = 180.
+		if not seventh(sim,id=="ring"):
+			return null
+		if id=="ring":
+			for i in 1800:
+				sim.tick(.1)
+				if s.seat.phase=="ready":
+					break
+			if s.seat.phase!="ready":
+				return null
+			s.post.index = 3
+			s.post.mode = "delivered"
+		if not build(sim,"core:yard",Vector2(4,-3)):
+			return null
+		sim.spawn("wood",Vector2.ZERO)
+		var x = sim.bundle()
+		if not x or sim.act("host","core:hand",x.p,x.id)!="" or sim.act("host","core:hand",s.houses.back().p,x.id)!="":
+			return null
+		for worker in s.folk:
+			if worker.state not in sim.village.DUTY:
+				worker.energy = 99.
+				worker.hunger = 12.
+				worker.carry = false
+				sim.react(worker,"idle",0.)
+		return sim
 	if id=="roster":
 		return roster(sim)
 	if id=="farm":

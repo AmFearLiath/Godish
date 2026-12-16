@@ -131,7 +131,6 @@ func activate(world,who:="host"):
 	accumulator = 0.
 	actor = who
 	ui.discoveries.clear()
-	ui.notices.clear()
 	sim.happened.connect(outcome)
 	stage.aim = Vector2(0,1.12)
 	stage.distance = 16.8
@@ -607,6 +606,17 @@ func outcome(e:Dictionary):
 		workshop.log_entry(e)
 		if workshop.quiet:
 			return
+	if e.kind.begins_with("toll."):
+		if e.kind=="toll.witness":
+			ui.flash(book.t("toll."+sim.s.toll.deed,{name=book.names[e.detail]}))
+			stage.burst(e.p,Color("bdd9be"),1.1)
+		elif e.kind=="toll.store":
+			ui.flash(book.t("toll.store"))
+		elif e.kind=="toll.rung":
+			stage.burst(e.p,Color("ff8250") if e.detail=="levy" else Color("ffd889"),2.4)
+		if e.kind!="toll.end":
+			sound("horn" if e.kind=="toll.nest" else ("earth" if e.kind=="toll.rock" else "bell"))
+		return
 	if e.kind.begins_with("town."):
 		if e.kind=="town.drop":
 			stage.toss(e.detail,e.p)
@@ -802,7 +812,12 @@ func _input(event):
 			else:
 				start_lab()
 			return
-		if event.keycode in [KEY_J,KEY_I,KEY_TAB,KEY_R,KEY_L,KEY_M] and (ui.page in ["game","inspect"] or ui.page in ui.SECTIONS):
+		if event.keycode in [KEY_C,KEY_X] and ui.page in ["game","inspect","story","mine"]:
+			var dest := "story" if event.keycode==KEY_C else "mine"
+			ui.show_page("game" if ui.page in ["story","mine"] and ui.ballad.tab==dest else dest)
+			get_viewport().set_input_as_handled()
+			return
+		if event.keycode in [KEY_J,KEY_I,KEY_TAB,KEY_R,KEY_L,KEY_M] and (ui.page in ["game","inspect","story","mine"] or ui.page in ui.SECTIONS):
 			var section = {KEY_M:"atlas",KEY_L:"life",KEY_J:"watch",KEY_I:"island",KEY_TAB:"powers",KEY_R:"council"}[event.keycode]
 			if section=="powers" and ui.page=="game":
 				ui.power = tool
@@ -915,7 +930,7 @@ func _input(event):
 			painting = false
 			ui.hud.works.drag = -1
 			if candidate>=0:
-				release_person(event.position)
+				release_person(event.position,event.ctrl_pressed)
 				return
 			if stage.wilderness.held>=0:
 				stage.pick(event.position)
@@ -927,6 +942,10 @@ func _input(event):
 				stage.pick(event.position)
 				if stage.valid and not ui.hud.bar.blocks(event.position) and not get_viewport().gui_get_hovered_control():
 					var drop = stage.point
+					if sim.item(held).get("kind")=="wood":
+						var yard = sim.craft.house(sim.s,house_at(event.position))
+						if yard and yard.plan=="core:yard" and yard.progress>=1.:
+							drop = yard.p
 					if sim.item(held).get("kind") in ["wood","relic"] and stage.near_screen(sim.land.world(Vector2.ZERO),event.position,.85)<INF:
 						drop = Vector2.ZERO
 					if sim.s.post.mode=="hungry" and stage.near_screen(sim.land.world(sim.s.post.p)+Vector3.UP, event.position,1.3)<INF:
@@ -1025,6 +1044,8 @@ func _unhandled_input(event):
 		elif tool=="core:hand" and stage.hover>=0:
 			if action(sim.item(stage.hover).p,stage.hover):
 				held = stage.hover
+		elif tool=="core:hand" and stage.belfry.visible and stage.near_screen(stage.belfry.to_global(Vector3.UP*1.35),event.position,.54)<INF:
+			ui.show_page("story")
 		elif tool=="core:hand" and stage.resident>=0:
 			candidate = stage.resident
 			grip = event.position
@@ -1064,7 +1085,7 @@ func throw_target()->Vector2:
 		end += v.normalized()*clampf((v.length()-16.)*.16,0.,8.)
 	return end.clamp(Vector2.ONE*-31.,Vector2.ONE*31.)
 
-func release_person(mouse:Vector2):
+func release_person(mouse:Vector2,help:=false):
 	var who := candidate
 	candidate = -1
 	if sim.settlers.held<0:
@@ -1077,7 +1098,7 @@ func release_person(mouse:Vector2):
 	stage.pick(mouse)
 	if not stage.valid or ui.hud.bar.blocks(mouse) or get_viewport().gui_get_hovered_control():
 		return
-	var code = sim.act(actor,"town.drop",throw_target(),who)
+	var code = sim.act(actor,"town.help",stage.point,who,{house=house_at(mouse)}) if help else sim.act(actor,"town.drop",throw_target(),who)
 	if code!="":
 		ui.flash(book.t(code))
 

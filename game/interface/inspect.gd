@@ -16,7 +16,7 @@ func setup(hud):
 	ui = hud
 	app = ui.app
 	sim = app.sim
-	add_theme_stylebox_override("panel",ui.wood("hall",22))
+	add_theme_stylebox_override("panel",ui.wood("hall",15))
 	position = Vector2(18,30)
 	refresh()
 
@@ -34,7 +34,7 @@ func refresh():
 		remove_child(col)
 		col.queue_free()
 	controls.clear()
-	col = ui.stack(self,false,8)
+	col = ui.stack(self,false,5)
 	var row = ui.stack(col,true,6)
 	var id = ui.house_id
 	var b = sim.craft.house(sim.s,id)
@@ -49,21 +49,25 @@ func refresh():
 	col.add_child(view)
 	view.setup(ui,app.book.actions[b.plan].asset+("_ii" if b.get("improved",false) else "") if b else "",-1 if b else ui.person)
 	if b:
-		if b.plan in ["core:coop","core:trough"]:
-			view.custom_minimum_size.y = 119
+		view.custom_minimum_size.y = 107
 		building(b)
 	else:
-		view.custom_minimum_size.y = 152
+		view.custom_minimum_size.y = 98
 		resident(sim.s.folk[ui.person])
 	if app.net.guest:
 		ui.label(col,t("craft.keeper"),14,ui.MINT)
 	reset_size()
+	scale = Vector2.ONE*minf(1.,(ui.overlay.size.y-50.)/maxf(size.y,1.))
 
 func resident(m):
 	var row = ui.stack(col,true,15)
 	ui.meter(row,"hunger",m.hunger,ui.HONEY)
 	ui.meter(row,"ui.energy",m.energy,ui.MINT)
-	ui.paragraph(col,t("life.trait"+str(m.id)),350,15)
+	ui.paragraph(col,t("toll."+sim.toll.disposition(m))+"   ·   "+t("life.trait"+str(m.id)),350,14)
+	if sim.s.toll.witness==m.id:
+		ui.paragraph(col,t("toll."+sim.s.toll.deed,{name=app.book.names[m.id]}),350,14,ui.HONEY)
+	if m.nature.practice>0:
+		ui.label(col,t("toll.skill",{n=m.nature.practice,cost=sim.toll.effort(m)}),14,ui.MINT)
 	var cooldown := ceili(m.get("care",0.)-sim.s.time)
 	ui.label(col,t("craft.energy",{n=int(sim.s.players.host.e)})+("   ·   "+t("craft.rest",{n=cooldown}) if cooldown>0 else ""),15,ui.HONEY)
 	if m.get("builder",false):
@@ -185,6 +189,9 @@ func building(b):
 		ui.button(col,t("watch")+"   J",ui.show_page.bind("watch"),true,0,16)
 	elif b.plan in ["core:herbs","core:school"]:
 		ui.button(col,t("ui.isle")+"   I",ui.show_page.bind("island"),true,0,16)
+	if b.plan=="core:yard":
+		ui.paragraph(col,t("toll.deliver"),350,14)
+		ui.button(col,t("toll.mine")+"   X",ui.show_page.bind("mine"),false,0,15)
 	if b.plan=="core:mill":
 		ui.paragraph(col,t("craft.explain"),352,15)
 		if upgraded and s.seat.phase=="ready":

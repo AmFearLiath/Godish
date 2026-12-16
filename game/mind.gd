@@ -21,7 +21,7 @@ func route(m:Dictionary,p:Vector2,state:String,target:=-1)->bool:
 
 func step(m:Dictionary,dt:float):
 	var cfg = sim.cfg
-	m.hunger = minf(100,m.hunger+cfg.hunger*dt*(1.3 if m.id==1 else 1.))
+	m.hunger = minf(100,m.hunger+cfg.hunger*dt*m.nature.appetite)
 	m.energy = maxf(0,m.energy-cfg.energy*dt)
 	m.prayer += dt
 	if m.wait>0:
@@ -119,7 +119,7 @@ func step(m:Dictionary,dt:float):
 				return
 	if sim.settlers.work(sim,m) or sim.watch.tend(sim,m):
 		return
-	if sim.s.wood<24 and sim.rng.randf()<.44 and find_item(m,true):
+	if sim.s.wood<24 and sim.rng.randf()<(.29+.003*m.nature.genes[2]) and find_item(m,true):
 		return
 	var dest:Vector2 = Vector2.RIGHT.rotated(sim.rng.randf()*TAU)*sim.rng.randf_range(1,8)
 	if not route(m,dest,"walk") and not route(m,m.p+dest*.35,"walk"):
@@ -130,8 +130,8 @@ func step(m:Dictionary,dt:float):
 
 func appetite(m,x)->float:
 	var distance:float = m.p.distance_to(x.p)
-	if m.id==1 and x.kind=="plum":
-		distance -= 3.
+	if x.kind=="plum":
+		distance -= m.nature.plum
 	return distance
 
 func find_item(m:Dictionary,wood:bool)->bool:

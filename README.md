@@ -10,13 +10,17 @@ GODISH ist ein humorvolles, visuell ausdrucksstarkes 3D-God-Game für Solo und k
 
 **Projektstand 16.12.2026** · Spielbarer Windows-Entwicklungsstand mit Godot 4.7.2. [Spielanleitung, Testbericht und offene Punkte](docs/production/spielstand.md) · [Entwicklungsplan und Freischaltungen](docs/game-design/fortschritt.md) · [Art Bible](docs/game-design/art-bible.md) · [Humor Bible](docs/game-design/humor-bible.md)
 
-**Nächste Entwicklung** · [Umbau ab der ersten Handbewegung](docs/game-design/umbau.md) · [Vererbung und Lernen](docs/game-design/siedlerlogik.md) · [Interaktives Beispiel](docs/game-design/geschwister.html) lokal im Browser öffnen. Die neuen Regeln sind Entwürfe.
+**Jetzt spielbar** · [Die letzte Glocke](docs/game-design/die-letzte-glocke.md) führt vom ersten Zeugen über die Rettungsfahrt bis zur Entscheidung zwischen Tischruf und Tribut. **C** öffnet die Chronik, **X** den Stollen. Die Insel bleibt nach dem Urteil spielbar.
+
+**Weitere Entwicklung** · [Umbauplan](docs/game-design/umbau.md) · [Vererbung und Lernen](docs/game-design/siedlerlogik.md) · [Interaktives Beispiel](docs/game-design/geschwister.html) lokal im Browser öffnen.
 
 **Start für autorisierte Tester** per Doppelklick auf `GODISH.cmd` mit der lokalen Godot-Installation in `_engine`. Bei einem frischen Klon alternativ `game/project.godot` in Godot 4.7.2 öffnen, den Import abwarten und F5 drücken. Blender ist nur für die Produktion nötig.
 
 ![Abendlicht im Dorf](docs/screens/village.png)
 
-Wähle „Neue Insel“ und „Erschaffen“. Ziehe eine Gruppe Äpfel zur winkenden Eydis. Mit dem Mausrad zoomst du, mit gedrückter rechter Maustaste drehst du die Kamera. F3 öffnet im Solospiel eine Testkopie. Der lokale Besuch unterstützt einen Gast auf demselben Rechner.
+Wähle „Neue Insel“ und „Erschaffen“. Ziehe einen Apfel zur hungrigen Eydis oder öffne ihr Porträt und wähle „Stupsen“. Wer dein erstes Zeichen erlebt, erinnert sich bis zum Schluss daran. Klicke rechts oben auf den Aufgabentext für die Chronik. Mit dem Mausrad zoomst du, mit gedrückter rechter Maustaste drehst du die Kamera. F3 öffnet im Solospiel eine Testkopie. Der lokale Besuch unterstützt einen Gast auf demselben Rechner.
+
+Ziehe jemanden auf einen fertigen Betrieb und halte beim Loslassen **Strg** für eine einzelne Schicht. Die feste Stelle bleibt erhalten. Unter **F3 → Szenarien** kannst du mit „Die letzte Glocke · Stollen“ sofort graben oder über „Die letzte Glocke · Urteil“ die Folgen beider Entscheidungen vergleichen.
 
 ## Hühnerholm und die letzte freie Matratze
 

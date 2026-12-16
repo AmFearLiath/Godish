@@ -1,6 +1,6 @@
 # GODISH · Von der ersten Handbewegung bis zur fremden Küste
 
-**Umsetzungsplan · 16.12.2026 · Ausgangspunkt a3ff9dc, Speicherformat 11.** Dies ist die aktuelle Priorisierung für den Ausbau. Was bereits spielbar ist, steht im [Prüfbericht](../production/spielstand.md). Die neuen Regeln, Mengen, Zeiten und Testziele sind Entwurfswerte. [Siedler und Vererbung](siedlerlogik.md) vertieft die Simulation. Der [Versuch mit zwei Geschwistern](geschwister.html) läuft lokal im Browser.
+**Umsetzungsplan · 16.12.2026 · Ausgangspunkt a3ff9dc, Speicherformat 11.** Die erste spielbare Fassung in Format 12 ist [Die letzte Glocke](die-letzte-glocke.md). Sie verknüpft Hand, Siedler und Grabung auf der eigenen Insel und hat bereits ein Ende mit zwei Folgen. Die größeren Vorhaben auf dieser Seite bleiben Entwürfe. Der [Prüfbericht](../production/spielstand.md) dokumentiert die Grenzen. [Siedler und Vererbung](siedlerlogik.md) vertieft die Simulation. Der [Versuch mit zwei Geschwistern](geschwister.html) läuft lokal im Browser.
 
 **Meine Empfehlung** ist ein Umbau in der bestehenden Welt. Wir behalten die Insel, die Siedler, den grafischen Stil, die Werkzeugleiste und die bisher erworbenen Fähigkeiten. Zuerst wird die Hand verlässlicher. Danach sollen Menschen dieselbe Handlung unterschiedlich auffassen und sich daran erinnern. Eine kleine Mine liefert die erste gemeinsame Bewährungsprobe. Die Salzwiesen übertragen diese Entscheidungen auf einen ganzen Ort.
 

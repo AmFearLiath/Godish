@@ -1,5 +1,24 @@
 # GODISH · Spielstand und Prüfbericht
 
+## 16.12.2026 · Die letzte Glocke · Speicherformat 12
+
+[Kampagne und Bedienung](../game-design/die-letzte-glocke.md) · [Testwege über F3](../technical/admin-and-testing.md) · [Stollen im Spiel](../screens/bell-alarm.png) · [Glocke in der Dorfmitte](../screens/bell-home.png)
+
+**Spielstand.** Die Chronik führt von der ersten Gabe oder Kränkung über Gebäude, Mahlzeit und Rettung zur verschollenen Glocke, zu Yrsa und zum Urteil. Der erste Zeuge bleibt erhalten. Der dritte Brief ist eine Alternative zur Grabung. Im freien Spiel löst der gewählte Ruf einmal pro Spieltag seine Wirkung aus. Alte bebaute Inseln erhalten Eydis als Zeitzeugin, bereits erfüllte Ziele zählen weiter. Für gemeinsame Besuche müssen beide Seiten den neuen Stand verwenden.
+
+**Geprüft mit Godot 4.7.2 unter Windows.** `tools/check.ps1` endete mit `GODISH OK` und 1.072 PASS-Zeilen einschließlich Import, Spiellogik, UI, Speichern, Wiederherstellung, Neustart und lokalem ENet-Besuch. Kein fehlgeschlagener Prüfpunkt und kein Skript- oder Shaderfehler im Abschlusslauf. Die bekannte Meldung zum Windows-Stammzertifikatspeicher erscheint in den Headless-Prozessen weiterhin. Die Prüfroutine nimmt genau diese Meldung aus.
+
+| Versuch | Ergebnis |
+| --- | --- |
+| F3 und Text | 34 vorbereitete Starts, 103 Ereignisse mit Testweg. Alle 1.103 Textpaare enthalten Deutsch und Englisch mit übereinstimmenden Platzhaltern. |
+| Hungrige Eydis und Dorf und Dienste | Stupsen bleibt nach einer späteren Gabe und erneutem Laden als erste Tat erhalten. Strg beim Ablegen auf der Mühle gibt einmal fünf Sekunden Fortschritt und erhält den Arbeitsvertrag. Die Wiederholung während der Pause scheitert. |
+| Stollen | Randübertritt, fremder Auftrag und doppelte Beute abgewiesen. Holzfund, Steingewinn, Übung, Angriff, Schutzlicht und Rückzug geprüft. Alarm und Glocke überstehen das Laden. Doppelte Felder und ein Bericht ohne Besatzung werden abgelehnt. |
+| Urteil | Beide Rufe über Spielregeln geprüft, einschließlich Sperrzeit, erneutem Laden und späterem Ruf. Die UI verlangt Bestätigung. Nach einem Inselwechsel verschwindet die Glocke. |
+| Grafik und Bedienung | Zwei erfolgreiche Vulkan-Durchläufe auf der RTX 3060 Laptop GPU mit je 71 PASS-Zeilen einschließlich Aufnahmen. C, X, Grabungsfelder, Schutzlicht, Tischruf, Rückkehr zur Insel und Klick auf die 3D-Glocke geprüft. Der Glockenkörper erhält beim Anklicken Vorrang vor überlappenden Personen. Die Screenshots zeigen 1920 × 1080. |
+| Langlauf | Vier simulierte Stunden mit je zwei Küchen auf vier Inseln, je 60 Speicherprüfungen und 189 bis 193 Mahlzeiten. Das prüft den Küchenbetrieb, die Dauer der Kampagne bleibt offen. |
+
+**Grenzen.** Die Tests verbinden echte Eingaben mit vorbereiteten Spielzuständen. Ein ununterbrochener Durchgang durch beide Kampagnenwege mit neuen Spielern steht aus. Die Mine ist eine rundenweise Karte mit 24 Feldern. Bewohner erben Anlagen aus regionalen Profilen. Geburten und Stammbäume, eine frei begehbare Unterwelt und konkurrierende Gottheiten sind weiter geplant.
+
 ## 16.12.2026 · Entwurfsprüfung für Hand, Bewohner und Schieferkrone
 
 Der [Umbauplan](../game-design/umbau.md) und die [Siedlerlogik](../game-design/siedlerlogik.md) beschreiben die nächste Entwicklung. Spielcode, Speicherformat 11 und F3-Szenarien bleiben in diesem Schritt unverändert. Die vorgeschlagenen neuen F3-Fälle haben noch keine spielbare Umsetzung.
