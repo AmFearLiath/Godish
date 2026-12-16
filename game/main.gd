@@ -26,6 +26,7 @@ var switch_key := KEY_ALT
 var turn_distance := 0.
 var turning := false
 var dismiss_click := false
+var assign_role := ""
 var candidate := -1
 var grip := Vector2.ZERO
 var motion_samples := []
@@ -520,6 +521,14 @@ func look(effect:String,mouse:Vector2):
 		ui.flash(book.t("bar.object"))
 
 func inspect_house(mouse:Vector2)->bool:
+	var id := house_at(mouse)
+	if id<0:
+		return false
+	ui.house_id = id
+	ui.show_page("inspect")
+	return true
+
+func house_at(mouse:Vector2)->int:
 	var nearest := INF
 	var id := -1
 	for b in sim.s.houses:
@@ -527,13 +536,23 @@ func inspect_house(mouse:Vector2)->bool:
 		if distance<nearest:
 			id = b.id
 			nearest = distance
-	if id<0:
-		return false
-	ui.house_id = id
-	ui.show_page("inspect")
-	return true
+	return id
+
+func assign_site(mouse:Vector2):
+	var id := house_at(mouse)
+	var b = sim.craft.house(sim.s,id)
+	if not b or not sim.settlers.opening(sim.s,b,assign_role,ui.person):
+		ui.flash(book.t("town.wrong"))
+		return
+	var code = sim.act(actor,"town."+assign_role,Vector2.ZERO,ui.person,{house=id})
+	if code=="":
+		assign_role = ""
+		ui.update()
+	else:
+		ui.flash(book.t(code))
 
 func cancel():
+	assign_role = ""
 	candidate = -1
 	if sim:
 		sim.settlers.held = -1
@@ -593,6 +612,9 @@ func outcome(e:Dictionary):
 			stage.toss(e.detail,e.p)
 			return
 		var text = book.t("town.feed.done" if e.kind=="town.feed" else e.kind,{name=book.names[e.detail] if e.detail is int else ""})
+		if e.kind in ["town.job","town.home"]:
+			var building = sim.craft.house(sim.s,sim.s.folk[e.detail].get(e.kind.get_slice(".",1),-1))
+			text = book.t("town.chosen",{name=book.names[e.detail],site=book.t(building.plan) if building else book.t("town.free")})
 		if e.kind in ["town.holm","town.egg","town.arrive"]:
 			ui.celebrate(text)
 			sound("horn" if e.kind=="town.holm" else "bell")
@@ -764,7 +786,7 @@ func _input(event):
 		if event.alt_pressed:
 			return
 		if event.keycode==KEY_ESCAPE:
-			if candidate>=0:
+			if candidate>=0 or assign_role!="":
 				cancel()
 				return
 			ui.back()
@@ -938,6 +960,9 @@ func _unhandled_input(event):
 	elif event.button_index==(MOUSE_BUTTON_RIGHT if ui.prefs.swap else MOUSE_BUTTON_LEFT):
 		stage.pick(event.position)
 		stage.update_hover(sim,event.position)
+		if assign_role!="":
+			assign_site(event.position)
+			return
 		if wood_guide:
 			var x = sim.bundle()
 			if x and stage.near_screen(sim.land.world(x.p)+Vector3.UP*.4,event.position,.74)<INF:
@@ -1027,6 +1052,14 @@ func drag_person(mouse:Vector2):
 		while motion_samples.size()>1 and now-motion_samples[0][0]>120:
 			motion_samples.pop_front()
 
+func throw_target()->Vector2:
+	var end:Vector2 = stage.point
+	var now = Time.get_ticks_msec()
+	if motion_samples and now-motion_samples.back()[0]<70:
+		var v:Vector2 = (end-motion_samples[0][1])*1000./maxf(35.,now-motion_samples[0][0])
+		end += v.normalized()*clampf((v.length()-16.)*.16,0.,8.)
+	return end.clamp(Vector2.ONE*-31.,Vector2.ONE*31.)
+
 func release_person(mouse:Vector2):
 	var who := candidate
 	candidate = -1
@@ -1040,12 +1073,7 @@ func release_person(mouse:Vector2):
 	stage.pick(mouse)
 	if not stage.valid or ui.hud.bar.blocks(mouse) or get_viewport().gui_get_hovered_control():
 		return
-	var end:Vector2 = stage.point
-	var now = Time.get_ticks_msec()
-	if now-motion_samples.back()[0]<70:
-		var v:Vector2 = (end-motion_samples[0][1])*1000./maxf(35.,now-motion_samples[0][0])
-		end += v.normalized()*clampf((v.length()-16.)*.16,0.,8.)
-	var code = sim.act(actor,"town.drop",end.clamp(Vector2.ONE*-31.,Vector2.ONE*31.),who)
+	var code = sim.act(actor,"town.drop",throw_target(),who)
 	if code!="":
 		ui.flash(book.t(code))
 

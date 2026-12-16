@@ -78,6 +78,8 @@ func resident(m):
 		assignments(m)
 		return
 	if tab=="orders":
+		if not sim.settlers.available(sim,m):
+			ui.paragraph(col,t("town.holding"),350,14,ui.MINT)
 		for key in sim.settlers.SHIFTS:
 			var code = sim.settlers.reason(sim,m,key)
 			var button = ui.button(col,t(key),act.bind(key,m.id),false,0,16)
@@ -113,9 +115,12 @@ func change_tab(key:String):
 func assignments(m):
 	var current = sim.craft.house(sim.s,m.get(tab,-1))
 	ui.label(col,t(current.plan)+"  #"+str(current.id) if current else t("town.free"),16,ui.MINT)
+	if tab=="job":
+		var preferred = t(sim.settlers.FAVORITES[m.id])
+		ui.label(col,t("town.favorite",{site=preferred}),15,ui.HONEY).tooltip_text = t("town.faster")
 	var scroll := ScrollContainer.new()
 	col.add_child(scroll)
-	scroll.custom_minimum_size = Vector2(347,180)
+	scroll.custom_minimum_size = Vector2(347,147 if current else 183)
 	scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
 	var list = ui.stack(scroll,false,4)
 	list.size_flags_horizontal = SIZE_EXPAND_FILL
@@ -125,14 +130,28 @@ func assignments(m):
 		var crew = sim.s.folk.filter(func(other):return other.get(tab,-1)==b.id)
 		var count = str(crew.size())+" / "+str(sim.settlers.beds(b)) if tab=="home" else (app.book.names[crew[0].id] if crew else "–")
 		var line = t(b.plan)+"  #"+str(b.id)+"     ·     "+count
-		var pick = ui.button(list,line,assign.bind(b.id),b==current,0,15)
+		var favorite:bool = b.plan==sim.settlers.FAVORITES[m.id]
+		var pick = ui.button(list,("✦  " if favorite else "")+line,assign.bind(b.id),b==current,0,15)
 		pick.disabled = app.net.guest or not sim.settlers.opening(sim.s,b,tab,m.id)
-		pick.tooltip_text = t(b.plan+".tip")+"\n"+", ".join(crew.map(func(other):return app.book.names[other.id]))
+		pick.tooltip_text = t(sim.settlers.benefit(b))+"\n"+", ".join(crew.map(func(other):return app.book.names[other.id]))
+		if tab=="job":
+			pick.tooltip_text += "\n"+(t("town.faster") if favorite else t("town.working",{n=sim.settlers.interval(m,b)}))
 		controls[b.id] = pick
 	if not list.get_child_count():
-		ui.label(list,t("craft.first"),14,ui.HONEY)
+		ui.label(list,t("town.emptyHome" if tab=="home" else "town.emptyJob"),14,ui.HONEY)
 	if current:
-		ui.button(col,t("town.release"),assign.bind(-1),false,0,15).disabled = app.net.guest
+		var extra = t("town.working",{n=sim.settlers.interval(m,current)})+"   ·   " if tab=="job" else ""
+		ui.paragraph(col,extra+t(sim.settlers.benefit(current)),350,14,ui.MINT)
+	var actions = ui.stack(col,true,6)
+	controls.map = ui.button(actions,t("town.map"),pick_map,true,161,15)
+	controls.map.disabled = app.net.guest or not sim.s.houses.any(func(b):return sim.settlers.opening(sim.s,b,tab,m.id))
+	if current:
+		ui.button(actions,t("town.release"),assign.bind(-1),false,161,15).disabled = app.net.guest
+
+func pick_map():
+	app.equip("core:hand")
+	app.assign_role = tab
+	app.ui.update()
 
 func assign(id:int):
 	var code = sim.act(app.actor,"town."+tab,Vector2.ZERO,ui.person,{house=id})
@@ -153,7 +172,8 @@ func building(b):
 	if upgraded or b.plan in ["core:mill","core:shrine","core:baths","core:yard","core:garden"]:
 		ui.label(col,t("craft.cycle",{n=maxi(0,ceili((16 if upgraded else 22)-b.clock))}),15)
 	if b.plan in ["core:coop","core:trough"]:
-		ui.paragraph(col,t(sim.settlers.farm_goal(sim)),350,14,ui.HONEY)
+		var remaining := ceili(s.town.due-s.time)
+		ui.paragraph(col,t("town.wait",{n=remaining}) if remaining>0 else t(sim.settlers.farm_goal(sim)),350,14,ui.HONEY)
 		if s.town.friend>=0:
 			ui.label(col,t("town.hen",{name=app.book.names[s.town.friend],n=s.town.eggs}),16,ui.MINT)
 		if b.plan=="core:trough":

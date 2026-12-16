@@ -18,7 +18,7 @@ var slot := 1
 
 func pin_key(key:String)->String:
 	var s = app.sim.s
-	return ("lab/" if app.lab else "")+s.uid+"/"+("guide" if key=="guide" else str(s.council.round)+"/"+key)
+	return ("lab/" if app.lab else "")+s.uid+"/"+(key if key in ["guide","town"] else str(s.council.round)+"/"+key)
 
 func pinned(key:String)->bool:
 	if app.lab:

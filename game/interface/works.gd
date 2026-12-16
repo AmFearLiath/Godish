@@ -27,6 +27,8 @@ var mode := ""
 var samples_at := []
 var relief := {}
 var frontier := -1
+var showing_throw := false
+var showing_sites := false
 
 
 func setup(parent):
@@ -46,7 +48,9 @@ func explain():
 	match mode:
 		"hand":
 			if not app.net.guest and not app.wood_guide:
-				if app.sim.settlers.held>=0:
+				if app.assign_role!="":
+					lines.append(ui.t("town.map."+app.assign_role,{name=app.book.names[ui.person]}))
+				elif app.sim.settlers.held>=0:
 					lines.append(ui.t("town.hold"))
 				elif app.stage.resident>=0:
 					lines.append(ui.t("town.drag"))
@@ -340,8 +344,11 @@ func _process(_dt):
 		return
 	var c = app.sim.s.coast
 	var target:int = c.settled if c.opened>c.settled and mode in ["hand","build","grove"] and hud.bar.current=="" else -1
-	if not panel and target<0 and frontier<0:
+	var carrying:bool = app.sim.settlers.held>=0
+	if not panel and target<0 and frontier<0 and not carrying and not showing_throw and not showing_sites and app.assign_role=="":
 		return
+	showing_throw = carrying
+	showing_sites = app.assign_role!=""
 	frontier = target
 	if mode=="road":
 		preview()
@@ -391,7 +398,34 @@ func draw_frontier():
 		draw_line(start,end,Color("2217128a"),3.2,true)
 		draw_line(start,end,Color("ffd07ecc"),1.4,true)
 
+func draw_throw():
+	var start = app.stage.point
+	var end = app.throw_target()
+	if behind(end):
+		return
+	var tint:Color = Color("7de0fc") if app.sim.land.height(end)<.12 else ui.HONEY
+	if end.distance_to(start)>.35:
+		for i in range(1,10):
+			var q:Vector2 = start.lerp(end,i*.1)
+			if not behind(q):
+				draw_circle(project(q),2.,tint,true,-1,true)
+	draw_arc(project(end),13.,0.,TAU,32,tint,2.,true)
+
 func _draw():
+	if showing_sites and app.assign_role!="":
+		var sim = app.sim
+		for b in sim.s.houses:
+			if not sim.settlers.opening(sim.s,b,app.assign_role,ui.person) or behind(b.p):
+				continue
+			var target = sim.land.world(b.p)+Vector3.UP*1.4
+			var center = get_global_transform().affine_inverse()*app.stage.camera.unproject_position(target)
+			draw_arc(center,22.,0.,TAU,36,Color("181006cc"),5.,true)
+			draw_arc(center,22.,0.,TAU,36,ui.HONEY,2.,true)
+			draw_circle(center,4.,ui.HONEY,true,-1,true)
+		return
+	if showing_throw and app.stage.valid:
+		draw_throw()
+		return
 	if frontier>=0:
 		draw_frontier()
 	if not panel or not panel.visible:

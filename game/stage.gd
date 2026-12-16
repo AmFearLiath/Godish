@@ -146,6 +146,7 @@ func start(terrain:Land):
 	throws.clear()
 	spirit.stop(self)
 	land = terrain
+	pigment = null
 	plants.clear()
 	if wilderness:
 		wilderness.queue_free()
@@ -184,7 +185,7 @@ func start(terrain:Land):
 var pigment
 var paint_revision := -1
 
-func rebuild(houses:Array):
+func rebuild(houses:Array,paint_only:=false):
 	for k in land.dirty:
 		if not chunks.has(k):
 			var part := MeshInstance3D.new()
@@ -198,7 +199,11 @@ func rebuild(houses:Array):
 		m.mesh = land.surface(k)
 		m.get_child(0).get_child(0).shape = m.mesh.create_trimesh_shape()
 	# Rebuild only the affected vegetation batches for a local brush stroke.
-	var regions = plants.keys() if houses.size()!=last_count or land.dirty.is_empty() or (road_map and road_map.revision!=road_revision) else land.dirty.keys()
+	var refresh_all:bool = houses.size()!=last_count or (road_map and road_map.revision!=road_revision) or (not paint_only and land.dirty.is_empty())
+	if pigment:
+		land.dirty.merge(pigment.dirty)
+		pigment.dirty.clear()
+	var regions = plants.keys() if refresh_all else land.dirty.keys()
 	land.dirty.clear()
 	for region in regions:
 		for key in plants.get(region,{}):
@@ -313,12 +318,15 @@ func animate(node:Node3D,m:Dictionary,dt:float):
 	var running:bool = m.state=="flee"
 	var walk:bool = m.state in ["walk","fetch","flee","seek"] or ((m.state.begins_with("life.") or m.state.begins_with("craft.")) and not m.path.is_empty())
 	var t:float = time*(12. if running else 6.7)+m.id
-	var swing := sin(t) if walk else 0.
+	var dancing:bool = m.state=="town.dance" and m.wait>0.
+	var swing := sin(t) if walk or dancing else 0.
 	var sleep:bool = m.state=="sleep"
 	var bob := -.009+.022*absf(swing)+.003*sin(t*.4)
+	if dancing:
+		bob += .13*maxf(0.,sin(t*2.))
 	var smooth_factor := 1.-exp(-dt*12)
 	body.position.y = lerpf(body.position.y,-.32 if sleep else bob,smooth_factor)
-	body.rotation.z = .016*sin(t*.5)+swing*.031
+	body.rotation.z = .016*sin(t*.5)+swing*(.18 if dancing else .031)
 	var bow := .39 if sleep else (.16 if running else 0.)
 	if m.state in ["pray","build","eat"]:
 		bow = .095+.051*sin(t)
@@ -327,20 +335,20 @@ func animate(node:Node3D,m:Dictionary,dt:float):
 		var s := i*2-1
 		var arm = body.get_child(i*2)
 		var leg = body.get_child(i*2+1)
-		var raised:bool = (m.state=="wave" and s==1) or m.state in ["joy","pray"]
+		var raised:bool = dancing or (m.state=="wave" and s==1) or m.state in ["joy","pray"]
 		var angle := 1.43+.28*sin(t+s*.71) if raised else .21+.031*sin(t*.54)
 		arm.rotation.z = lerpf(arm.rotation.z,s*angle,smooth_factor)
 		arm.rotation.x = lerpf(arm.rotation.x,-.89 if m.carry or m.state in ["eat","life.bring","craft.haul"] else (-.47 if raised else swing*s*.43),smooth_factor)
 		arm.get_child(0).rotation.z = lerpf(arm.get_child(0).rotation.z,s*1.03 if raised else 0.,smooth_factor)
 		arm.get_child(0).rotation.x = lerpf(arm.get_child(0).rotation.x,-.86 if raised or m.state=="eat" else (-.94 if m.carry or running else -.21),smooth_factor)
 		leg.rotation.x = lerpf(leg.rotation.x,-1.28 if sleep else -swing*s*.48,smooth_factor)
-		leg.get_child(0).rotation.x = lerpf(leg.get_child(0).rotation.x,1.55 if sleep else maxf(0,cos(t)*s)*.57*float(walk),smooth_factor)
+		leg.get_child(0).rotation.x = lerpf(leg.get_child(0).rotation.x,1.55 if sleep else maxf(0,cos(t)*s)*.57*float(walk or dancing),smooth_factor)
 	body.get_child(4).visible = m.carry or m.state in ["life.bring","craft.haul"]
 	body.get_child(4).mesh = meshes[("plum" if m.get("ingredient")=="plum" else "fruit") if m.state=="life.bring" else "wood"]
 	body.get_child(4).position = Vector3(0,1.04,.42)
 	body.get_child(4).scale = Vector3.ONE*.65
 	body.get_child(4).rotation.y = PI*.5
-	node.rotation.y = lerp_angle(node.rotation.y,m.angle,dt*9)
+	node.rotation.y = lerp_angle(node.rotation.y,.64*sin(t*.5) if dancing else m.angle,dt*9)
 
 var visitor:MeshInstance3D
 var centre:MeshInstance3D
@@ -450,11 +458,13 @@ func show_world(sim,dt:float,actor:String,tool:String,held:int,playing:bool,net)
 	weather.update(self,sim,dt)
 	beacon_at = sim.watch.tower(sim).get("p",Vector2.INF)
 	road_map = sim.roads
-	if pigment!=sim.ground or paint_revision!=sim.ground.revision:
+	var repaint:bool = pigment!=sim.ground or paint_revision!=sim.ground.revision
+	if repaint:
+		if pigment!=sim.ground:
+			last_count = -1
 		pigment = sim.ground
 		paint_revision = pigment.revision
 		soil.set_shader_parameter("cover_map",pigment.texture)
-		last_count = -1
 	soil.set_shader_parameter("routes",road_map.texture)
 	var coast = sim.s.coast
 	soil.set_shader_parameter("frontier",Vector3(Land.COASTS[coast.settled].x,Land.COASTS[coast.settled].y,sim.coast.RADIUS) if coast.settled<coast.opened else Vector3(99.,99.,0.))
@@ -462,10 +472,10 @@ func show_world(sim,dt:float,actor:String,tool:String,held:int,playing:bool,net)
 	var sites = plots.map(func(tree):return tree.p)
 	var dirty:bool = not land.dirty.is_empty() or sim.s.houses.size()+plots.size()!=last_count or sites!=last_sites or road_revision!=road_map.revision
 	wilderness.advance(self,sim,dt if playing else 0.,dirty)
-	if dirty:
+	if dirty or repaint:
 		if last_sites!=sites:
 			last_count = -1
-		rebuild(sim.s.houses+plots)
+		rebuild(sim.s.houses+plots,not dirty)
 		road_revision = road_map.revision
 		last_sites = sites
 	if not centre:
@@ -492,7 +502,7 @@ func show_world(sim,dt:float,actor:String,tool:String,held:int,playing:bool,net)
 	lamp.light_color = lamp.light_color.lerp(color,dt*4)
 	var a = sim.effective(sim.book.actions[tool])
 	ring.visible = playing and valid
-	eye.visible = ring.visible and (not spirit.active or held>=0)
+	eye.visible = ring.visible and sim.settlers.held<0 and (not spirit.active or held>=0)
 	lamp.visible = eye.visible
 	var planting:bool = a.get("context")=="plot"
 	ghost.visible = ring.visible and (a.type=="build" or planting)

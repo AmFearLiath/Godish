@@ -5,6 +5,7 @@ const SIDE = 256
 const COLORS = ["928879","dabc88","a59986","669043","bb903f","765034","b07749","797b77","a3663a","b795c2","3a6146","444956"]
 var mask := Image.create_empty(SIDE,SIDE,false,Image.FORMAT_R8)
 var texture := ImageTexture.create_from_image(mask)
+var dirty := {}
 var revision := 0
 var history := []
 var future := []
@@ -20,6 +21,10 @@ static func valid(data)->bool:
 
 func load_mask(data:PackedByteArray):
 	mask.set_data(SIDE,SIDE,false,Image.FORMAT_R8,data)
+	dirty.clear()
+	for z in 8:
+		for x in 8:
+			dirty[Vector2i(x,z)] = true
 	texture.update(mask)
 	last = Vector2.INF
 	revision += 1
@@ -59,13 +64,18 @@ func paint(sim,p:Vector2,id:int,radius:float,begin:bool)->String:
 	var lo := Vector2i((last.min(end)-Vector2.ONE*r).floor().max(Vector2.ZERO))
 	var hi := Vector2i((last.max(end)+Vector2.ONE*r).ceil().min(Vector2.ONE*SIDE))
 	var ink := Color(float(id)/255.,0,0)
+	var changed := false
 	for y in range(lo.y,hi.y):
 		for x in range(lo.x,hi.x):
 			var q := Vector2(x+.5,y+.5)
 			var nearest := last if last==end else Geometry2D.get_closest_point_to_segment(q,last,end)
-			if q.distance_squared_to(nearest)<=r*r:
+			if q.distance_squared_to(nearest)<=r*r and mask.get_pixel(x,y).r8!=id:
 				mask.set_pixel(x,y,ink)
+				dirty[Vector2i(x/32,y/32)] = true
+				changed = true
 	last = end
+	if not changed:
+		return ""
 	texture.update(mask)
 	revision += 1
 	return ""

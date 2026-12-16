@@ -14,6 +14,7 @@ const ROUTES = {
 	"council":["c.adopt","c.seal","c.next"],
 	"festival":["c.festival"],
 	"palette":[],
+	"roster":["town.arrive"],
 	"haven":["town.arrive","town.home","town.job","town.drop","town.splash","town.shift","town.nap","town.dance","town.tax"],
 	"farm":["town.holm","town.feed","town.egg"],
 	"wild":["wild.grow","wild.moved","wild.wood","wild.stone","wild.erase"],
@@ -174,7 +175,9 @@ func trial(book,id:String):
 	var key := "gift"
 	if a.get("context") in ["course","ship"]:
 		key = "voyage/0"
-	elif "invite" in a.effects:
+	elif id=="core:coop":
+		key = "farm"
+	elif id=="core:trough" or "invite" in a.effects:
 		key = "kitchen"
 	elif "sow" in a.effects or "appoint" in a.effects:
 		key = "orchard"
@@ -187,6 +190,15 @@ func trial(book,id:String):
 		return null
 	sim.s.wood = 9999.
 	sim.s.players.host.e = sim.cfg.cap
+	if id=="core:coop":
+		sim.s.watch.won = 2
+		sim.settlers.voyage(sim)
+		if sim.act("host","town.feed",Vector2.ZERO,sim.s.houses.back().id)!="":
+			return null
+		sim.spawn("fruit",Vector2(3,0))
+	elif id=="core:trough":
+		sim.s.watch.won = 1
+		sim.spawn("fruit",Vector2(3,0))
 	unlock(sim,"*")
 	if "sow" in a.effects and sim.act("host","core:patron",sim.s.folk[0].p,0)!="":
 		return null
@@ -208,6 +220,9 @@ func open_scene(app,id:String):
 		"storm": app.equip("core:boo")
 		"visit": app.ui.show_page("rights")
 		"mail": app.stage.aim = s.post.p
+		"roster":
+			app.ui.person = s.folk.size()-1
+			app.ui.show_page("island")
 		"palette":
 			app.equip("core:up")
 			app.ui.hud.works.toggle_paint()
@@ -330,6 +345,8 @@ func prepare(book,key:String):
 	if not build(sim,sim.watch.TOWER,Vector2(0,10)):
 		return null
 	s.hour = .15
+	if id=="roster":
+		return roster(sim)
 	if id=="farm":
 		s.watch.won = 1
 		s.shards = 3
@@ -389,6 +406,55 @@ func prepare(book,key:String):
 	if id=="dark":
 		s.watch.fuel = 1.
 		sim.watch.pilot(sim,"host",sim.watch.next_target(s.watch))
+	return sim
+
+# A late campaign fixture. Build real workplaces and beds, then stage the
+# completed journeys and past suppers. The last arrival still uses island time.
+func roster(sim):
+	var s = sim.s
+	s.wood = 500.
+	if not seventh(sim,true):
+		return null
+	for i in 1500:
+		sim.tick(.1)
+		if s.seat.phase=="ready":
+			break
+	if s.seat.phase!="ready":
+		return null
+	s.watch.won = 5
+	s.post.index = 3
+	sim.settlers.voyage(sim)
+	for p in [Vector2(4,-3),Vector2(-4,3),Vector2(4,3),Vector2(0,-5),Vector2(0,5)]:
+		if not build(sim,"core:hut",p):
+			return null
+	for plan in ["core:trough","core:coop"]:
+		var placed := false
+		for i in 48:
+			var spot := Vector2.RIGHT.rotated(i*TAU/48.)*7.5
+			if sim.foundation(spot) and build(sim,plan,spot):
+				placed = true
+				break
+		if not placed:
+			return null
+	sim.act("host","town.job",Vector2.ZERO,1,{house=s.houses[-2].id})
+	sim.act("host","town.job",Vector2.ZERO,2,{house=s.houses[-1].id})
+	for delay in [110,360]:
+		sim.spawn("fruit",Vector2(2,1))
+		if sim.act("host","town.feed",Vector2.ZERO,s.houses[-2].id)!="":
+			return null
+		for i in delay:
+			sim.tick(.1)
+	for i in range(s.life.meals,24):
+		s.life.people[i%6].ate += 1
+		s.life.people[(i+1)%6].cooked += 1
+		s.life.meals += 1
+	while s.folk.size()<sim.book.names.size()-1:
+		if sim.settlers.goal(sim)!="town.coming":
+			return null
+		s.town.next = s.time
+		sim.settlers.invite(sim)
+	s.town.next = s.time+5.
+	s.hour = .16
 	return sim
 
 func delivery(sim,id:String):

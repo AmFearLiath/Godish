@@ -840,11 +840,21 @@ func check_haven(app):
 		var mill = sim.s.houses.back()
 		await tap(ui.inspection.controls[mill.id])
 		check(m.get("job")==mill.id,"assign workplace in card")
+		check(get_viewport().get_visible_rect().encloses(ui.inspection.get_global_rect()),"workplace card fits")
+		await workshot("haven-job")
 		await tap(ui.inspection.controls.home)
 		var hut = sim.s.houses[0]
 		await tap(ui.inspection.controls[hut.id])
 		check(m.get("home")==hut.id,"assign home in card")
-		ui.back()
+		ui.inspection.assign(-1)
+		await tap(ui.inspection.controls.map)
+		await get_tree().process_frame
+		check(app.assign_role=="home","map picker marks cottages")
+		await workshot("haven-map")
+		var place = stage.camera.unproject_position(sim.land.world(hut.p)+Vector3.UP*1.4)
+		click(place,true)
+		click(place,false)
+		check(app.assign_role=="" and m.get("home")==hut.id,"assign marked cottage by clicking the roof")
 	await get_tree().create_timer(.15).timeout
 	click(here,true)
 	var motion := InputEventMouseMotion.new()
@@ -855,6 +865,22 @@ func check_haven(app):
 	await get_tree().create_timer(.16).timeout
 	click(motion.position,false)
 	check(m.p.distance_to(dest)<.2 and sim.settlers.held==-1,"slow release places resident")
+	for i in 7:
+		sim.tick(.1)
+	m.p = sim.land.safe(Vector2(11,2))
+	m.links.host.last = -100.
+	m.carry = false
+	sim.react(m,"idle",0.)
+	stage.aim = Vector2(14,2)
+	stage.distance = 25.
+	await get_tree().create_timer(.3).timeout
+	here = stage.camera.unproject_position(sim.land.world(m.p)+Vector3.UP*1.04)
+	click(here,true)
+	motion.position = stage.camera.unproject_position(sim.land.world(Vector2(16,2)))
+	get_viewport().push_input(motion,true)
+	click(motion.position,false)
+	check(sim.settlers.held==-1 and m.links.host.memory=="town.splash" and sim.land.walk(m.p),"flick past shoreline and return to land")
+	await workshot("haven-throw")
 	press_key(KEY_I)
 	await workshot("haven-island")
 	ui.back()
@@ -887,7 +913,7 @@ func check_haven(app):
 	ui.house_id = trough.id
 	ui.show_page("inspect")
 	await tap(ui.inspection.controls.feed)
-	check(sim.s.town.friend>=0,"feed from trough card")
+	check(sim.s.town.friend>=0 and get_viewport().get_visible_rect().encloses(ui.inspection.get_global_rect()),"feed from trough card")
 	await workshot("haven-feed")
 	ui.back()
 	check(sim.act("host","watch.start",Vector2.ZERO)=="","farm voyage")
@@ -913,8 +939,52 @@ func check_haven(app):
 	ui.show_page("game")
 	await get_tree().create_timer(.3).timeout
 	await workshot("haven-farm")
+	check(app.workshop.command(app,"scenario","roster"),"load late village in F3")
+	await get_tree().process_frame
+	await get_tree().process_frame
+	if ui.page=="island":
+		check(ui.ledger.rows.size()==17 and ui.person==16,"late roster scrolls to the selected villager")
+		await workshot("haven-roster")
+		ui.back()
+		for i in 65:
+			app.sim.tick(.1)
+		check(app.sim.s.folk.size()==18,"final arrival in workshop")
+		ui.person = 17
+		ui.show_page("island")
+		await get_tree().process_frame
+		await get_tree().process_frame
+		var last = ui.ledger.rows[17]
+		check(get_viewport().get_visible_rect().encloses(last.get_global_rect()) and last.get_global_rect().intersects(last.get_parent().get_parent().get_global_rect()),"last resident reachable in ledger")
+		await workshot("haven-full")
+		ui.back()
+		app.choose("core:hand")
+		await check_quick_harvest(app)
 	check(app.book.missing.is_empty(),"settlement translations "+str(app.book.missing))
 	app.end_lab()
+
+func check_quick_harvest(app):
+	check(app.workshop.command(app,"scenario","wild"),"quick harvest scenario")
+	app.choose("core:hand")
+	app.rate = 0.
+	var sim = app.sim
+	var stage = app.stage
+	var p := Vector2(4,1)
+	var id = sim.s.wild.next
+	sim.act("host","core:rocks",p,-1,{radius=.4})
+	for i in 25:
+		sim.tick(.1)
+	stage.aim = p
+	stage.distance = 12.
+	stage.pitch = 1.
+	await get_tree().create_timer(.25).timeout
+	var event := InputEventMouseButton.new()
+	event.button_index = MOUSE_BUTTON_LEFT
+	event.ctrl_pressed = true
+	event.pressed = true
+	event.position = stage.camera.unproject_position(sim.land.world(p)+Vector3.UP*.25)
+	get_viewport().push_input(event,true)
+	click(event.position,false)
+	check(sim.s.wild.stone==1 and sim.wild.get_object(sim,id).is_empty() and stage.wilderness.held<0,"Ctrl-click crushes instead of picking up")
 
 func check_wild(app):
 	app.start_lab()

@@ -3576,8 +3576,8 @@
 		"en": "Build a cottage (+2) or upgrade one (+1)."
 	},
 	"town.meal": {
-		"de": "Serviere ein Essen in der Dorfküche (L).",
-		"en": "Serve a meal in the village kitchen (L)."
+		"de": "Öffne eine Küche in einer Hütte (L) und serviere ein Essen.",
+		"en": "Open a kitchen in a cottage (L) and serve a meal."
 	},
 	"town.rescue": {
 		"de": "Eine Rettungsfahrt bringt jemanden nach Hause (J).",
@@ -3696,8 +3696,8 @@
 		"en": "Release to place   ·   Flick to throw   ·   Esc to cancel"
 	},
 	"town.hen": {
-		"de": "Hilde   ·   {name}   ·   {n} Eier",
-		"en": "Hilde   ·   {name}   ·   {n} eggs"
+		"de": "Hilde · {name} · Eier {n}",
+		"en": "Hilde · {name} · Eggs {n}"
 	},
 	"lab.haven": {
 		"de": "Dorf und Dienste",
@@ -3882,5 +3882,109 @@
 	"town.mail": {
 		"de": "Schließe alle drei Postreisen ab.",
 		"en": "Complete all three mail routes."
+	},
+	"lab.roster": {
+		"de": "Die letzte freie Matratze",
+		"en": "The last free mattress"
+	},
+	"lab.desc.roster": {
+		"de": "17 Bewohner, sieben Hütten und noch ein freies Bett. Lass die Uhr laufen und prüfe unter I die letzte Ankunft, Berufe und Hof.",
+		"en": "17 residents, seven cottages and a vacant bed. Let time pass and check the last arrival, jobs and farm under I."
+	},
+	"town.again": {
+		"de": "Füttere Hilde wieder für ein weiteres Frühstück.",
+		"en": "Feed Hilde again for another breakfast."
+	},
+	"town.cook": {
+		"de": "Kein Bett in der Küche. Stelle eine Hütte fertig.",
+		"en": "No bed for the cook. Finish a cottage."
+	},
+	"town.wait": {
+		"de": "Schließe die Karte. Hilde braucht noch {n} s.",
+		"en": "Close the card. Hilde needs {n} more seconds."
+	},
+	"town.emptyHome": {
+		"de": "Baue zuerst eine Hütte (B).",
+		"en": "Build a cottage first (B)."
+	},
+	"town.emptyJob": {
+		"de": "Errichte einen Betrieb, etwa eine Mühle (B).",
+		"en": "Build a workplace such as a mill (B)."
+	},
+	"town.duty": {
+		"de": "Jede Schicht zieht die nächste Produktion um 5 s vor.",
+		"en": "Each shift brings the next production cycle 5 s closer."
+	},
+	"town.poultry": {
+		"de": "Tierpflege. Jede Schicht verkürzt die Wartezeit aufs Ei um 4 s.",
+		"en": "Animal care. Each shift shortens the wait for an egg by 4 s."
+	},
+	"town.keeper": {
+		"de": "Tierpflege. Beim ersten Füttern bindet sich Hilde an diese Person.",
+		"en": "Animal care. Hilde will bond with this keeper at her first feeding."
+	},
+	"town.service": {
+		"de": "Dienst am Dorf. Eine Schicht gibt 8 Ausdauer und 1 Essenz.",
+		"en": "Village service. A shift restores 8 stamina and 1 essence."
+	},
+	"town.sleep": {
+		"de": "Bevorzugtes Bett bei Erschöpfung.",
+		"en": "Preferred bed when exhausted."
+	},
+	"town.founder": {
+		"de": "Drei Gründer schlafen am Dorfplatz. Jede Hütte bietet zwei Betten, Stufe II ein drittes.",
+		"en": "Three founders camp at the square. Each cottage offers two beds, with a third at tier II."
+	},
+	"town.favorite": {
+		"de": "Lieblingsarbeit   ·   {site}",
+		"en": "Favourite workplace   ·   {site}"
+	},
+	"town.faster": {
+		"de": "Lieblingsarbeit. Nächste Schicht schon nach 15 statt 19 Sekunden.",
+		"en": "Favourite workplace. Next shift in 15 seconds instead of 19."
+	},
+	"town.familiar": {
+		"de": "Lerne zwei Bewohner kennen. Gib ihnen mit der Hand einen Apfel.",
+		"en": "Befriend two villagers. Give them an apple with the hand."
+	},
+	"town.lunch": {
+		"de": "Ein Küchenplatz fehlt. Baue eine Hütte (B).",
+		"en": "No room for a kitchen. Build a cottage (B)."
+	},
+	"town.welcome": {
+		"de": "Die Rettung für Yrsa ist vorbereitet. Schließe eine Fahrt ab (J).",
+		"en": "Yrsa is expected. Complete a rescue (J)."
+	},
+	"town.dinner": {
+		"de": "Lass die Küche mit Yrsa teilen (L).",
+		"en": "Let the kitchen share a meal with Yrsa (L)."
+	},
+	"town.holding": {
+		"de": "Beschäftigt. Nach dem Dienst ist wieder Zeit für Erlasse.",
+		"en": "Busy. Decrees are available after this duty."
+	},
+	"town.working": {
+		"de": "Schicht alle {n} s",
+		"en": "Shifts every {n} s"
+	},
+	"town.map": {
+		"de": "Auf Karte wählen",
+		"en": "Pick on map"
+	},
+	"town.map.home": {
+		"de": "{name} · Wähle eine markierte Hütte   ·   Esc abbrechen",
+		"en": "{name} · Pick a marked cottage   ·   Esc to cancel"
+	},
+	"town.map.job": {
+		"de": "{name} · Wähle einen markierten Betrieb   ·   Esc abbrechen",
+		"en": "{name} · Pick a marked workplace   ·   Esc to cancel"
+	},
+	"town.chosen": {
+		"de": "{name}   ·   {site}",
+		"en": "{name}   ·   {site}"
+	},
+	"town.wrong": {
+		"de": "Wähle ein Gebäude mit goldenem Ring.",
+		"en": "Choose a building with a gold ring."
 	}
 }

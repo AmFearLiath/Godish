@@ -126,7 +126,7 @@ func update(stage,sim,dt:float):
 	if marker.visible:
 		marker.position = Vector3(w.port.x,.21,w.port.y)
 	var pos:Vector2 = motion.point
-	ship.visible = w.mode=="active" or (w.mode=="home" and sim.land.height(w.ship)<0)
+	ship.visible = w.mode in ["active","home"]
 	if ship.visible:
 		afloat(ship,pos,t,wind)
 		ship.rotation.y = motion.heading

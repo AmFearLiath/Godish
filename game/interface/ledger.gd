@@ -101,7 +101,7 @@ func island():
 		ui.label(row,t(stat[0])+"   "+str(stat[1]),18,ui.HONEY)
 	ui.rule(list)
 	var town = app.sim.settlers
-	ui.left(ui.caps(list,town.census(app.sim),15,ui.HONEY))
+	ui.left(ui.caps(list,town.census(app.sim),15,ui.HONEY)).tooltip_text = t("town.founder")
 	ui.paragraph(list,town.report(app.sim),513,16,ui.CREAM)
 	if town.goal(app.sim)!=town.farm_goal(app.sim):
 		ui.paragraph(list,t(town.farm_goal(app.sim)),513,15,ui.MINT)
@@ -120,7 +120,12 @@ func island():
 	for m in s.folk:
 		var b = ui.row_button(residents,"f" if m.state=="flee" else "b",app.book.names[m.id]+"    ·    "+t(m.state),choose.bind(m.id))
 		rows[m.id] = b
-	roster.ensure_control_visible.call_deferred(rows[ui.person])
+	reveal_resident.call_deferred(roster,rows[ui.person])
+
+func reveal_resident(roster,selected):
+	await get_tree().process_frame
+	if is_visible_in_tree() and is_instance_valid(selected):
+		roster.ensure_control_visible(selected)
 
 func find_hen():
 	locate(app.stage.wilderness.fauna.animals[8].p)

@@ -1,6 +1,11 @@
 extends RefCounted
 
 const HOLM = preload("res://land.gd").HOLM
+# Stable resident IDs match the portrait and dialogue indices.
+const FAVORITES = ["core:herbs","core:trough","core:forge","core:school","core:mill","core:garden",
+	"watch:beacon","core:yard","watch:beacon","core:herbs","core:school","core:shrine",
+	"core:yard","core:mill","core:forge","core:coop","core:shrine","core:baths"]
+const SERVICE = ["core:school","core:herbs","core:forge","watch:beacon","core:trough"]
 const SHIFTS = ["town.nap","town.shift","town.dance","town.tax"]
 var held := -1
 
@@ -25,22 +30,27 @@ func opening(s,b,role:String,who:int)->bool:
 			count += 1
 	return count<(beds(b) if role=="home" else 1)
 
+func meal_goal(sim)->String:
+	if sim.village.homes(sim.s).is_empty():
+		return "town.lunch"
+	return "town.familiar" if sim.village.known(sim.s)<2 else "town.meal"
+
 func goal(sim)->String:
 	var s = sim.s
 	var n:int = s.folk.size()
 	if n>=sim.book.names.size():
 		return "town.full"
 	if n==6:
-		return "town.seventh"
+		return "town.welcome" if s.seat.phase=="sent" else "town.seventh"
+	if s.seat.phase=="guest":
+		return "town.dinner"
 	if n>=capacity(sim):
 		return "town.room"
 	if n==4 and not s.life.meals and not s.post.index:
-		return "town.meal"
+		return meal_goal(sim)
 	if n==5 and not s.watch.won:
 		return "town.rescue"
 	if n>=7:
-		if s.seat.phase!="ready":
-			return "seat.supper"
 		var level := n-7
 		if s.watch.won<2+level/3:
 			return "town.sea"
@@ -105,7 +115,7 @@ func reason(sim,m,id:String)->String:
 	if id=="town.tax" and (sim.s.watch.won<1 or sim.s.players.host.e>=sim.cfg.cap):
 		return "town.levy"
 	if id=="town.dance" and not sim.s.life.meals:
-		return "town.meal"
+		return meal_goal(sim)
 	if m.get("orders",0.)>sim.s.time:
 		return "craft.cool"
 	return ""
@@ -128,7 +138,6 @@ func order(sim,actor:String,id:String,p:Vector2,index:int,options:Dictionary)->S
 		if dest!=-1 and (not b or not opening(s,b,role,index)):
 			return "town.occupied"
 		m[role] = dest
-		m.shift_at = 0.
 		sim.event(id,m.p,actor,index)
 		return ""
 	if id not in SHIFTS and id!="town.drop":
@@ -162,7 +171,7 @@ func order(sim,actor:String,id:String,p:Vector2,index:int,options:Dictionary)->S
 				if other.id!=index and other.p.distance_to(m.p)<4.:
 					other.energy = minf(100.,other.energy+7.)
 					sim.village.shift(s,other.id,index,1)
-			sim.react(m,"joy",4.)
+			sim.react(m,"town.dance",4.)
 		"town.tax":
 			s.players.host.e = minf(sim.cfg.cap,s.players.host.e+6.)
 			m.links.host.f = minf(100.,m.links.host.f+8.)
@@ -172,6 +181,16 @@ func order(sim,actor:String,id:String,p:Vector2,index:int,options:Dictionary)->S
 	sim.belief.review(actor)
 	sim.event(id,m.p,actor,index)
 	return ""
+
+func interval(m,b)->int:
+	return 15 if b.plan==FAVORITES[m.id] else 19
+
+func benefit(b)->String:
+	match b.plan:
+		"core:hut": return "town.sleep"
+		"core:coop": return "town.poultry"
+		"core:trough": return "town.keeper"
+	return "town.service" if b.plan in SERVICE else "town.duty"
 
 func work(sim,m)->bool:
 	if m.get("job",-1)<0 or m.get("shift_at",0.)>sim.s.time:
@@ -184,11 +203,11 @@ func work(sim,m)->bool:
 			return true
 		m.shift_at = sim.s.time+10.
 		return false
-	m.shift_at = sim.s.time+19.
-	b.clock += 5.
+	m.shift_at = sim.s.time+interval(m,b)
+	b.clock = minf(99.,b.clock+5.)
 	if b.plan=="core:coop" and sim.s.town.due>sim.s.time:
 		sim.s.town.due = maxf(sim.s.time,sim.s.town.due-4.)
-	if b.plan in ["core:school","core:herbs","core:forge","watch:beacon","core:trough"]:
+	if b.plan in SERVICE:
 		m.energy = minf(100.,m.energy+8.)
 		sim.s.players.host.e = minf(sim.cfg.cap,sim.s.players.host.e+1.)
 	sim.react(m,"build",2.)
@@ -212,7 +231,7 @@ func farm_goal(sim)->String:
 	if not s.watch.won:
 		return "town.begin"
 	if not s.life.meals:
-		return "town.meal"
+		return meal_goal(sim)
 	if not s.town.holm:
 		return "town.chart"
 	if not sim.craft.has(s,"core:trough"):
@@ -221,8 +240,10 @@ func farm_goal(sim)->String:
 		return "town.coop"
 	if s.town.due>0.:
 		if not sim.village.homes(s):
-			return "town.room"
+			return "town.cook"
 		return "town.nest"
+	if s.town.eggs>0:
+		return "town.again"
 	return "town.more" if s.town.feeds==1 else "town.first"
 
 func feed(sim,index:int)->String:
@@ -231,7 +252,7 @@ func feed(sim,index:int)->String:
 	if not b or b.plan!="core:trough" or b.progress<1. or s.town.due>0.:
 		return "locked"
 	if not s.life.meals:
-		return "town.meal"
+		return meal_goal(sim)
 	var fruit = s.items.filter(func(x):return x.kind=="fruit" and x.id not in sim.locks and not sim.village.reserved(s,x.id))
 	if not fruit:
 		return "town.fruit"

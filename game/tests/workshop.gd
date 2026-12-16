@@ -20,10 +20,19 @@ func _initialize():
 	check(book.start(assets),"workshop catalog")
 	var lab = preload("res://workshop.gd").new()
 	coverage(lab)
+	growth(lab)
+	surfaces(lab)
+	hills(lab)
+	flock(lab)
 	var scenarios = lab.cases(book)
 	for key in scenarios:
 		var sim = lab.prepare(book,key)
 		check(sim and sim.s.test and Archive.valid(Archive.snapshot(sim),book),"scenario "+key)
+		if sim and key=="roster":
+			check(sim.s.folk.size()==17 and sim.settlers.capacity(sim)==18,"late village with one free bed")
+			for i in 400:
+				sim.tick(.1)
+			check(sim.s.folk.size()==18 and sim.settlers.goal(sim)=="town.full" and Archive.restore(Archive.snapshot(sim),book)!=null,"all eighteen residents survive a save")
 		if sim and key=="wild":
 			landscape(sim)
 		if sim and key=="hamlet":
@@ -53,6 +62,159 @@ func _initialize():
 	check(book.missing.is_empty(),"no missing keys")
 	print("RESULT ",failures)
 	quit(failures)
+
+func growth(lab):
+	var sim = lab.prepare(book,"blank")
+	var s = sim.s
+	var p := Vector2.ZERO
+	check(s.folk.size()==3 and sim.settlers.capacity(sim)==3 and sim.settlers.goal(sim)=="town.room","three founders and a visible housing goal")
+	s.wood = 150.
+	check(lab.build(sim,"core:hut",Vector2(-4,-3)),"first cottage")
+	for i in 30:
+		sim.tick(.1)
+	var hut = s.houses.front()
+	check(s.folk.size()==4 and s.folk[3].home==hut.id and sim.settlers.goal(sim)=="town.meal","Runa takes first vacant bed")
+	check(sim.act("host","town.home",p,0,{house=hut.id})=="" and sim.act("host","town.home",p,1,{house=hut.id})=="town.occupied","respect two beds")
+	sim.admin("host","b",12)
+	check(sim.act("host","life.open",p,hut.id)=="","open founder kitchen")
+	for i in 1400:
+		sim.tick(.1)
+		if s.folk.size()==5:
+			break
+	check(s.life.meals>0 and s.folk.size()==5 and sim.settlers.goal(sim)=="town.room","first meal brings fifth villager")
+	check(lab.build(sim,sim.watch.TOWER,Vector2(0,10)) and sim.act("host","craft.improve",p,hut.id)=="","upgrade grants a third bed")
+	check(sim.settlers.goal(sim)=="town.rescue" and rescue(sim),"first rescue completes")
+	for i in 340:
+		sim.tick(.1)
+	check(s.folk.size()==6 and s.watch.won==1 and s.seat.phase=="free","rescued sixth settler, seventh remains reserved")
+	var tower = sim.watch.tower(sim)
+	check(sim.act("host","town.job",p,0,{house=tower.id})=="" and sim.act("host","town.job",p,1,{house=tower.id})=="town.occupied","one worker per site")
+	sim.belief.join("guest")
+	check(sim.act("guest","town.home",p,0,{house=-1})=="denied" and sim.act("guest","town.drop",p,0)=="denied","guest cannot move villagers")
+	var worker = s.folk[0]
+	check(sim.settlers.FAVORITES.size()==book.names.size() and sim.settlers.interval(worker,tower)==19 and sim.settlers.interval({id=6},tower)==15,"favorite work shortens shifts")
+	var copy = Archive.restore(Archive.snapshot(sim),book)
+	check(copy and copy.s.folk[0].job==tower.id and copy.s.folk[0].home==hut.id,"assignments survive reload")
+	check(sim.recycle("host",tower.p)=="" and s.folk[0].get("job",-1)==-1,"demolition releases worker")
+	var old = Archive.snapshot(sim)
+	old.state.schema = 10
+	old.state.erase("town")
+	old.erase("paint")
+	check(Archive.restore(old,book).s.folk.size()==6 and old.state.schema==10,"format 10 keeps founders")
+	var island = lab.prepare(book,"haven")
+	var m = island.s.folk[0]
+	m.carry = false
+	island.react(m,"idle",0.)
+	m.links.host.last = -100.
+	m.energy = 80.
+	check(island.act("host","town.drop",Vector2(29,0),0)=="" and island.land.walk(m.p) and m.energy==58. and m.links.host.memory=="town.splash","water landing and swim to shore")
+	check(island.act("host","town.drop",p,0)=="town.busy","cannot throw twice in flight")
+	for i in 29:
+		island.tick(.1)
+	check(island.act("host","town.nap",p,0)=="" and m.state=="sleep" and island.act("host","town.nap",p,0)=="craft.cool","decree and cooldown")
+	var early = lab.prepare(book,"blank")
+	var leader = early.s.folk[0]
+	check(early.act("host","town.tax",p,0)=="craft.first","tax held back at founding")
+	early.s.wood = 90.
+	check(lab.build(early,"core:hut",Vector2(-4,-3)) and early.act("host","core:mill",Vector2(4,3))=="","prepare construction shift")
+	leader.energy = 80.
+	leader.carry = false
+	check(early.act("host","town.shift",p,0)=="" and leader.rush>early.s.time and leader.energy==60.,"shift trades stamina for speed")
+	early.s.watch.won = 1
+	early.s.players.host.e = 40.
+	early.s.folk[1].carry = false
+	check(early.act("host","town.tax",p,1)=="" and early.s.players.host.e==46. and early.s.folk[1].links.host.f>=8.,"tax has social cost")
+
+func rescue(sim)->bool:
+	var w = sim.s.watch
+	if sim.act("host","watch.start",Vector2.ZERO)!="":
+		return false
+	for i in 2400:
+		if w.mode=="home":
+			return true
+		if w.course.is_empty() and sim.watch.pilot(sim,"host",sim.watch.next_target(w))!="":
+			return false
+		if w.fuel<=0 and sim.act("host","watch.logs",Vector2.ZERO)!="":
+			return false
+		sim.tick(.1)
+	return false
+
+func flock(lab):
+	var sim = lab.prepare(book,"farm")
+	var p := Vector2.ZERO
+	var trough = sim.s.houses.back()
+	var t = sim.s.town
+	check(sim.act("host","town.job",p,1,{house=trough.id})=="" and sim.act("host","town.feed",p,trough.id)=="" and t.friend==1,"keeper bonds with Hilde")
+	check("core:coop" not in sim.s.players.host.known and sim.act("host","watch.start",p)=="" and sim.act("host","watch.abort",p)=="" and not t.holm,"aborting does not reveal shoal")
+	check(rescue(sim) and t.holm and sim.land.walk(sim.settlers.HOLM) and "core:coop" in sim.s.players.host.known,"second rescue opens Hen Shoal")
+	check(lab.build(sim,"core:coop",Vector2(4,2)),"henhouse completed")
+	sim.spawn("fruit",p)
+	check(sim.act("host","town.feed",p,trough.id)=="" and sim.act("host","town.feed",p,trough.id)=="locked","one apple per laying cycle")
+	var dancer = sim.s.folk.filter(func(person):return sim.settlers.available(sim,person)).front()
+	var witness = sim.s.folk[(dancer.id+1)%sim.s.folk.size()]
+	sim.react(dancer,"idle",0.)
+	dancer.carry = false
+	witness.p = dancer.p
+	witness.energy = 40.
+	check(sim.act("host","town.dance",p,dancer.id)=="" and witness.energy==47. and dancer.state=="town.dance","dance refreshes witnesses")
+	var copy = Archive.restore(Archive.snapshot(sim),book)
+	check(copy and copy.s.town==t,"nest timer and friendship saved")
+	for i in 380:
+		copy.tick(.1)
+	check(copy.s.town.eggs==1 and copy.s.town.bed==sim.s.houses[0].id and copy.s.events.any(func(e):return e.kind=="town.egg"),"first egg in cook's bed")
+	var bad = Archive.snapshot(copy)
+	bad.state.town.friend = 500
+	check(not Archive.valid(bad,book),"unknown keeper rejected")
+
+func surfaces(lab):
+	var sim = lab.prepare(book,"palette")
+	var ground = sim.ground
+	var p := Vector2(3,3)
+	var before = sim.land.heights.duplicate()
+	for i in ground.COLORS.size():
+		check(ground.paint(sim,p,i,.6,true)=="" and ground.sample(p)==i,"surface "+str(i))
+	check(ground.paint(sim,p,0,.5,true)=="" and ground.restore(false) and ground.sample(p)==11 and ground.restore(true) and ground.sample(p)==0,"eraser and stroke undo redo")
+	ground.paint(sim,p,9,.5,true)
+	ground.paint(sim,-p,9,.5,false)
+	var copy = Archive.restore(Archive.snapshot(sim),book)
+	check(copy and copy.ground.sample(Vector2.ZERO)==9 and copy.land.heights==before,"continuous painted stroke preserves elevation")
+	var bad = Archive.snapshot(sim)
+	bad.paint[4] = 128
+	check(not Archive.valid(bad,book),"bad ground rejected")
+	var blank = lab.prepare(book,"blank")
+	check(blank.ground.paint(blank,p,7,.6,true)=="locked" and blank.ground.paint(blank,p,11,.6,true)=="locked","late surfaces locked at founding")
+	var wild = lab.prepare(book,"wild")
+	var id = wild.s.wild.next
+	check(wild.act("host","core:rocks",p,-1,{radius=.4})=="","first boulder")
+	wild.tick(.2)
+	check(wild.act("host","core:rocks",p+Vector2(.8,0),-1,{radius=.4})=="" and wild.s.wild.next==id+2,"place adjacent boulders")
+	wild.tick(.2)
+	check(wild.act("host","core:rocks",p,-1,{radius=.4})=="wild.site","prevent direct overlap")
+
+func hills(lab):
+	var sim = lab.prepare(book,"wild")
+	var land = sim.land
+	var point := Vector2(4,4)
+	var c = land.cell(point)
+	for y in range(-4,5):
+		for x in range(-6,7):
+			land.heights[(c.y+y)*(land.N+1)+c.x+x] = 1.+clampf(x*.71,0.,2.84)
+	land.refresh()
+	var pts := PackedVector2Array([point-Vector2(2,0),point+Vector2(1,0),point+Vector2(2.5,0)])
+	var before = land.heights.duplicate()
+	check(not land.walk(pts[1]) and not sim.roads.path(sim,pts).is_empty() and before==land.heights,"preview over grade leaves terrain untouched")
+	check(sim.act("host","core:trail",point,-1,{points=pts})=="" and land.walk(pts[1]) and land.heights!=before,"confirmed road grades shoulders and opens slope")
+	var saved = Archive.restore(Archive.snapshot(sim),book)
+	check(saved and saved.land.walk(pts[1]),"ramp survives loading")
+	check(not sim.s.roads.is_empty() and sim.act("host","core:trail",point,sim.s.roads[0].id,{erase=true})=="" and not land.walk(pts[1]),"remove steep road closes ramp")
+	var port = lab.prepare(book,"farm")
+	port.land.heights.fill(1.)
+	port.land.refresh()
+	port.adapt("host",false)
+	check(port.act("host","watch.start",Vector2.ZERO)=="" and port.s.watch.port.length()>=33. and rescue_course(port),"ship can leave an entirely raised coast")
+
+func rescue_course(sim)->bool:
+	return sim.watch.pilot(sim,"host",sim.watch.next_target(sim.s.watch))=="" and not sim.s.watch.course.is_empty()
 
 func landscape(sim):
 	var w = sim.s.wild
@@ -168,6 +330,10 @@ func coverage(lab):
 	for id in book.actions:
 		check(lab.TOOLS.has(book.actions[id].type) and lab.unlock(sim,id) and id in sim.s.players.host.known,"admin access "+id)
 		var world = lab.trial(book,id)
+		if id=="core:coop":
+			check(world and world.s.town.holm and world.s.town.feeds==1,"coop trial includes Hilde and shoal")
+		if id=="core:trough":
+			check(world and world.s.life.meals>0 and world.s.watch.won>0,"trough trial after dinner and rescue")
 		check(world and world.s.test and id in world.s.players.host.known and Archive.valid(Archive.snapshot(world),book),"playable tool scene "+id)
 	var routes := {}
 	for key in lab.ROUTES:
@@ -196,7 +362,7 @@ func coverage(lab):
 				var id = hit.get_string(1)
 				if id!="orch." and not routes.has(id):
 					missing.append(file+" "+id)
-	for event in sim.hearth.ORDERS+["watch.logs","watch.spark","orch.fruit","orch.wood","orch.plum","craft.gift","craft.teach","craft.heal","craft.improve","craft.move","craft.reserve","wild.stone","wild.wood","wild.erase"]:
+	for event in sim.hearth.ORDERS+sim.settlers.SHIFTS+["town.home","town.job"]+["watch.logs","watch.spark","orch.fruit","orch.wood","orch.plum","craft.gift","craft.teach","craft.heal","craft.improve","craft.move","craft.reserve","wild.stone","wild.wood","wild.erase"]:
 		if not routes.has(event):
 			missing.append(event)
 	check(missing.is_empty(),"workshop event routes "+str(routes.size())+" missing "+str(missing))
