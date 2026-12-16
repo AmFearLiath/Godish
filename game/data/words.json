@@ -3060,8 +3060,8 @@
 		"en": "Upgrade  ·  6 timber"
 	},
 	"craft.improve.done": {
-		"de": "Ausgebaut · Laterne und Wimpel angebracht",
-		"en": "Upgraded · Lantern and pennant fitted"
+		"de": "Stufe II fertig. Die Miete steigt vorsorglich.",
+		"en": "Tier II complete. Rent is going up as a precaution."
 	},
 	"craft.move": {
 		"de": "Versetzen  ·  3 Holz",
@@ -3080,8 +3080,8 @@
 		"en": "Upgrade at 2 buildings   ·   Move at 3"
 	},
 	"craft.up": {
-		"de": "Stufe II   ·   Laterne und Wimpel",
-		"en": "Tier II   ·   Lantern and pennant"
+		"de": "Stufe II   ·   Voll ausgebaut",
+		"en": "Tier II   ·   Fully upgraded"
 	},
 	"craft.effect": {
 		"de": "Stufe II spendet alle 16 s Kraft im Umkreis und verkürzt die Produktion von 22 auf 16 s. Drei Steine ersetzen die Holzkosten.",

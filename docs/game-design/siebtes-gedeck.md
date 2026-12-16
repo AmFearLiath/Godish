@@ -14,16 +14,16 @@
 
 ## Was dir die Feuerwache abnimmt
 
-Sinkt die Glut unterwegs auf 20 Prozent oder weniger, legt Yrsa einmal pro Fahrt für drei Holz nach. Ist das Lager leer, bleibt ihre Hilfe verfügbar. Sobald genug Holz im Lager ist und ein Kurs anliegt, kann sie das Feuer wieder entfachen. Sie verbraucht weder Essenz noch Holz im Voraus. Nach dem Speichern und Laden bleibt ein bereits genutzter Einsatz verbraucht.
+Sinkt die Glut unterwegs auf 20 Prozent oder weniger, legt Yrsa einmal pro Fahrt für drei Holz nach. Ist das Lager leer, bleibt ihre Hilfe verfügbar. Sobald genug Holz im Lager ist und ein Kurs anliegt, kann sie das Feuer wieder entfachen. Bei eingeschaltetem Lieferauftrag bindet die Mühle das Holz schon bei der Abholung. Die Wache nutzt die fertige Reserve vor dem freien Holz. Nach dem Speichern und Laden bleibt ein bereits genutzter Einsatz verbraucht.
 
 Für einen Ratsauftrag ohne Holzverbrauch lohnt es sich, die Wache vorher abzuschalten. Der automatische Einsatz zählt genauso wie ein eigener. Kurs, weitere Ladungen und die Entscheidung für einen Blitz bleiben bei dir. Bei Besuch verwaltet der Gastgeber den Platz und den Dienstplan.
 
-Yrsa ist eine dauerhafte siebte Bewohnerin. Sie kann bauen, beten, kochen, Freundschaften und Streit entwickeln, als Patin einen Baum pflegen und Proviant liefern. Die Feuerwache ist derzeit eine gemeinsame Vorratsregel. Sie funktioniert auch dann, wenn Yrsa sich gerade am anderen Ende der Insel aufhält.
+Yrsa ist eine dauerhafte siebte Bewohnerin. Sie kann bauen, beten, kochen, Freundschaften und Streit entwickeln, als Patin einen Baum pflegen und Proviant liefern. Die Wache nutzt den Dorfvorrat oder die eingelagerte Ladung. Sie funktioniert auch dann, wenn Yrsa sich gerade am anderen Ende der Insel aufhält.
 
 ## Drei kurze Versuche
 
 Unter **F3 → Szenarien** im lokalen Entwicklungsstand findest du **Das siebte Gedeck** vor der Reservierung, **Yrsa zu Tisch** mit laufender Einladung und **Yrsas Feuerwache** mit gesetztem Kurs und acht Sekunden Glut. Im zweiten Versuch kannst du vor der Küchenarbeit einen Prüfpunkt setzen und verschiedene Tischregeln ausprobieren. [Werkstatt und Testabläufe](../technical/admin-and-testing.md)
 
-## Nächster Schritt im Entwurf
+## Die Mühle versorgt das Lager
 
-Die längeren Küstenwege machen den gemeinsamen Vorrat als Nächstes interessant. Ein Lager an einer bestehenden Windmühle soll Holz für die nächste Rettungsfahrt zurückhalten. Spieler entscheiden über eine kleine Reserve, sehen Lieferungen auf den Dorfwegen und können bei Engpässen die Priorität ändern. Erst wenn das im Alltag verständlich funktioniert, folgen weitere Haushalte mit eigenen Aufgaben.
+Nach dem ersten geteilten Essen kann die ausgebaute Windmühle einen Träger zum nächsten Holzlager schicken. Der Weg, die Rückgabe und die Verwendung der drei Holz sind im [Dorfhandwerk](dorfhandwerk.md) beschrieben.

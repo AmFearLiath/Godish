@@ -16,7 +16,7 @@ Ein schneller Einstieg in diese letzte Etappe führt im Solo-Debugbuild über **
 
 ![Vorschau mit einem zusätzlichen Griff](../screens/bar-path.png)
 
-1. Öffne **Bauen → Wege → Trampelpfad**. Klicke den Anfang an. Beim Bewegen der Maus siehst du den berechneten Verlauf.
+1. Drücke **P** für den Trampelpfad. Klicke den Anfang an. Beim Bewegen der Maus siehst du den berechneten Verlauf.
 2. **Umschalt + Klick** setzt zusätzliche Vorgaben. Die **Leertaste** unterdrückt das Einrasten an vorhandenen Verbindungen, Türen, Dorfplatz, Leuchtfeuer und Postinseln. Das Navigationsraster hat weiterhin eine Maschenweite von einem halben Meter.
 3. Ein einfacher zweiter Klick legt das Ende fest. Jetzt lassen sich Griffe ziehen und mit Klicks hinzufügen. **Verlängern** setzt am letzten Griff an. **Enter** oder **Bauen** übernimmt den Entwurf. Ein kurzer Rechtsklick verwirft ihn und wählt die Hand.
 4. Übernimm einen vorhandenen Abschnitt mit **Strg + Klick**. Mit dem gewählten Material lässt er sich umbauen, mit **Entf** entfernen. Bei Überflutung oder einem verbauten Eckpunkt zeigen rote Kreise im Wegwerkzeug die verbliebenen Griffe. Verschiebe sie oder stelle den Boden wieder her.
@@ -26,7 +26,7 @@ Der Planer berücksichtigt Steigungen, Gebäude, größere Felsen, Wald und Pate
 | Freischaltung | Neue Entscheidung |
 | --- | --- |
 | Beginn | Trampelpfade geben beim Gehen und bei der Post 22 % mehr Solltempo. Flucht bleibt davon unabhängig. |
-| Erste gelernte Tradition | **Terraformen → Feinarbeit → Höhenstempel** überträgt eine aufgenommene Höhe. |
+| Erste gelernte Tradition | **Terraformen → Höhenstempel** oder Halten von **Alt** beim Ziehen überträgt eine aufgenommene Höhe. |
 | Zwei gelernte Traditionen und zwei abgeschlossene Bauten | Steinwege geben 50 % mehr Solltempo. An Kreuzungen gilt der höchste Wert. |
 | Drei gelernte Traditionen | Terrassen in Schritten von 75 cm und Pinsel bis 7 m Radius. Vorher sind es höchstens 4 m. |
 | Erster zugestellter Brief | **Bewohner → Veredeln** schaltet die Nutzung eigener Patenbäume für Rettungsfahrten frei. |
@@ -48,8 +48,8 @@ Radius und Stärke sitzen unmittelbar über der Leiste. Die Vorschau zeigt die O
 | V oder Siegel mit V | Zwischen Übersicht und Flug wechseln |
 | WASD, ZQSD oder Pfeile | Entlang der Blickrichtung fliegen und seitwärts ausweichen |
 | Rechte Taste halten und ziehen | Blick drehen |
-| Mausrad | Tempo von 1 bis 20 m/s ändern |
-| Leertaste und Strg | Aufsteigen und sinken. Beim Wegebau haben die Werkzeugfunktionen Vorrang. |
+| Mausrad | Tempo von 1 bis 20 m/s ändern. Beim Naturpinsel hat der Radius Vorrang. |
+| Leertaste und Strg | Aufsteigen und sinken. Beim Wegebau und Terraformen haben die Werkzeugfunktionen Vorrang. |
 | F über einer Person, H bei einem Schiff, G oder Pos1 | Zur Übersicht mit entsprechendem Ziel wechseln |
 
 Auch im Flug kannst du Gegenstände übergeben, Baustellen untersuchen und Wunder wirken. Die Lichtfarbe folgt deiner göttlichen Identität. Unterhalb von 3,6 m über Grund reagiert in unmittelbarer Nähe ein verfügbarer Bewohner. Persönliche Furcht hat Vorrang, danach die Erinnerung an eine Gabe, Glaube und Veranlagung. Es gibt eine Pause von 32 Sekunden pro Person. Der Besuch bringt keine zusätzlichen Glaubenspunkte. Gäste brauchen für die Reaktion das Recht zum Greifen. Das eigentliche Fliegen ist frei.

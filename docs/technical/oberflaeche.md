@@ -1,26 +1,26 @@
 # GODISH · Oberfläche und Bauteile
 
-Stand 15.12.2026 · [Start](../../README.md) · [Küstenstil](../game-design/art-bible.md)
+Stand 16.12.2026 · [Start](../../README.md) · [Küstenstil](../game-design/art-bible.md)
 
-![Bauauswahl über den Kategorien](../screens/bar-build.png)
+![Baukatalog und Ausbauvorschau](../screens/wild-plans.png)
 
 ## Götterwerkstatt und Hain
 
-**F3** nutzt die Holzrahmen, Schriften und Aktionssymbole der übrigen Bücher. `interface/workbench.gd` hält Welt, Inhalte, Bewohner, Szenarien und Protokoll in einem Fenster. Testinsel und Prüfpunkt bleiben über die untere Leiste erreichbar. `workshop.gd` bereitet die Versuche vor. [Bedienung](admin-and-testing.md)
+**F3** nutzt die Holzrahmen, Schriften und Aktionssymbole der übrigen Bücher. `interface/workbench.gd` hält Welt, Inhalte, Bewohner, Szenarien, Protokoll, Klang und Natur in einem Fenster. Testinsel und Prüfpunkt bleiben über die untere Leiste erreichbar. `workshop.gd` bereitet die Versuche vor. [Bedienung](admin-and-testing.md)
 
 Der Atlas zeigt nach Abschluss aller Küsten die Geschichte des siebten Gedecks auf der vorhandenen Seite des Hains. Der Kompass nennt den neuen Anlass. Die Bewohnerliste aktualisiert sich auch beim Besuch, sobald die siebte Person eintrifft. Die Feuerwache nutzt dieselbe Anzeige im Logbuch wie der Hinweis zum Nachlegen.
 
 ## Zwei Leisten am selben Platz
 
-**Alt kurz antippen** oder die Wechseltaste neben dem Buch anklicken. Die Beschriftung der Taste nennt das Ziel. Die Kategorien öffnen ihre Popups wie bisher. Die Schnellleiste zeigt die eigenen Plätze mit ihren Ziffern. Beide nutzen denselben Mittelpunkt. Zifferntasten funktionieren in beiden Ansichten. Der Eingabehandler wartet auf das Loslassen und verwirft den Wechsel bei Tastenkombinationen und Fokusverlust. `main.switch_key` definiert die Taste für Eingabe und Beschriftung gemeinsam.
+**Alt kurz antippen** oder die Wechseltaste neben dem Buch anklicken. Die Beschriftung der Taste nennt das Ziel. Kategorien mit Untermenüs reagieren auf den Mauszeiger. Die Schnellleiste zeigt die eigenen Plätze mit ihren Ziffern. Beide nutzen denselben Mittelpunkt. Zifferntasten funktionieren in beiden Ansichten. Der Eingabehandler wartet auf das Loslassen und verwirft den Wechsel bei Tastenkombinationen und Fokusverlust. `main.switch_key` definiert die Taste für Eingabe und Beschriftung gemeinsam.
 
 ![Schnellplätze in kompakter Darstellung](../screens/ui-compact.png)
 
 ## Popup-Leiste
 
-Die Kategorien **Bauen, Terraformen, Aktionen, Zauber und Bewohner** bilden die erste Leiste. Ein Klick öffnet die Auswahl darüber. Ein weiterer Klick wechselt die Kategorie oder schließt sie. Das rote Holz zeigt die geöffnete Kategorie, die kleine goldene Spitze die Kategorie des ausgerüsteten Werkzeugs. Im geschlossenen Zustand steht der Werkzeugname über der Leiste. Ein Schloss verweist auf fehlende Freigaben, Mittel oder Voraussetzungen. Der Hinweis nennt den konkreten Grund. Ein Klick auf eine noch unbekannte Kraft zeigt ihre Bedingungen im Buch.
+**Bauen** öffnet den Baukatalog und **Terraformen** den Geländemodus. Über **Aktionen, Zauber, Bewohner und Natur** erscheint die Auswahl beim Überfahren mit der Maus. Die kurze Schließverzögerung erlaubt den Wechsel in die nächste Zeile. Nach einer Auswahl bleibt das Werkzeug für weitere Anwendungen aktiv. Das rote Holz zeigt die geöffnete Kategorie, die kleine goldene Spitze die Kategorie des ausgerüsteten Werkzeugs. Im geschlossenen Zustand steht der Werkzeugname über der Leiste. Ein Schloss verweist auf fehlende Freigaben, Mittel oder Voraussetzungen. Der Hinweis nennt den konkreten Grund. Ein Klick auf eine noch unbekannte Kraft zeigt ihre Bedingungen im Buch.
 
-Eine türkise Raute markiert neue Werkzeuge und ihre übergeordneten Kategorien bis zur Auswahl oder für höchstens eine Minute. Unter **Aktionen → Seefahrt** erscheint nach dem ersten Bau die Navigation. „An Bord“ folgt dem Segler, sobald er da ist. **Bewohner → Untersuchen** führt von Personen und Patenbäumen zur jeweiligen Biografie, von fertigen Langhütten ins Dorfleben, von übrigen Bauten zum Bauplan und vom Schiff zur Seekarte. Bei Gegenständen erscheint ein Hinweis zur Verwendung. „Folgen“ richtet die Kamera auf eine angeklickte Person. „Patenschaft“ öffnet nach der ersten persönlichen Bindung das [Kernrecht](../game-design/kernrecht.md).
+Eine türkise Raute markiert neue Werkzeuge und ihre übergeordneten Kategorien bis zur Auswahl oder für höchstens eine Minute. Unter **Aktionen → Seefahrt** erscheint nach dem ersten Bau die Navigation. „An Bord“ folgt dem Segler, sobald er da ist. **Bewohner → Untersuchen** führt von Personen und Patenbäumen zur jeweiligen Biografie, von Gebäuden zur Detailkarte und vom Schiff zur Seekarte. Bei Gegenständen erscheint ein Hinweis zur Verwendung. „Folgen“ richtet die Kamera auf eine angeklickte Person. „Patenschaft“ öffnet nach der ersten persönlichen Bindung das [Kernrecht](../game-design/kernrecht.md).
 
 **Esc** oder der Rückpfeil geht eine Ebene zurück. Ein Klick in die Welt schließt das Popup und verbraucht diesen Klick. Beim Ablegen über der Leiste bleibt der Gegenstand am Ausgangsort. Bei vielen Einträgen blätterst du mit Pfeilen. Die Menüanimationen lassen sich in den Einstellungen abschalten.
 
@@ -28,23 +28,25 @@ Eine türkise Raute markiert neue Werkzeuge und ihre übergeordneten Kategorien 
 
 ## Bedienung
 
-Die transparente Tafel oben rechts zeigt Titel, Glaube, Respekt und Angst. Darunter stehen Holz und Essenz. Das Segelschiff öffnet die Sturmwacht. Die kleine Tafel darunter nennt Insel und Tag. Bei einer Fahrt zeigt die Schiffstaste die Zahl der Geretteten und die verbleibende Brennzeit. Der Zeiger über einem Symbol erklärt dessen Bedeutung. Mit der Hand über einer Baustelle lässt sich der Fortschritt ablesen.
+Die Iconleiste oben links öffnet Atlas, Rat, Sturmwacht, Dorfleben, Kräfte, Baukatalog, Wegeditor, Flug und Pause. Hinweise zeigen Tasten und aktuelle Werte. Rechts stehen Titel, Tag, Einfluss und Vorräte. Darunter erscheinen Ziele und angeheftete Aufgaben. Leise Meldungen stehen ohne Tafel unten rechts. Erfolge erscheinen mittig, gleichzeitige Freischaltungen werden zusammengefasst. Die Hand öffnet kompakte Karten für Bewohner und Bauten.
+
+Unten links stehen die Tasten des aktuellen Werkzeugs direkt auf der Landschaft. **K** zeigt die erste Holzlieferung. **B** öffnet den Baukatalog, **Q/E** drehen Gebäude, **P** schaltet die linke Wegleiste ein. **V** bindet die Lichtgestalt an den Cursor. [Anleitung zu Gelände und Natur](../game-design/wald-und-weide.md) · [Dorfhandwerk](../game-design/dorfhandwerk.md)
 
 | Eingang | Funktion |
 | --- | --- |
 | Alt antippen | Zwischen Kategorien und Schnellplätzen wechseln. |
 | Rechtsklick in der Welt | Werkzeug und offenen Entwurf ablegen. Ziehen dreht die Kamera. Bei getauschten Tasten folgt dies der Kamerataste. |
 | V | [Lichtgestalt und Geländebedienung](../game-design/lebenswege.md) |
-| Buch oder Tab | Kräfte nach den fünf Kategorien der Leiste. Eintrag wählen, Bedingungen und Kosten lesen und ausrüsten. |
+| Buch oder Tab | Kräfte nach den sechs Kategorien der Leiste. Eintrag wählen, Bedingungen und Kosten lesen und ausrüsten. |
 | Ziffern 1 bis 0 im Buch | Die ausgewählte Kraft einem Platz zuordnen. Belegt sie bereits einen Platz, tauschen die beiden Plätze. Eine neue Kraft ersetzt die bisherige Belegung. Alle Kräfte bleiben im Buch verfügbar. |
 | Ziffern 1 bis 0 auf der Insel | Zugewiesene Kraft verwenden. Eine gesperrte Kraft öffnet ihre Bedingungen. Die Standardbelegung lässt sich im Buch wiederherstellen. |
 | Siegel oder I | Inselvolk mit Eigenarten, Erinnerung, Hunger, Kraft, Bindungen und persönlichen Beziehungen. Eine Person auswählen und ihr mit der Kamera folgen. |
-| M oder Kompass | [Gezeitenatlas](../game-design/gezeitenatlas.md) mit Küstenwahl, Gebietszielen und Werkzeugen. Die Plakette links oben zeigt den Stand der Besiedlung und den Baufortschritt am aktuellen Ziel. |
+| M oder Kompass | [Gezeitenatlas](../game-design/gezeitenatlas.md) mit Küstenwahl, Gebietszielen und Werkzeugen. Der Hinweis am Kompass zeigt den Stand der Besiedlung und den Baufortschritt am aktuellen Ziel. |
 | L | [Dorfleben](../game-design/geruechtekueche.md) mit Chronik, Hauswahl, Küchenausbau und Tischruf. |
 | R | [Inselrat](../game-design/inselrat.md) mit Anliegen, Traditionen und Festen. |
 | Schiff oder J | Logbuch, Leuchtfeuer und Seekarte. Die Karte reagiert direkt auf Kursbefehle. |
 | Esc | Schließt die aktuelle Ansicht oder öffnet die Pause. Der lokale Gastgeber simuliert während eines Besuchs weiter. |
-| Einstellungen | Die Spielanzeige auf 85, 100 oder 118 Prozent stellen. Fünf oder zehn Plätze anzeigen. Hinweise, Ziele, Kontrast, Menüanimationen und Kamerabewegung getrennt einstellen. F2 blendet die Spielanzeige aus. |
+| Einstellungen | Die Spielanzeige auf 85, 100 oder 118 Prozent stellen. Fünf oder zehn Plätze anzeigen. Menütöne und Welteffekte separat regeln. Hinweise, Ziele, Kontrast, Menüanimationen und Kamerabewegung getrennt einstellen. F2 blendet die Spielanzeige aus. |
 
 Unter **R** lässt sich das Leitziel am oberen Rand anheften. Neben offenen Anliegen steht jeweils ein eigener Stift. Ein Klick auf den Stift in der Spielansicht löst die Verfolgung wieder. Neue Hinweise und Änderungen erscheinen vorübergehend. Abgeschlossene Anliegen erhalten ein Häkchen und verschwinden. Bei abgeschalteten Hinweisen für neue Ziele bleiben eigene Markierungen und dringende Warnungen der Sturmwacht sichtbar. Das Profil unterscheidet Insel-ID und Ratsrunde. Die Werkstatt hält ihre Markierungen separat im Arbeitsspeicher.
 

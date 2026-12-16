@@ -8,14 +8,30 @@
 
 Wähle **F3 → Szenarien → Yrsa zu Tisch → Szenario starten**. Öffne vor dem ersten Essen mit **F3** die Werkstatt und setze einen Prüfpunkt. Auf der Testinsel öffnet **L** das Dorfleben. Stelle die Küche auf **Zehnt**. Nach dem Essen kannst du unter **F3 → Protokoll** nach `seat.refuse` suchen. Lade den Prüfpunkt und lass die Küche dieses Mal teilen. Das Ereignis `seat.learn` zeigt, dass Yrsa die Feuerwache anbietet. Für den direkten Vergleich auf See gibt es das Szenario **Yrsas Feuerwache**.
 
-## Die fünf Bereiche
+## Dorfhandwerk gezielt testen
+
+- **Bündel ins Lager** zeigt die erste Lieferung. Ziehe das umreifte Holz zweimal mit der Hand in den Ring. Prüfe den Ratszähler, pro Bündel zwei Holz und die nächste Markierung. **K** setzt die Kamera zurück.
+- **Bauen und Unterricht** bietet Holzlager, Kräuterhaus und Lehrhalle. Klicke zwei verschiedene Personen an und vergleiche die Wartezeit nach einer Zuwendung. Versetze eine ausgebaute Lehrhalle. Mit dem Geländepinsel lässt sich hier auch der Bereich bis 200 Prozent testen.
+- **Yrsas Holzlieferung** öffnet die ausgebaute Mühle. Schließe die Karte, damit die Zeit läuft. Die Suche im Protokoll nach `craft.load` und `craft.stored` trennt Abholung und Ankunft.
+- **Holzmangel** startet ohne Holz. Fülle den Vorrat auf oder warte auf die Produktion. **Lieferweg unterbrochen** trennt den Zielort vom Wegenetz. Hebe eine Verbindung an oder versetze das Lager. **Volles Holzlager** erlaubt die sofortige Freigabe. Für die Verwendung auf See aktiviere die Wache im Hain und setze bei aktivem Kurs die Glut auf 20 Prozent.
+- **Klang** spielt alle Geräuschtypen mit den aktuellen Einstellungen. Die Vorschau unterdrückt das zusätzliche Klickgeräusch. Wiederholungen unterliegen denselben Pausen wie im Spiel.
+
+## Wald und Weide
+
+Über **F3 → Natur** wählst du eine Tierart und beobachtest sie aus der Nähe. Die Kamera springt zum Tier. Es hält fünf Sekunden an. Der Regler für die Simulationszeit betrifft die Spielwelt. Die Tiere nutzen eine eigene lokale Animationsuhr. **Steinvorrat auf 3 setzen** bereitet genau einen Ausbau vor. **Wald und Weide** startet eine frische Testwelt mit allen Werkzeugen. Die bestehenden Prüfpunkt- und Rückkehrregeln gelten weiterhin.
+
+Teste **Wald säen**, **Felsruf**, **Verpflanzen**, **Verwerten** und **Entfernen**. Setze einen Prüfpunkt vor der Ernte und lade ihn anschließend. Die ursprünglichen Bäume und Steine müssen wieder da sein. Vergleiche mit der Hand gesetzte Gebäude an gedrehten Weganschlüssen. Unter **B** lassen sich Stufe I und II vergleichen. **P** führt direkt zum Wegeditor. [Versuche mit der Landschaft](../game-design/wald-und-weide.md)
+
+## Die sieben Bereiche
 
 | Reiter | Was du dort tun kannst |
 | --- | --- |
-| Welt & Zeit | Tageszeit in Prozent des Tages einstellen, Holz und Essenz auffüllen, alle Werkzeuge freischalten, eine Ratsrunde mit drei Siegeln abrechnen, Gelände zurücknehmen oder wiederholen. Respekt, Angst, Glaube und Hunger wirken hier auf alle Bewohner. Bei laufender Fahrt kannst du die Glut ändern. |
+| Welt & Zeit | Tageszeit in Prozent des Tages einstellen, Holz, Stein und Essenz auffüllen, alle Werkzeuge freischalten, eine Ratsrunde mit drei Siegeln abrechnen, Gelände zurücknehmen oder wiederholen. Respekt, Angst, Glaube und Hunger wirken hier auf alle Bewohner. Bei laufender Fahrt kannst du die Glut ändern. |
 | Inhalte | Werkzeuge nach Name, Gruppe oder ID suchen, einzeln freischalten und benutzen oder mit passender Ausgangslage starten. Die Auswahl zeigt je nach Werkzeug Kosten, Stärke, Radius und Voraussetzungen. |
 | Bewohner | Eine Person auswählen, ihr folgen, Hunger, Kraft, Respekt, Angst und Glauben verändern, Zuneigung zu einer zweiten Person einstellen, Gegenstände ablegen und Reaktionen auslösen. Zuneigung wirkt nur in der gewählten Richtung. |
-| Szenarien | 20 vorbereitete Starts nach Name oder Ereignis-ID durchsuchen. Die rechte Seite nennt den Versuch und die zugehörigen Ereignisse. Eine neue Testinsel akzeptiert eine eigene Inselzahl. |
+| Szenarien | 27 vorbereitete Starts nach Name oder Ereignis-ID durchsuchen. Die rechte Seite nennt den Versuch und die zugehörigen Ereignisse. Eine neue Testinsel akzeptiert eine eigene Inselzahl. |
+| Natur | Einzelne Tierarten beobachten, den Steinvorrat für einen Ausbau setzen und Wald und Weide starten. |
+| Klang | Menü, Seitenwechsel, Greifen, Ablegen, Gelände, Bau, Feedback und Signalhorn einzeln anhören. |
 | Protokoll | Die letzten 300 Einträge dieser Testumgebung filtern. Wähle eine Zeile für Nummer, Position und Details. Die Welt speichert weiterhin höchstens 48 letzte Ereignisse. |
 
 ![Werkzeugwerte und direkter Einstieg](../screens/workshop-tools.png)

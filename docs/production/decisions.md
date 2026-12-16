@@ -1,6 +1,22 @@
 # Entscheidungsprotokoll
 
-**Aktualisiert am 15.12.2026**
+**Aktualisiert am 16.12.2026**
+
+## 16.12.2026 · Landschaft, Tiere und Ausbaustufen
+
+Die Landschaft verwendet die vorhandene Inselgenerierung. Spielstand 10 speichert die veränderten Bäume und Felsen, entfernte Originale, den Steinvorrat und die Ausrichtung der Häuser. Die Reihenfolge der erzeugten Landschaftsobjekte bestimmt ihre Kennungen. Änderungen am Inselgenerator müssen diese Zuordnung beibehalten oder migrieren.
+
+Die Hand bewegt Bäume und Felsen, Verwertung und Entfernen haben eigene Werkzeuge. Kies bleibt Bodendetail. Der Stein bietet eine Alternative für den Ausbau und konkurriert damit direkt mit Yrsas Holzvorrat. Die erste Lieferung und der Fortschritt im Dorf bleiben auch ohne Geländemagie erreichbar.
+
+Die Tiere sind lokale Umgebungsfiguren mit eigenem Zufallsstrom und Wegsuche auf der Insel. Eine wirtschaftliche Rolle würde dauerhafte Identitäten, gespeicherte Bedürfnisse und Synchronisierung erfordern. Die Entscheidung darüber folgt auf den [Spieltest](spielstand.md).
+
+## Dorfhandwerk, Hand und Klang
+
+Der erste Holzauftrag macht die Quelle und den Zielort direkt in der Welt sichtbar. Dieselbe Ressource verbindet Bau, Ausbau und die spätere [Feuerwache](../game-design/dorfhandwerk.md). Drei Baupläne folgen der Bautätigkeit, drei weitere den Küsten. Damit hat auch eine kleine Insel mehrere sinnvolle Ausbaureihenfolgen.
+
+Die Hand öffnet ortsbezogene Karten. Absichtliches Stupsen bleibt eine eigene Entscheidung. Die Gebäude ermöglichen neue Handlungen an Personen. Gelerntes bleibt nach Abriss der Lehrhalle erhalten. Der Gastgeber verwaltet Dorf, Unterricht und Reserven. Spielstand 9 übernimmt ältere Inseln mit inaktiver Lieferung.
+
+Menü und Welt haben getrennte Pegel. Die Effekte entstehen im eigenen Generator. Variationen und kurze Wiederholsperren begrenzen Ermüdung. Die Götterwerkstatt ist der Ort zum Probehören.
 
 ## Götterwerkstatt und die siebte Bewohnerin
 

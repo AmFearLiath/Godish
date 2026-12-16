@@ -1,5 +1,29 @@
 # GODISH · Spielstand und Prüfbericht
 
+## 16.12.2026 · Wald und Weide, Dorfhandwerk und Klang
+
+**Spielstand 10** ab `480545a` mit dem [Dorfhandwerk](../game-design/dorfhandwerk.md) aus `b865531`. Autorisierte Tests starten über **GODISH.cmd**. [Wald und Weide](../game-design/wald-und-weide.md) zeigt den neuen Baukatalog, Stein, Waldpinsel, Tiere und die Steuerung. Alte Inseln werden beim Laden ergänzt. Der Generator muss seine Reihenfolge beibehalten, damit veränderte Originalobjekte zugeordnet bleiben.
+
+### Kurze Abnahme
+
+1. **K** zeigt Bündel und Zielkreis. Zweimal vom Boden ins Zentrum ziehen. Den ersten Ausbaupfad unter **B** verfolgen. Zwei Häuser vollenden und eines mit 6 Holz oder 3 Stein verbessern. **Q/E** drehen Neubauten und Umzüge.
+2. **F3 → Szenarien** bietet 27 Testwelten. Neu sind Bündel ins Lager, Bauen und Unterricht, Yrsas Holzlieferung, Holzmangel, Volles Holzlager, Lieferweg unterbrochen und Wald und Weide. **F3 → Natur** springt zu einer Tierart. **F3 → Klang** spielt einzelne Geräusche. [Alle Testwege](../technical/admin-and-testing.md)
+3. **Natur** per Maus aufklappen. Einen Baum setzen, versetzen und verwerten. Die Ablage im Dorf und das Abholverhalten der Bewohner vergleichen. Mit **P** einen Weg zur gedrehten Tür legen. Die Wirkung von Strg, Umschalt und nach Freischaltung Alt am Geländepinsel prüfen.
+
+### Prüfung unter Windows mit Godot 4.7.2
+
+- `tools/check.ps1` meldete **GODISH OK** mit 878 bestandenen Einzelprüfungen einschließlich Testinseln, Neustart, Wiederherstellung und zwei lokalen ENet-Instanzen. Der bekannte Hinweis zur Zertifikatssammlung des isolierten Kontos wurde vom vorhandenen Prüflauf ausgenommen. 38 Katalogwerkzeuge haben einen Testeinstieg. Beide Sprachen, sieben Werkstattseiten und zwölf HUD-Konfigurationen wurden geprüft.
+- Die Szenenprüfungen benutzen Eingabeereignisse für die beiden Holzlieferungen, Unterricht, Ausbau, Versetzen, Auswahl per Mausbewegung, Baumpinsel, Greifen und Ablegen, Ernte, Gebäudedrehung und Mausfang im Flug. Die Simulation prüft abgebrochene und fortgesetzte Lieferungen, ausbleibende Wege und Yrsas Einsatz bei 20 Prozent Glut ohne verfügbares Holz. Drei Werkzeugeingaben bei 200 Prozent Stärke in drei Simulationsschritten und Rücknahme bestanden.
+- Vier simulierte Stunden mit je zwei Küchen ergaben 189, 191, 190 und 193 Mahlzeiten. Je Lauf wurden 60 Speicherprüfungen durchgeführt. Die Verträglichkeit der Kosten über eine lange menschliche Partie bleibt offen.
+- Zwei zusätzliche Vulkan-Läufe auf der RTX 3060 Laptop bei 1920 × 1080 ergaben 33 bestandene Prüfungen für `capture craft` und 26 für `capture wild`, einschließlich Bildausgabe. Die Nahaufnahmen führten zu einem Sichtschutz für kameranahe Felsen. Eine belastbare Bildratenmessung über lange Partien steht aus.
+- Die vierzehn neuen Einzeleffekte aus `tools/score.py` haben leise Endpunkte und freie Pegelreserve. Die drei Holzanschläge dauern jeweils 104 ms. Pegel, Wiedergabe und Einstellungen wurden technisch geprüft. Ein subjektiver Hörvergleich auf Lautsprechern und Kopfhörern steht aus.
+
+### Grenzen und Fortsetzung
+
+Die Tierbewegungen sind lokales Ambiente, unabhängig vom Simulationszufall. Beim Laden entstehen neue Wege. Dekorativer Kies ist Teil des Bodens. Bis zu 320 zusätzliche Setzlinge und Felsen können gleichzeitig bestehen. Eingriffe in die Landschaft und persönliche Dorfaktionen bleiben beim Gastgeber. Der lokale Besuchstest prüft die vorhandene Replikation, aber keinen mehrstündigen Netzbetrieb mit maximalem Wald.
+
+Als Nächstes [den ersten Hof](roadmap.md) mit einem einzigen wiedererkennbaren Huhn erproben. Zuerst dauerhafte Identität, Bezugsperson und Verhalten bei fehlendem Futter testen. Erst danach die Haushaltswirtschaft erweitern. Zu jedem Schritt gehören die Szenarien und die Bedienungsprüfung gemäß [Projektregel](../../AGENTS.md).
+
 ## 15.12.2026 · Götterwerkstatt und das siebte Gedeck
 
 **Spielbar auf main** ab `94c5875`, aufbauend auf `51c0610`. Für autorisierte Tests gelten die [proprietären Bedingungen](../../LICENSE). Starte **GODISH.cmd**, öffne eine Insel und drücke **F3**. Die [Anleitung zur Werkstatt](../technical/admin-and-testing.md) erklärt Prüfpunkte, Einstellungen und Grenzen. [Yrsas Geschichte](../game-design/siebtes-gedeck.md) beginnt nach dem Küstenbund unter **M → Hain der Sieben**.

@@ -8,13 +8,29 @@
 
 GODISH ist ein humorvolles, visuell ausdrucksstarkes 3D-God-Game für Solo und kooperativen Multiplayer. Die Spieler formen mit ihrem Cursor eine prozedurale Miniaturwelt, helfen kleinen selbstständigen Bewohnern und erleben, wie deren Glaube neue göttliche Möglichkeiten entstehen lässt.
 
-**Projektstand 15.12.2026** · Spielbarer Windows-Entwicklungsstand mit Godot 4.7.2. [Spielanleitung, Testbericht und offene Punkte](docs/production/spielstand.md) · [Art Bible](docs/game-design/art-bible.md) · [Humor Bible](docs/game-design/humor-bible.md)
+**Projektstand 16.12.2026** · Spielbarer Windows-Entwicklungsstand mit Godot 4.7.2. [Spielanleitung, Testbericht und offene Punkte](docs/production/spielstand.md) · [Art Bible](docs/game-design/art-bible.md) · [Humor Bible](docs/game-design/humor-bible.md)
 
 **Start für autorisierte Tester** per Doppelklick auf `GODISH.cmd` mit der lokalen Godot-Installation in `_engine`. Bei einem frischen Klon alternativ `game/project.godot` in Godot 4.7.2 öffnen, den Import abwarten und F5 drücken. Blender ist nur für die Produktion nötig.
 
 ![Abendlicht im Dorf](docs/screens/village.png)
 
 Wähle „Neue Insel“ und „Erschaffen“. Ziehe eine Gruppe Äpfel zur winkenden Eydis. Mit dem Mausrad zoomst du, mit gedrückter rechter Maustaste drehst du die Kamera. F3 öffnet im Solospiel eine Testkopie. Der lokale Besuch unterstützt einen Gast auf demselben Rechner.
+
+## Wald und Weide
+
+Öffne **B** für den Baukatalog mit beiden Ausbaustufen. **Q und E** drehen das Gebäude vor dem Setzen. **P** öffnet den Wegeditor. Bei **Terraformen** verändern Strg, Umschalt und später Alt das Werkzeug am Cursor. Unter **Natur** kannst du Wald und Felsen setzen, versetzen oder verwerten. Drei Steine bezahlen einen Ausbau. Zeige mit der Maus auf die Kategorien, um ihre Auswahl zu öffnen. [Bedienung mit Bildern](docs/game-design/wald-und-weide.md)
+
+**F3 → Natur** führt zur Tierbeobachtung. Die neue Testwelt **Wald und Weide** bietet alle Pinsel und die zusätzlichen Geländefunktionen.
+
+![Hahn und Goldauge am Dorfrand](docs/screens/wild-cock.png)
+
+## Dorfhandwerk und Yrsas Reserve
+
+**K** zeigt ein loses Holzbündel und den goldenen Zielring. Ziehe für den ersten Ratsauftrag zwei Bündel nacheinander vom Boden in den Ring. Das Holzsymbol rechts oben und der Auftrag führen ebenfalls zum Ziel. [Bebilderte Anleitung](docs/game-design/dorfhandwerk.md)
+
+Klicke mit der Hand Bewohner oder Häuser an. Die ersten drei fertigen Gebäude und die drei Küsten schalten jeweils einen weiteren Bauplan frei. Über **F3 → Szenarien → Bauen und Unterricht** kannst du Pflege, Unterricht, Ausbau und Umzug ausprobieren. Eine ausgebaute Windmühle kann Yrsas Feuerwache über ein Holzlager versorgen.
+
+**F3 → Klang** spielt die Geräusche einzeln ab. Unter **Einstellungen → Klang** kannst du Menütöne getrennt von den Spieleffekten regeln. Beim Terraformen erlaubt der Stärkeregler bis zu 200 Prozent.
 
 ## Götterwerkstatt und das siebte Gedeck
 
@@ -44,7 +60,7 @@ Nach sechs verschiedenen Gästen schaltest du den **Tischruf** frei. Klicke erst
 
 ![Flug durch das Dorf](docs/screens/bar-flight.png)
 
-Drücke **V**, um zwischen den Häusern zu fliegen. Bewohner erkennen dich wieder. Unter **Bauen → Wege** ziehst du ihren ersten Trampelpfad. Mit **Alt** wechselst du zwischen Kategorien und deinen Schnellplätzen. Im **Inselrat** kannst du mehrere Anliegen gleichzeitig anheften.
+Drücke **V**, um zwischen den Häusern zu fliegen. Bewohner erkennen dich wieder. Über **P** ziehst du ihren ersten Trampelpfad. Mit **Alt** wechselst du zwischen Kategorien und deinen Schnellplätzen. Im **Inselrat** kannst du mehrere Anliegen gleichzeitig anheften.
 
 Nach dem ersten Brief lässt sich ein Patenbaum veredeln. Packe die Ernte auf den Segler und bring sie zum ersten Floß. Zum Ausprobieren führt **F3 → Szenarien → Proviant & Wege** direkt zur ersten Kiste.
 
@@ -68,9 +84,9 @@ Drücke **R**, um drei Anliegen deines Dorfes zu sehen. Für jedes erfüllte Anl
 
 ## Oberfläche
 
-![Bauauswahl über der Hauptleiste](docs/screens/bar-build.png)
+![Naturwerkzeuge über der Hauptleiste](docs/screens/wild-tray.png)
 
-**Bauen, Terraformen, Aktionen, Zauber und Bewohner** öffnen über der Leiste die passende Auswahl. Ein zweiter Klick schließt sie. **Esc** führt eine Ebene zurück. Unter **Aktionen → Seefahrt** erscheint nach dem ersten Gebäude die Navigation.
+**Bauen** öffnet den Katalog und **Terraformen** aktiviert den Pinsel. Bewege die Maus über **Aktionen, Zauber, Bewohner oder Natur**. Wähle im Popup ein Werkzeug. Es bleibt aktiv, bis du es wechselst oder mit der Kamerataste ablegst. **Esc** führt eine Ebene zurück. Unter **Aktionen → Seefahrt** erscheint nach dem ersten Gebäude die Navigation.
 
 **Tab** öffnet die Kräfte mit Bauvorschau und zehn frei belegbaren Schnellplätzen. **I** zeigt das Inselvolk und **J** öffnet die Seekarte. Die Einstellungen bieten eine kompakte Leiste, drei Größen für die Spielanzeige, erhöhten Kontrast und getrennte Lautstärkeregler.
 
