@@ -1,6 +1,6 @@
 # Spielvision und bewusste Grenzen
 
-**Status:** Konzept v0.1 · 13.12.2026
+**Stand 16.12.2026** · [Spielbarer Stand](../production/spielstand.md) und [Entwicklungsplan](fortschritt.md)
 
 ## Prämisse
 GODISH – **They Think I'm God**: Eine kleine Welt voller eigenständiger, leicht tollpatschiger Lebewesen hält einen Spieler-Cursor zunehmend für eine göttliche Erscheinung. Der Spieler kann helfen, experimentieren, Landschaften verformen und Wunder wirken. Die Bewohner interpretieren seine Taten, entwickeln Glauben und formen daraus eigene Geschichten.
@@ -8,6 +8,8 @@ GODISH – **They Think I'm God**: Eine kleine Welt voller eigenständiger, leic
 **Elevator Pitch:** *You don't create a civilization. You inspire one.*
 
 ## Kernerlebnis
+Die nächste Entwicklungsrichtung verbindet die göttliche Hand mit einem lernenden Moorhirsch, der Entstehung örtlicher Bräuche und dem Wettstreit um fremde Siedlungen. [Was du vormachst, wird Religion](goettertier.md) beschreibt den Entwurf und erste Spielversuche.
+
 - Eine wunderschöne, lustige, überschaubare Miniaturwelt zum Anfassen.
 - Bewohner mit klar lesbaren Emotionen und nachvollziehbaren Handlungen.
 - Unmittelbar befriedigendes Terraforming: einen Hügel hochziehen, einen Weg ebnen oder eine Senke schaffen.

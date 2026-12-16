@@ -2,6 +2,8 @@
 
 Entwicklungsplan für GODISH · 16.12.2026 · Grundlage ist [Spielstand 11](huehnerholm.md). Die erste Etappe ordnet den Einstieg. Die folgenden Etappen sind Entwürfe. Zahlen für neue Inhalte sind Startwerte für Spieltests.
 
+**Neue Leitidee** · [Was du vormachst, wird Religion](goettertier.md). Die Hand prägt ein lernendes Göttertier. Bewohner machen aus beobachteten Taten Bräuche. Auf fremden Inseln ringen Gottheiten um ganze Siedlungen. Der Felskeller ergänzt später den Städtebau. Der folgende Überblick trennt die heute vorhandenen Freischaltungen von diesen Entwürfen.
+
 ## Was den Spieler durch die Welt zieht
 
 Wer Hilde zum ersten Mal füttert, soll später wissen, wessen Huhn das ist, warum der Koch flucht und wen er auf keinen Fall mit dem nächsten Proviant betrauen wird. Diesen Zusammenhang will ich vom ersten Dach bis zur letzten Entdeckungsfahrt erhalten. Der Spieler greift ein, sieht eine unmittelbare Reaktion und trifft später dieselben Beteiligten mit einem neuen Anliegen wieder.
@@ -46,13 +48,19 @@ Wer nichts wählt, erhält weiterhin das normale Frühstück. Falls beide Rollen
 
 Technisch zuerst eine kleine dauerhafte Erinnerung mit stabilen Personen- und Gebäude-IDs, Entscheidung, Folge und Zeitpunkt vorsehen. Der Gastgeber löst den Ausgang genau einmal aus. Das Dorfleben und die Personenkarte lesen dieselbe Erinnerung. F3 braucht Einstiege vor dem Ei, vor der Entscheidung und vor der Folge. Prüfen, ob Laden, Abriss, Besuch und ein doppelter Klick die Geschichte intakt lassen.
 
-### 3 · Wer füttert hier eigentlich wen?
+### 3 · Wem gehört der Apfel?
+
+Der Fall Bettwäsche liefert zuerst die Grundlage für dauerhafte Erinnerungen. Danach bekommt die Insel einen jungen Moorhirsch. Brack wird auf neuen Inseln schon nach der ersten Hütte sichtbar. Wer es vorzieht, gleich in See zu stechen, kann später mit ihm üben. Als erste Lektion darf er einen Apfel bringen. Bei einem Umzug zeigt sich, ob er der Person folgt oder vor der alten Tür wartet.
+
+Runa kann aus einer beobachteten Gewohnheit einen Küchenbrauch machen. Der erste Versuch verbindet Bracks Lektion mit der nächsten Heimkehr. Ein zurückgelegter Apfel muss im Dorf fehlen und bei Absage der Fahrt wieder verfügbar werden. [Lernen, Zeugenschaft und Vorschläge im Rat](goettertier.md) werden vor den weiteren Tierarten getestet.
+
+### 4 · Wer füttert hier eigentlich wen?
 
 Nach dem ersten Ei und zwei erfolgreichen Diensten am Hof kann der Spieler eine Person in Tierpflege anlernen. Als erste Arbeitsregel darf sie einen losen Apfel zum Trog bringen, solange mindestens zwei für die Küche bleiben. Der Weg ist sichtbar. Gesperrte, reservierte und bereits getragene Früchte sind tabu. Eine blockierte Strecke zeigt am Trog den Grund. Die Hand kann jederzeit einspringen. Ohne Pflege pausiert der Ertrag, das Tier bleibt.
 
 Erst danach folgen Weide und Schaf. Die erste Wolle wird zur trockenen Decke für einen Heimkehrer. Später liefert eine Kuh Milch für ein Gericht der Küche. Schweine verwerten Überschüsse, wenn es dafür eine echte Lagerentscheidung gibt. Jedes Tier erhält eine Bezugsperson, einen sinnvollen Ertrag und eine eigene Komplikation. Vor weiteren Arten Hildes Ort und Bewegung über Speichern und lokalen Besuch synchronisieren.
 
-### 4 · Können durch Arbeit
+### 5 · Können durch Arbeit
 
 Die Lieblingsarbeit bleibt ein kleiner Vorteil. Spezialisierung entsteht über beobachtbare Arbeit und eine Entscheidung in der Lehrhalle. Die erste Ausbildung soll nach drei erfolgreichen Aufträgen angeboten werden. Ein Wechsel erhält erlerntes Wissen. Zunächst ist ein Schwerpunkt je Person aktiv.
 
@@ -65,7 +73,7 @@ Die Lieblingsarbeit bleibt ein kleiner Vorteil. Spezialisierung entsteht über b
 
 Der erste automatisierte Auftrag braucht eine sichtbare Wirkung, eine Pause und eine leicht verständliche Reserve. Keine zweite globale Aufgabenverwaltung. Am Arbeitsplatz zeigen wir Tätigkeit und Hindernis, an der Person Erfahrung und Beziehung.
 
-### 5 · Die erste Entdeckungsfahrt mit einer echten Wahl
+### 6 · Die erste Entdeckungsfahrt mit einer echten Wahl
 
 Nach Hilde und einem veredelten Proviantkorb schickt die Schnecke eine feuchte Seekarte. Im vorhandenen Logbuch erscheint eine zusätzliche Route zu den **Salzwiesen**. Normale Rettungskurse bleiben wählbar. Auf der Hinfahrt muss der Kapitän entscheiden, ob er den Korb mit einer gestrandeten Schäferin teilt oder die Ladung für die Rückfahrt behält.
 
@@ -75,7 +83,13 @@ Nach Hilde und einem veredelten Proviantkorb schickt die Schnecke eine feuchte S
 
 Die vier Ecken der aktuellen Insel sind bereits belegt. Zuerst eine getrennte Seekarte und einen kleinen besuchbaren Zielort erproben. Die Baufläche der Heimatinsel bleibt unverändert. Eine weitere Region mit eigenem Speicherzustand folgt erst nach geprüftem Hin- und Rückweg. Bei 18 Bewohnern bleibt die Schäferin Besucherin, bis eigene Haushalte und weitere Siedlungen tragfähig sind.
 
-### 6 · Inselbund und freies Weiterspielen
+Bei der nächsten Überfahrt wird die Flut zum [Wettstreit um das Salzdorf](goettertier.md). Wer bereits geholfen hat, wird von der Schäferin gerufen. Die geschützte Anlegestelle bietet den anderen Zugang. Die Wahl der ersten Fahrt beeinflusst den Einstieg. Anziehung, Herrschaft und Einigung bleiben in beiden Fällen erreichbar.
+
+### 7 · Unter der Schieferkrone
+
+Nach dem ersten spielbaren Wettstreit auf See erproben wir den Felskeller. Im Spiel öffnen die besiedelte Schieferkrone und die erste Holzlieferung den Zugang. Räume, Lärm und kurze Wege sollen beeinflussen, wer dort arbeitet und wie die Vorräte zum Hafen kommen. Bracks Perspektive hilft bei einer Suche. Der Weg zum Inselbund bleibt auch ohne Keller erreichbar.
+
+### 8 · Inselbund und freies Weiterspielen
 
 Dörfer mit unterschiedlicher Versorgung handeln, retten einander und erinnern sich an Entscheidungen. Familien, Feste und Assistenten bauen auf den geprüften Regeln für Betten, Vorräte und persönliche Erinnerungen auf. Eine erste Abschlussgeschichte lässt die Bewohner über die Rolle ihrer Gottheit entscheiden. Die Insel bleibt danach bestehen. Größere Siedlungen und Epochen folgen erst nach Lasttests mit mehreren Haushalten und stabilen Reisezeiten.
 

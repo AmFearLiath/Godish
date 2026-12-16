@@ -4,10 +4,12 @@
 
 1. **Das erste Licht** ordnet die ersten Freischaltungen. Das Leuchtfeuer gibt die Navigation frei. Hauptziel, Dorf und Inselrat erklären unterschiedliche Aufgaben. Der nächste Test mit neuen Spielern soll zeigen, ob sie den Weg vom ersten Holz bis zur Rettungsfahrt selbst finden.
 2. **Der Fall Bettwäsche** ist die nächste spielbare Geschichte. Der Küchendienst und Hildes Bezugsperson reagieren auf das Ei im Bett. Die Entscheidung verändert eine spätere Begegnung. Dafür zuerst dauerhafte Erinnerungen und die Folgen nach dem Laden absichern.
-3. **Hof und Tierpflege** verbinden die Futterstelle mit den Reserven der Küche. Sichtbare Wege, freiwillige Handarbeit und eine verlässliche Bezugsperson kommen vor der nächsten Tierart.
-4. **Spezialisierte Berufe** entstehen aus geleisteter Arbeit. Die Lehrhalle macht daraus eine Wahl. Tierpflege, Küche, Wegebau und Lotsendienst übernehmen jeweils eine konkrete Routine.
-5. **Salzwiesen** verknüpfen die ersten vier Schritte. Ein Proviantkorb, eine Schäferin und die Entscheidung auf See verändern das Dorf bei der Heimkehr. Danach folgen weitere Siedlungen mit eigenen Aufträgen.
-6. **Inselbund und freies Weiterspielen** brauchen Lasttests, örtliche Suche, abgestufte Simulation und die Übernahme älterer Spielstände. Die bisher angedachten 60–80 Stunden Hauptgeschichte und mindestens 120 Stunden mit Nebengeschichten sind langfristige Inhaltsziele. Es gibt bisher keine entsprechende Spielzeitmessung.
+3. **Wem gehört der Apfel?** testet den lernenden Moorhirsch Brack. Die erste Übung unterscheidet einen Menschen von seinem Wohnort. Ein Zeuge kann der Küche daraus einen Brauch vorschlagen. [Was du vormachst, wird Religion](../game-design/goettertier.md) beschreibt die neue Richtung und ihre Abnahme.
+4. **Hof und Tierpflege** verbinden die Futterstelle mit den Reserven der Küche. Sichtbare Wege, freiwillige Handarbeit und eine verlässliche Bezugsperson kommen vor der nächsten Nutztierart.
+5. **Spezialisierte Berufe** entstehen aus geleisteter Arbeit. Die Lehrhalle macht daraus eine Wahl. Tierpflege, Küche, Wegebau und Lotsendienst übernehmen jeweils eine konkrete Routine.
+6. **Salzwiesen** beginnen mit einem Proviantkorb und einer gestrandeten Schäferin. Bei der nächsten Flut konkurriert der Spieler mit einer anderen Gottheit um die Zukunft des Salzdorfs.
+7. **Unter der Schieferkrone** erprobt räumliche Arbeitsplanung, kurze Lieferwege und eine Suche aus der Perspektive des Göttertiers in einem optionalen Felskeller.
+8. **Inselbund und freies Weiterspielen** brauchen Lasttests, örtliche Suche, abgestufte Simulation und die Übernahme älterer Spielstände. Die bisher angedachten 60–80 Stunden Hauptgeschichte und mindestens 120 Stunden mit Nebengeschichten sind langfristige Inhaltsziele. Es gibt bisher keine entsprechende Spielzeitmessung.
 
 **Grundplanung vom 13.12.2026** · P0 bis P5 sind im spielbaren Entwicklungsstand unterschiedlich weit umgesetzt. Die folgenden Punkte sind Abnahmekriterien. Der [aktuelle Bericht](spielstand.md) trennt geprüfte Funktionen und offene Arbeit.
 
