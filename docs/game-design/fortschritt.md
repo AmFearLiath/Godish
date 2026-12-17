@@ -1,5 +1,7 @@
 # Vom ersten Dach zum Inselbund
 
+**Ab Spielstand 13** verbindet [Geweih und Krone](brack-und-monument.md) die erste Entscheidung mit Bracks Ausbildung. Die Langhütte bringt den Moorhirsch, das erste gemeinsame Essen erschließt den Monumentbau. Zwei erfolgreiche Lektionen auf einem Pfad und ein gemeinsames Essen schalten Bracks selbstständige Einsätze und seine Reaktion auf Angriffe frei.
+
 **Ab Spielstand 12** gibt [Die letzte Glocke](die-letzte-glocke.md) die Reihenfolge der Kampagne vor. Hühnerholm und der Inselrat bleiben parallele Geschichten. Der [Umbauplan für Hand, Siedler und Höhlen](umbau.md) beschreibt den weiteren Ausbau.
 
 Entwicklungsplan für GODISH · 16.12.2026 · Grundlage ist [Spielstand 11](huehnerholm.md). Die erste Etappe ordnet den Einstieg. Die folgenden Etappen sind Entwürfe. Zahlen für neue Inhalte sind Startwerte für Spieltests.

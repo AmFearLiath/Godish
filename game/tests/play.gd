@@ -811,6 +811,50 @@ func workshot(key:String):
 		var pic = get_viewport().get_texture().get_image()
 		check(pic.save_png("res://../.run/"+key+".png")==OK,key)
 
+func check_brack(app):
+	var ui = app.ui
+	if not app.workshop.command(app,"scenario","brack"):
+		check(false,"Brack lesson setup")
+		return
+	app.rate = 0.
+	await get_tree().process_frame
+	await get_tree().process_frame
+	check(ui.page=="brack" and ui.ballad.controls.has("mercy"),"Brack panel available")
+	if not ui.ballad.controls.has("mercy"):
+		return
+	check(get_viewport().get_visible_rect().encloses(ui.ballad.get_global_rect()),"Brack panel fits")
+	await workshot("brack-school")
+	await tap(ui.ballad.controls.mercy)
+	var sim = app.sim
+	check(ui.page=="game" and sim.s.brack.order=="mercy","mercy click sends the stag")
+	for i in 45:
+		sim.tick(.1)
+		if sim.s.brack.order=="":
+			break
+	check(sim.s.brack.mercy==1 and app.stage.stag.visible,"stag reaches a villager")
+	press_key(KEY_N)
+	check(ui.page=="brack" and ui.ballad.controls.tithe.disabled,"N shows the shared rest period")
+	press_key(KEY_ESCAPE)
+	for key in ["guard","drive"]:
+		if not app.workshop.command(app,"scenario",key):
+			check(false,"Brack mine setup "+key)
+			return
+		await get_tree().process_frame
+		check(ui.ballad.controls.has("stag"),"mine shows trained response "+key)
+		if ui.ballad.controls.has("stag"):
+			await workshot("brack-"+key)
+			await tap(ui.ballad.controls.stag)
+			check(app.sim.s.toll.alarm<0 and not ui.ballad.controls.has("stag"),"mine response click "+key)
+			press_key(KEY_N)
+			await get_tree().process_frame
+			check(ui.page=="brack" and ui.ballad.controls.has("trust"),"mastered path "+key)
+			await workshot("brack-"+key+"-learned")
+			await tap(ui.ballad.controls.trust)
+			check(app.sim.s.brack.trusted,"enable independent work "+key)
+			await tap(ui.ballad.controls.stop)
+			check(not app.sim.s.brack.trusted,"recall independent stag "+key)
+			ui.back()
+
 func check_toll(app):
 	var ui = app.ui
 	check(app.workshop.command(app,"scenario","gift"),"first witness scenario")
@@ -870,6 +914,8 @@ func check_haven(app):
 	ui.prefs.language = "de"
 	ui.prefs.swap = false
 	ui.options()
+	await check_monument(app)
+	await check_brack(app)
 	await check_toll(app)
 	check(app.workshop.command(app,"scenario","firstlight"),"first light scenario")
 	app.rate = 0.
@@ -1376,3 +1422,69 @@ func check_workshop(app):
 	check(lab.command(app,"back") and app.sim.s.wood==9999 and app.rate==0 and app.sim.s.folk.size()==people,"restore checkpoint after scenario")
 	app.end_lab()
 	check(app.sim==original and not app.lab and app.rate==1. and app.sim.s.folk.size()==people,"discard workshop and resume original")
+
+func check_monument(app):
+	var ui = app.ui
+	if not app.workshop.command(app,"scenario","monument"):
+		check(false,"monument setup")
+		return
+	app.rate = 0.
+	await get_tree().process_frame
+	await get_tree().process_frame
+	check(ui.page=="monument" and ui.architect.controls.has("more"),"editor opens from workshop")
+	press_key(KEY_ESCAPE)
+	press_key(KEY_B)
+	await tap(ui.ledger.monument_link)
+	var editor = ui.architect
+	await tap(editor.controls.more)
+	await tap(editor.controls.next0)
+	await tap(editor.controls.next4)
+	await tap(editor.controls.rule)
+	press_key(KEY_E)
+	check(editor.plan.parts==["roots","pillars","lantern","drum","crescent"] and editor.plan.vow=="rule","catalogue, editable layers and dedication")
+	check(get_viewport().get_visible_rect().encloses(editor.get_global_rect()),"monument editor fits")
+	await workshot("idol-editor")
+	await tap(editor.controls.start)
+	var stage = app.stage
+	check(ui.page=="game" and not stage.draft.is_empty(),"enter monument placement")
+	press_key(KEY_ESCAPE)
+	check(stage.draft.is_empty() and ui.page=="game","cancel monument before spending")
+	press_key(KEY_O)
+	await tap(ui.architect.controls.start)
+	press_key(KEY_Q)
+	var site := Vector2(0,5)
+	stage.aim = site
+	stage.distance = 19.
+	stage.yaw = .72
+	stage.pitch = .78
+	await get_tree().create_timer(.25).timeout
+	var here = stage.camera.unproject_position(app.sim.land.world(site))
+	click(here,true)
+	click(here,false)
+	var s = app.sim.s
+	check(not s.monument.is_empty() and s.monument.p.distance_to(site)<.3 and stage.draft.is_empty(),"place monument with island click")
+	if not s.monument:
+		return
+	var partial := false
+	for i in 1200:
+		app.sim.tick(.1)
+		if s.monument.done==2 and not partial:
+			partial = true
+			await get_tree().process_frame
+			await get_tree().process_frame
+			check(stage.idol.layers[1].visible and not stage.idol.layers[2].visible,"show only the first two courses during construction")
+			await workshot("idol-work")
+		if s.monument.done>=5:
+			break
+	await get_tree().process_frame
+	await get_tree().process_frame
+	check(s.monument.done==5 and stage.idol.visible and stage.idol.layers.size()==5,"village builds the displayed monument")
+	if shots:
+		await get_tree().create_timer(3.35).timeout
+	await workshot("idol-finished")
+	press_key(KEY_O)
+	await tap(ui.architect.controls.remove)
+	check(not s.monument.is_empty(),"dismantling requires confirmation")
+	await tap(ui.architect.controls.remove)
+	check(s.monument.is_empty() and ui.architect.plan.parts.size()==5,"return to a reusable design")
+	ui.back()

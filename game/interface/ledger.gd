@@ -5,6 +5,7 @@ var app
 var list
 var catalogue:ScrollContainer
 var tier_two := false
+var monument_link
 var side
 var details
 var rows := {}
@@ -71,7 +72,8 @@ func powers():
 	if ui.page=="build":
 		var row = ui.stack(list,true,8)
 		for id in ["core:trail","core:paved"]:
-			ui.tile(row,id,t(id),ui.use.bind(id),248,44,25,16).set_locked(ui.unavailable(id)!="")
+			ui.tile(row,id,t(id),ui.use.bind(id),157,44,24,14).set_locked(ui.unavailable(id)!="")
+		monument_link = ui.button(row,t("mon.catalog")+"   O",ui.show_page.bind("monument"),false,169,14)
 		ui.label(list,t("site.turn")+"    ·    "+t("site.roadtip"),15,ui.HONEY)
 		return
 	var reset = ui.button(list,t("ui.revert"),reset_slots,false,160,16)
@@ -269,7 +271,7 @@ func relations(id:int)->String:
 
 func memory_text(m)->String:
 	var key = m.links[app.actor].memory
-	return t("orch.gift",{name=app.book.names[m.id]}) if key=="gift" else t(key)
+	return t("orch.gift" if key=="gift" else key,{name=app.book.names[m.id]})
 
 func refresh_patron(m):
 	var reason = ui.unavailable("core:patron")

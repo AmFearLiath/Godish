@@ -3,6 +3,8 @@ extends "res://interface/skin.gd"
 const Guidance = preload("res://interface/guidance.gd")
 const SECTIONS = ["powers","island","life","council","watch","atlas","build"]
 var atlas
+var architect
+var design = preload("res://monument.gd").blueprint()
 var ballad
 var inspection
 var house_id := -1
@@ -223,10 +225,15 @@ func show_page(key:String):
 		create_hud()
 		return
 	Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
-	if key in ["story","mine"]:
+	if key=="monument":
+		architect = preload("res://interface/architect.gd").new()
+		overlay.add_child(architect)
+		architect.setup(self)
+		return
+	if key in ["story","mine","brack"]:
 		ballad = preload("res://interface/ballad.gd").new()
 		overlay.add_child(ballad)
-		ballad.setup(self,key=="mine")
+		ballad.setup(self,key)
 		return
 	if key=="inspect":
 		inspection = preload("res://interface/inspect.gd").new()
@@ -503,7 +510,7 @@ func back():
 		show_page("new")
 	elif page=="rights" and app.lab:
 		show_page("admin")
-	elif page in SECTIONS or page in ["pause","admin","inspect","story","mine"]:
+	elif page in SECTIONS or page in ["pause","admin","inspect","story","mine","brack","monument"]:
 		show_page("game")
 	elif page=="connecting":
 		app.net.close()

@@ -5,6 +5,8 @@ const GUEST = "guest"
 var land := Land.new()
 var coast = preload("res://coast.gd").new()
 var ground
+const Monument = preload("res://monument.gd")
+var brack = preload("res://brack.gd").new()
 var toll = preload("res://toll.gd").new()
 var settlers = preload("res://settlers.gd").new()
 var wild = preload("res://wild.gd").new()
@@ -45,7 +47,7 @@ func new_world(catalog,number:int,population:=3):
 	future.clear()
 	rng.seed = number
 	watch.configure(book)
-	s = {watch=watch.initial(),schema=12,toll=toll.initial(),town=settlers.initial(),wild=wild.initial(),freight=craft.initial(),seat=hearth.initial(),coast=coast.initial(),life=village.initial(population),roads=[],supplies=PackedInt32Array(),orchard={},council=book.council.initial(),gen=1,seed=number,uid=Crypto.new().generate_random_bytes(12).hex_encode(),owner=OWNER,
+	s = {watch=watch.initial(),schema=13,monument={},brack=brack.initial(),toll=toll.initial(),town=settlers.initial(),wild=wild.initial(),freight=craft.initial(),seat=hearth.initial(),coast=coast.initial(),life=village.initial(population),roads=[],supplies=PackedInt32Array(),orchard={},council=book.council.initial(),gen=1,seed=number,uid=Crypto.new().generate_random_bytes(12).hex_encode(),owner=OWNER,
 		time=0.,hour=0.,wood=cfg.timber,players={},folk=[],items=[],houses=[],built=0,serial=0,
 		post=mail.initial(),events=[],sequence=0,packages=book.versions.duplicate(),test=false,shards=0,steps=0}
 	locks.clear()
@@ -144,6 +146,10 @@ func act(actor:String,id:String,p:Vector2,target:=-1,options:Dictionary={})->Str
 	var turn = options.get("turn",0)
 	if not turn is int or turn<0 or turn>15:
 		return "invalid"
+	if id.begins_with("mon."):
+		return Monument.order(self,actor,id,p,options)
+	if id.begins_with("brack."):
+		return brack.order(self,actor,id,target)
 	if id.begins_with("toll."):
 		return toll.order(self,actor,id,target,options)
 	if id.begins_with("town."):
@@ -196,7 +202,7 @@ func act(actor:String,id:String,p:Vector2,target:=-1,options:Dictionary={})->Str
 		var height = options.get("height",clampf(land.height(p),-2.,7.))
 		if not book.number(radius,.4,maxf(a.radius,brush_limit())) or not book.number(strength,.05,2.) or not book.number(height,-2,7):
 			return "invalid"
-		if not land.sculpt(p,radius,(-a.power if "sink" in a.effects else a.power)*strength,"level" in a.effects,s.houses,height if "grade" in a.effects else INF,"terrace" in a.effects,"bank" in a.effects):
+		if not land.sculpt(p,radius,(-a.power if "sink" in a.effects else a.power)*strength,"level" in a.effects,sites(),height if "grade" in a.effects else INF,"terrace" in a.effects,"bank" in a.effects):
 			return "protected"
 		future.clear()
 		history.append(old)
@@ -286,11 +292,14 @@ func restore_ground(actor:String,redo:bool)->bool:
 	adapt(actor,false)
 	return true
 
+func sites()->Array:
+	return s.houses if s.monument.is_empty() else s.houses+[s.monument]
+
 func foundation(p:Vector2)->bool:
 	for tree in s.orchard.values():
 		if tree.p.distance_to(p)<2.7:
 			return false
-	if p.length()<2.3 or land.KEYS.any(func(k):return k.distance_to(p)<3.2) or not land.walk(p) or s.houses.any(func(b):return b.p.distance_to(p)<3.35):
+	if p.length()<2.3 or land.KEYS.any(func(k):return k.distance_to(p)<3.2) or not land.walk(p) or sites().any(func(b):return b.p.distance_to(p)<3.35):
 		return false
 	for i in 12:
 		var q := p+Vector2.RIGHT.rotated(i*TAU/12)*1.5
@@ -300,7 +309,7 @@ func foundation(p:Vector2)->bool:
 
 func obstacles():
 	land.structures.clear()
-	for b in s.houses:
+	for b in sites():
 		var c := land.cell(b.p)
 		for y in range(-2,3):
 			for x in range(-2,3):
@@ -483,6 +492,8 @@ func tick(dt:float):
 			if "pray" in book.actions[b.plan].effects:
 				for player in s.players.values():
 					player.e = minf(cfg.cap,player.e+cfg.prayer)
+	Monument.tick(self)
+	brack.tick(self,dt)
 	craft.tick(self)
 	village.tick(self)
 	if int(old)!=int(s.time):

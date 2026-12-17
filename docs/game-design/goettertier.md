@@ -1,6 +1,6 @@
 # Was du vormachst, wird Religion
 
-**Designentwurf vom 16.12.2026** · Ergänzung zu [Vom ersten Dach zum Inselbund](fortschritt.md). Alle neuen Szenen, Werte und Fähigkeiten auf dieser Seite sind Vorschläge für Spieltests. Der [Prüfbericht](../production/spielstand.md) beschreibt den spielbaren Stand.
+**Stand 17.12.2026** · Brack ist in [Geweih und Krone](brack-und-monument.md) mit zwei erlernbaren Verhaltensweisen, automatischen Einsätzen und zwei Reaktionen im Stollen spielbar. Die folgenden Szenen zur Ortsprägung, zu Irrtümern und Dorfbräuchen bleiben Entwürfe. Der [Prüfbericht](../production/spielstand.md) beschreibt den aktuellen Umfang.
 
 ## Ein Morgen auf der Insel
 

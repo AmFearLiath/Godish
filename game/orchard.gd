@@ -27,7 +27,7 @@ func accessible(sim,id:int,p:Vector2)->bool:
 func clear_site(sim,id:int,p:Vector2)->bool:
 	if id<0 or p.length()<2.3 or sim.land.KEYS.any(func(k):return k.distance_to(p)<2.3):
 		return false
-	for b in sim.s.houses:
+	for b in sim.sites():
 		if b.p.distance_to(p)<2.7:
 			return false
 	for other in sim.s.orchard:

@@ -346,7 +346,7 @@ func inspector():
 	list.item_selected.connect(func(i):lab.person=i;ui.show_page("admin"))
 	var m = sim.s.folk[lab.person]
 	var l = m.links.host
-	ui.paragraph(left,t(l.memory),443,16,ui.HONEY)
+	ui.paragraph(left,t(l.memory,{name=app.book.names[m.id]}),443,16,ui.HONEY)
 	var genes = ui.stack(left,true,6)
 	for i in sim.toll.TRAITS.size():
 		var key = sim.toll.TRAITS[i]

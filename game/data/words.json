@@ -4410,5 +4410,325 @@
 	"town.break": {
 		"de": "Für eine Schicht braucht es einen fertigen Betrieb, freie Hände und etwas Ruhe.",
 		"en": "One shift needs a finished workplace, free hands and a little rest."
+	},
+	"brack.tab.story": {
+		"de": "Chronik",
+		"en": "Story"
+	},
+	"brack.tab.mine": {
+		"de": "Stollen",
+		"en": "Mine"
+	},
+	"brack.tab.brack": {
+		"de": "Brack",
+		"en": "Brack"
+	},
+	"brack.title": {
+		"de": "Brack, der Moorhirsch",
+		"en": "Brack the marsh stag"
+	},
+	"brack.tip": {
+		"de": "Wähle einen Bewohner. Dein Vorbild prägt Bracks nächsten Weg.",
+		"en": "Choose a villager. Brack learns from your example."
+	},
+	"brack.send": {
+		"de": "Brack zu {name} schicken   ·   N",
+		"en": "Send Brack to {name}   ·   N"
+	},
+	"brack.lock": {
+		"de": "Setze dein erstes Zeichen und vollende eine Langhütte. Dann folgt Brack deiner Fährte.",
+		"en": "Make your first impression and finish a longhouse. Brack will follow your trail."
+	},
+	"brack.arrive": {
+		"de": "Ein Moorhirsch hat dich gefunden. Klick auf sein Geweih oder drücke N.",
+		"en": "A marsh stag has found you. Click his antlers or press N."
+	},
+	"brack.path.mercy": {
+		"de": "Gut  ·  Der grüne Pfad. Brack hält Hunger für ein Versehen der Schöpfung.",
+		"en": "Good  ·  The green path. Brack believes hunger was a clerical error."
+	},
+	"brack.path.tithe": {
+		"de": "Böse  ·  Der Glutpfad. Brack hat gelernt, dass Holz in Leuten wächst.",
+		"en": "Evil  ·  The ember path. Brack has learnt that timber grows in people."
+	},
+	"brack.price": {
+		"de": "Eine Lektion kostet 3 Essenz. Vorrat {n}  ·  Pause 30 s",
+		"en": "Each lesson costs 3 essence. Stock {n}  ·  Rest 30 s"
+	},
+	"brack.busy": {
+		"de": "Brack ist noch unterwegs oder braucht eine Pause.",
+		"en": "Brack is on his way or needs a rest."
+	},
+	"brack.wait": {
+		"de": "Noch {n} s Pause in der Spielwelt.",
+		"en": "Resting for {n} more seconds of world time."
+	},
+	"brack.need.mercy": {
+		"de": "Wähle eine freie, wache Person mit mindestens 20 Hunger.",
+		"en": "Pick an available, awake villager with at least 20 hunger."
+	},
+	"brack.need.tithe": {
+		"de": "Wähle eine freie, wache Person mit mindestens 32 Kraft.",
+		"en": "Pick an available, awake villager with at least 32 energy."
+	},
+	"brack.weak": {
+		"de": "Der Vortrieb erfordert mindestens 20 Kraft.",
+		"en": "A forced advance needs at least 20 energy."
+	},
+	"brack.seek": {
+		"de": "Brack ist unterwegs zu {name}.",
+		"en": "Brack is on his way to {name}."
+	},
+	"brack.missed": {
+		"de": "Brack kehrt um. Bezahlte Essenz wird erstattet.",
+		"en": "Brack turns back. Any essence spent is refunded."
+	},
+	"brack.mercy.lesson": {
+		"de": "Gut  ·  Hunger stillen",
+		"en": "Good  ·  Feed"
+	},
+	"brack.tithe.lesson": {
+		"de": "Böse  ·  Holz eintreiben",
+		"en": "Evil  ·  Collect timber"
+	},
+	"brack.mercy.effect": {
+		"de": "−25 Hunger, +2 Respekt, −2 Furcht. Ab 20 Hunger.",
+		"en": "−25 hunger, +2 respect, −2 fear. Needs 20 hunger."
+	},
+	"brack.tithe.effect": {
+		"de": "+3 Holz, −14 Kraft, +3 Furcht, −1 Respekt. Ab 32 Kraft.",
+		"en": "+3 wood, −14 energy, +3 fear, −1 respect. Needs 32 energy."
+	},
+	"brack.mercy": {
+		"de": "{name} bekam einen Segen. Er schmeckte verdächtig nach Apfel.",
+		"en": "{name} received a blessing. It tasted suspiciously like apple."
+	},
+	"brack.tithe": {
+		"de": "{name} lieferte drei Holz. Freiwillig, laut Hirsch.",
+		"en": "{name} delivered three timber. Voluntarily, according to the stag."
+	},
+	"brack.school": {
+		"de": "Nach dem ersten Dorfessen und zwei Lektionen desselben Pfads darf Brack selbst handeln und im Stollen helfen.",
+		"en": "After the first village meal and two lessons on one path, Brack can act alone and help in the mine."
+	},
+	"brack.learned.mercy": {
+		"de": "Brack versorgt selbstständig die hungrigste Person. Im Stollen kann er die Schicht retten.",
+		"en": "When trusted, Brack feeds the hungriest villager. In the mine he can save the crew."
+	},
+	"brack.learned.tithe": {
+		"de": "Brack treibt selbstständig Holz bei den Kräftigsten ein. Im Stollen erzwingt er mehr Beute.",
+		"en": "When trusted, Brack takes timber from the most rested. In the mine he can force a larger haul."
+	},
+	"brack.allow": {
+		"de": "Selbstständig handeln lassen  ·  alle 90 s",
+		"en": "Allow independent action  ·  every 90 s"
+	},
+	"brack.trust": {
+		"de": "Brack übernimmt alle 90 s eine Aufgabe ohne Essenz. Mit N kannst du ihn zurückrufen.",
+		"en": "Brack acts every 90 s at no essence cost. Recall him with N."
+	},
+	"brack.stop": {
+		"de": "Zurückrufen und Automatik beenden",
+		"en": "Recall and stop independent work"
+	},
+	"brack.shelter.call": {
+		"de": "Brack schützt  ·  +12 Kraft, +2 Respekt, keine Beute",
+		"en": "Brack shields  ·  +12 energy, +2 respect, no loot"
+	},
+	"brack.drive.call": {
+		"de": "Brack treibt an  ·  +4 Stein, −10 Kraft, +4 Furcht",
+		"en": "Brack drives  ·  +4 stone, −10 energy, +4 fear"
+	},
+	"brack.shelter": {
+		"de": "Brack schirmt {name} ab. Die Steine müssen heute allein nach Hause finden.",
+		"en": "Brack shields {name}. The stones will have to walk home."
+	},
+	"brack.drive": {
+		"de": "{name} rettet vier Steine. Brack hätte auch fünf genommen.",
+		"en": "{name} saves four stones. Brack would have settled for five."
+	},
+	"lab.brack": {
+		"de": "Brack · Gut und Böse",
+		"en": "Brack · Good and evil"
+	},
+	"lab.desc.brack": {
+		"de": "Lehre Brack zweimal denselben Pfad. Nach 30 s ist die nächste Lektion möglich. Erlaube ihm dann, selbst zu handeln.",
+		"en": "Teach Brack the same path twice with 30 s between lessons. Then let him act on his own."
+	},
+	"lab.guard": {
+		"de": "Brack · Schutz im Stollen",
+		"en": "Brack · A shield below"
+	},
+	"lab.desc.guard": {
+		"de": "Beim Angriff Bracks Schutz wählen. Kraft und Zuversicht steigen, die Beute bleibt zurück.",
+		"en": "Choose Brack’s protection. Recover energy and confidence but leave the loot behind."
+	},
+	"lab.drive": {
+		"de": "Brack · Vortrieb im Stollen",
+		"en": "Brack · Forced advance"
+	},
+	"lab.desc.drive": {
+		"de": "Beim Angriff die Schicht antreiben. Vier Steine kosten Kraft und wecken Furcht.",
+		"en": "Drive the crew on. Four stones cost energy and instil fear."
+	},
+	"mon.title": {
+		"de": "Werkstatt der Bildhauer",
+		"en": "Sculptors’ workshop"
+	},
+	"mon.catalog": {
+		"de": "Monument",
+		"en": "Monument"
+	},
+	"mon.parts": {
+		"de": "Bauteile",
+		"en": "Components"
+	},
+	"mon.steps": {
+		"de": "Stufenkranz",
+		"en": "Tiered stone"
+	},
+	"mon.roots": {
+		"de": "Wurzelholz",
+		"en": "Rootwood"
+	},
+	"mon.bastion": {
+		"de": "Bastion",
+		"en": "Bastion"
+	},
+	"mon.drum": {
+		"de": "Runenkranz",
+		"en": "Rune drum"
+	},
+	"mon.pillars": {
+		"de": "Säulen",
+		"en": "Pillars"
+	},
+	"mon.obelisk": {
+		"de": "Obelisk",
+		"en": "Obelisk"
+	},
+	"mon.lantern": {
+		"de": "Seelenlicht",
+		"en": "Soul lantern"
+	},
+	"mon.wings": {
+		"de": "Schwingen",
+		"en": "Wings"
+	},
+	"mon.sun": {
+		"de": "Sonnenrad",
+		"en": "Sun wheel"
+	},
+	"mon.crescent": {
+		"de": "Mondsichel",
+		"en": "Crescent"
+	},
+	"mon.spire": {
+		"de": "Zinne",
+		"en": "Spire"
+	},
+	"mon.eye": {
+		"de": "Auge",
+		"en": "Eye"
+	},
+	"mon.level": {
+		"de": "Etage",
+		"en": "Tier"
+	},
+	"mon.haven.title": {
+		"de": "Gut · Zuflucht",
+		"en": "Good · Sanctuary"
+	},
+	"mon.rule.title": {
+		"de": "Böse · Herrschaft",
+		"en": "Evil · Dominion"
+	},
+	"mon.haven.tip": {
+		"de": "Freiwilliger Bau. Die Erbauer gewinnen Kraft und Respekt. Täglich für alle −8 Hunger und −1 Furcht.",
+		"en": "Voluntary labour restores energy and earns respect. Each day everyone loses 8 hunger and 1 fear."
+	},
+	"mon.rule.tip": {
+		"de": "Zwangsarbeit geht schneller und kostet Kraft. Täglich +2 Stein und für alle +1 Furcht.",
+		"en": "Forced labour is faster and drains energy. Each day yields 2 stone and adds 1 fear to everyone."
+	},
+	"mon.price": {
+		"de": "{n} Holz für alle Teile    ·    Vorrat {v}",
+		"en": "{n} wood for all parts    ·    Stock {v}"
+	},
+	"mon.lock": {
+		"de": "Nach dem ersten gemeinsamen Essen baut das Dorf für dich. Entwerfen kannst du jetzt schon.",
+		"en": "The village will build for you after its first shared meal. You can design your monument now."
+	},
+	"mon.short": {
+		"de": "K zeigt dir auf der Insel das nächste Holzbündel.",
+		"en": "Press K on the island to find a timber bundle."
+	},
+	"mon.choose": {
+		"de": "Bauplatz auf der Insel wählen",
+		"en": "Choose a site on the island"
+	},
+	"mon.place": {
+		"de": "Monument  ·  Klick auf freie Fläche  ·  O Entwurf  ·  Esc abbrechen",
+		"en": "Monument  ·  Click clear land  ·  O edit  ·  Esc cancel"
+	},
+	"mon.only": {
+		"de": "Auf jeder Insel ist Platz für ein Monument. O öffnet die Werkstatt.",
+		"en": "One monument per island. Press O to open the workshop."
+	},
+	"mon.plan": {
+		"de": "Das Dorf hat deinen Entwurf. Die ersten Hände sind schon unterwegs.",
+		"en": "Your villagers have the plans. The first hands are on their way."
+	},
+	"mon.progress": {
+		"de": "Aufgebaut  ·  {n} von {v}",
+		"en": "Built  ·  {n} of {v}"
+	},
+	"mon.daily": {
+		"de": "Nächste Wirkung in {n} s Spielzeit",
+		"en": "Next effect in {n} s of world time"
+	},
+	"mon.workers": {
+		"de": "Freie, ausgeruhte Bewohner bauen nach den Häusern. Halte den Zugang frei. Mit Esc zurück zur Insel.",
+		"en": "Rested villagers build after finishing houses. Keep an approach open. Esc returns to the island."
+	},
+	"mon.visit": {
+		"de": "Zum Bauplatz",
+		"en": "Visit site"
+	},
+	"mon.remove": {
+		"de": "Abtragen  ·  +{n} Holz",
+		"en": "Dismantle  ·  +{n} wood"
+	},
+	"mon.sure": {
+		"de": "Wirklich abtragen?  +{n} Holz",
+		"en": "Confirm removal?  +{n} wood"
+	},
+	"mon.piece": {
+		"de": "{name} setzt das Bauteil „{part}“ ein.  {n}/{v}",
+		"en": "{name} fits the {part}.  {n}/{v}"
+	},
+	"mon.complete": {
+		"de": "{name} · Dein Monument ist vollendet.",
+		"en": "{name} · Your monument is complete."
+	},
+	"mon.haven": {
+		"de": "Die Zuflucht spendet Trost. Und offenbar Frühstück.",
+		"en": "The sanctuary brings comfort. And apparently breakfast."
+	},
+	"mon.rule": {
+		"de": "Zwei Steine mehr. Laut Inschrift hat niemand gelitten.",
+		"en": "Two more stones. The inscription insists nobody suffered."
+	},
+	"mon.reset": {
+		"de": "Das Monument wurde abgetragen. Der Entwurf bleibt in der Werkstatt.",
+		"en": "The monument has been dismantled. The design is still in the workshop."
+	},
+	"lab.monument": {
+		"de": "Ein Denkmal für mich",
+		"en": "A monument to me"
+	},
+	"lab.desc.monument": {
+		"de": "Wähle Teile und Widmung. Platziere das Monument, beobachte den Bau und prüfe mit O die tägliche Wirkung.",
+		"en": "Choose the pieces and dedication. Place the monument, watch construction and press O to inspect its daily effect."
 	}
 }

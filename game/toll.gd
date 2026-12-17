@@ -189,7 +189,7 @@ static func valid(s,book)->bool:
 		return false
 	if t.get("ending") not in ["","share","levy"] or not book.number(t.get("next"),0,1e10):
 		return false
-	if not t.get("alarm") is int or t.get("last") not in ["","toll.offer","toll.retreat","toll.rock","toll.cache","toll.nest","toll.bell"]:
+	if not t.get("alarm") is int or t.get("last") not in ["","toll.offer","toll.retreat","toll.rock","toll.cache","toll.nest","toll.bell","brack.shelter","brack.drive"]:
 		return false
 	var rules = new()
 	var seen := []

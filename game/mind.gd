@@ -108,6 +108,8 @@ func step(m:Dictionary,dt:float):
 			sim.event("done",b.p,b.actor,b.plan)
 			sim.coast.complete(sim,b.p,b.plan)
 		return
+	if sim.Monument.work(sim,m):
+		return
 	if m.prayer>26:
 		for actor in m.links:
 			var bond = m.links[actor]

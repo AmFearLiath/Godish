@@ -8,7 +8,9 @@
 
 GODISH ist ein humorvolles, visuell ausdrucksstarkes 3D-God-Game für Solo und kooperativen Multiplayer. Die Spieler formen mit ihrem Cursor eine prozedurale Miniaturwelt, helfen kleinen selbstständigen Bewohnern und erleben, wie deren Glaube neue göttliche Möglichkeiten entstehen lässt.
 
-**Projektstand 16.12.2026** · Spielbarer Windows-Entwicklungsstand mit Godot 4.7.2. [Spielanleitung, Testbericht und offene Punkte](docs/production/spielstand.md) · [Entwicklungsplan und Freischaltungen](docs/game-design/fortschritt.md) · [Art Bible](docs/game-design/art-bible.md) · [Humor Bible](docs/game-design/humor-bible.md)
+**Projektstand 17.12.2026** · Spielbarer Windows-Entwicklungsstand mit Godot 4.7.2. [Spielanleitung, Testbericht und offene Punkte](docs/production/spielstand.md) · [Entwicklungsplan und Freischaltungen](docs/game-design/fortschritt.md) · [Art Bible](docs/game-design/art-bible.md) · [Humor Bible](docs/game-design/humor-bible.md)
+
+**Neu in Spielstand 13** · [Geweih und Krone](docs/game-design/brack-und-monument.md). Mit **O** entwirfst du ein Monument und bestimmst den Bauplatz. Nach dem ersten Dorfessen setzen deine Siedler die Teile vom Sockel bis zur Krone zusammen. Über **N** lehrst du Brack den grünen Pfad oder den Glutpfad. Seine Ausbildung beeinflusst auch die Entscheidungen bei Angriffen im Stollen.
 
 **Jetzt spielbar** · [Die letzte Glocke](docs/game-design/die-letzte-glocke.md) führt vom ersten Zeugen über die Rettungsfahrt bis zur Entscheidung zwischen Tischruf und Tribut. **C** öffnet die Chronik, **X** den Stollen. Die Insel bleibt nach dem Urteil spielbar.
 

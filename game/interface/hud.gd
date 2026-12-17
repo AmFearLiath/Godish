@@ -318,7 +318,9 @@ func update_hint(sim,player):
 			"wood": line = stats.wood.text+" "+t("wood")+"    "+stats.e.text+" "+t("e")
 	elif ui.prefs.tips and app.stage.valid and not app.painting and not app.turning and app.held<0 and (app.tool=="core:hand" or app.book.actions[app.tool].has("context") or app.tool=="core:graft"):
 		tree_id = app.tree_at(get_viewport().get_mouse_position())
-		if app.stage.resident>=0:
+		if app.stage.draft:
+			pass
+		elif app.stage.resident>=0:
 			var m = sim.s.folk[app.stage.resident]
 			name_tag = app.book.names[m.id]+"   ·   "+t(m.state)
 			line = t("hunger")+" "+str(int(m.hunger))+"    "+t("ui.energy")+" "+str(int(m.energy))+"     [F]"
@@ -330,11 +332,18 @@ func update_hint(sim,player):
 				line += "\n"+ui.tree_line(m.id)
 			if app.tool=="core:hand":
 				line += "\n"+t("toll."+sim.toll.disposition(m))+"  ·  "+t("craft.click")
+		elif app.stage.on_stag(sim,get_viewport().get_mouse_position()) and app.stage.hover<0:
+			name_tag = t("brack.title")+"    N"
+			line = t("brack.tip")
 		elif app.stage.hover>=0:
 			var item = sim.item(app.stage.hover)
 			if item:
 				name_tag = t(item.kind)
 				line = t(app.item_help(item.kind))
+		elif app.stage.on_monument(sim,get_viewport().get_mouse_position()):
+			var b = sim.s.monument
+			name_tag = t("mon."+b.vow+".title")+"   ·   O"
+			line = t("mon.progress",{n=b.done,v=b.parts.size()}) if b.done<b.parts.size() else t("mon."+b.vow+".tip")
 		elif tree_id>=0:
 			name_tag = t("orch.tree",{name=app.book.names[tree_id]})
 			line = ui.tree_line(tree_id)

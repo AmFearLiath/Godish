@@ -15,6 +15,10 @@ const ROUTES = {
 	"festival":["c.festival"],
 	"palette":[],
 	"roster":["town.arrive"],
+	"monument":["mon.plan","mon.piece","mon.complete","mon.haven","mon.rule","mon.remove"],
+	"brack":["brack.arrive","brack.seek","brack.mercy","brack.tithe","brack.trust","brack.missed"],
+	"guard":["brack.shelter"],
+	"drive":["brack.drive"],
 	"shaft":["toll.store","toll.rock","toll.cache","toll.nest","toll.bell","toll.offer","toll.retreat"],
 	"ring":["toll.end","toll.rung"],
 	"firstlight":["unlock","done","watch.depart"],
@@ -236,7 +240,12 @@ func open_scene(app,id:String):
 			app.stage.distance = 33.
 		"logs": app.show_timber()
 		"firstlight": app.stage.distance = 27.
-		"shaft": app.ui.show_page("mine")
+		"monument": app.ui.show_page("monument")
+		"brack":
+			app.stage.aim = s.brack.p
+			app.stage.distance = 16.
+			app.ui.show_page("brack")
+		"shaft","guard","drive": app.ui.show_page("mine")
 		"ring": app.ui.show_page("story")
 		"hamlet": app.stage.distance = 25.
 		"freight","full","shortage","blocked":
@@ -263,9 +272,40 @@ func build(sim,id:String,p:Vector2)->bool:
 			return true
 	return false
 
+func stag_trial(book,key:String):
+	var sim = prepare(book,"shaft")
+	if not sim:
+		return null
+	var s = sim.s
+	sim.brack.wake(sim)
+	var b = s.brack
+	var m = s.folk[0]
+	m.p = sim.land.safe(Vector2(0,2))
+	m.hunger = 77.
+	b.p = sim.land.safe(Vector2(3,2))
+	s.players.host.e = 90.
+	if key=="brack":
+		return sim
+	var id = "brack.shelter" if key=="guard" else "brack.drive"
+	# Stage each demonstration at arm's length and skip the rest in this test copy.
+	for i in 2:
+		b.p = m.p
+		if sim.act("host","brack.mercy" if id=="brack.shelter" else "brack.tithe",m.p,0)!="":
+			return null
+		sim.brack.tick(sim,.1)
+		b.next = 0.
+	for tile in [13,14,8,9]:
+		if sim.act("host","toll.dig",Vector2.ZERO,tile,{crew=sim.toll.suggest(sim)})!="":
+			return null
+	return sim
+
 func prepare(book,key:String):
 	if not OS.is_debug_build() or not cases(book).has(key):
 		return null
+	if key=="monument":
+		return prepare(book,"shaft")
+	if key in ["brack","guard","drive"]:
+		return stag_trial(book,key)
 	var sim = Sim.new()
 	var id = key.get_slice("/",0)
 	var number = int(key.get_slice("/",1))

@@ -40,7 +40,7 @@ func get_object(sim,id:int)->Array:
 func visible(sim,f:Array)->bool:
 	if f.is_empty() or sim.land.height(f[1])<.34 or sim.roads.covers(f[1]):
 		return false
-	for b in sim.s.houses:
+	for b in sim.sites():
 		if b.p.distance_squared_to(f[1])<4.41:
 			return false
 	for b in sim.s.orchard.values():

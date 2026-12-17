@@ -41,7 +41,7 @@ func open(sim,actor:String,i:int)->String:
 		return error
 	var s = sim.s
 	var old = sim.land.heights.duplicate()
-	sim.land.emerge(i,s.seed,s.houses+s.orchard.values())
+	sim.land.emerge(i,s.seed,sim.sites()+s.orchard.values())
 	sim.obstacles()
 	var grid = sim.land.grid
 	var entry = sim.land.safe(SITES[i])

@@ -43,6 +43,10 @@ func _ready():
 	var tile := noise.get_seamless_image(512,512)
 	tile.generate_mipmaps()
 	var grain := ImageTexture.create_from_image(tile)
+	for statue in [idol,phantom]:
+		add_child(statue)
+		statue.grain = grain
+		statue.visible = false
 	belfry.grain = grain
 	belfry.visible = false
 	add_child(belfry)
@@ -71,6 +75,8 @@ func _ready():
 		obj.mesh.surface_set_material(0,mat)
 		meshes[str(obj.name)] = obj.mesh
 	library.free()
+	add_child(stag)
+	stag.setup(self)
 	var leaves = meshes.tuft.surface_get_material(0).duplicate()
 	leaves.set_shader_parameter("orchard",true)
 	var tree = preload("res://pip_tree.gd").new()
@@ -355,6 +361,10 @@ func animate(node:Node3D,m:Dictionary,dt:float):
 
 var visitor:MeshInstance3D
 var centre:MeshInstance3D
+var draft := {}
+var idol = preload("res://idol.gd").new()
+var phantom = preload("res://idol.gd").new()
+var stag = preload("res://moor_stag.gd").new()
 var belfry = preload("res://belfry.gd").new()
 var sailing := false
 var look_height := .64
@@ -391,6 +401,22 @@ func pick(mouse:Vector2):
 		point = Vector2(at.x,at.z)
 	var edge := 35. if sailing else float(land.LIMIT)
 	valid = at!=null and absf(point.x)<=edge and absf(point.y)<=edge
+
+func on_monument(sim,mouse:Vector2)->bool:
+	var b = sim.s.monument
+	if not b:
+		return false
+	var base = land.world(b.p)
+	var top = base+Vector3.UP*(.45+b.done*.77)
+	if camera.is_position_behind(base) or camera.is_position_behind(top):
+		return false
+	var a = camera.unproject_position(base)
+	var end = camera.unproject_position(top)
+	var width = a.distance_to(camera.unproject_position(base+camera.global_basis.x*.77))
+	return mouse.distance_to(Geometry2D.get_closest_point_to_segment(mouse,a,end))<maxf(14.,width)
+
+func on_stag(sim,mouse:Vector2)->bool:
+	return sim.s.brack.awake and near_screen(sim.land.world(sim.s.brack.p)+Vector3.UP*1.64,mouse,.86)<INF
 
 func near_screen(pos:Vector3,mouse:Vector2,radius:float)->float:
 	if camera.is_position_behind(pos) or (spirit.active and camera.position.distance_to(pos)>24.):
@@ -473,6 +499,8 @@ func show_world(sim,dt:float,actor:String,tool:String,held:int,playing:bool,net)
 	var coast = sim.s.coast
 	soil.set_shader_parameter("frontier",Vector3(Land.COASTS[coast.settled].x,Land.COASTS[coast.settled].y,sim.coast.RADIUS) if coast.settled<coast.opened else Vector3(99.,99.,0.))
 	var plots = sim.s.orchard.values()
+	if sim.s.monument:
+		plots.append(sim.s.monument)
 	var sites = plots.map(func(tree):return tree.p)
 	var dirty:bool = not land.dirty.is_empty() or sim.s.houses.size()+plots.size()!=last_count or sites!=last_sites or road_revision!=road_map.revision
 	wilderness.advance(self,sim,dt if playing else 0.,dirty)
@@ -498,6 +526,7 @@ func show_world(sim,dt:float,actor:String,tool:String,held:int,playing:bool,net)
 		visitor.add_child(jewel)
 	centre.position = land.world(Vector2.ZERO)+Vector3.UP*.12
 	belfry.update(sim,dt)
+	stag.update(self,sim,dt if playing else 0.)
 	visitor.visible = net.remote!=0
 	if visitor.visible:
 		visitor.position = land.world(net.other)+Vector3.UP*1.62
@@ -511,6 +540,20 @@ func show_world(sim,dt:float,actor:String,tool:String,held:int,playing:bool,net)
 	eye.visible = ring.visible and sim.settlers.held<0 and (not spirit.active or held>=0)
 	lamp.visible = eye.visible
 	var planting:bool = a.get("context")=="plot"
+	var built = sim.s.monument
+	idol.visible = not built.is_empty()
+	if idol.visible:
+		idol.position = land.world(built.p)
+		idol.rotation.y = built.turn*TAU/16.
+		idol.display(built,built.done)
+	phantom.visible = not draft.is_empty() and ring.visible
+	if phantom.visible:
+		phantom.position = land.world(point)
+		phantom.rotation.y = turn*TAU/16.
+		phantom.display(draft,draft.parts.size(),true,sim.Monument.reason(sim,point,draft)=="")
+		eye.hide()
+		lamp.hide()
+		ring.hide()
 	ghost.visible = ring.visible and (a.type=="build" or planting)
 	if ring.visible:
 		var ground := land.world(sim.s.folk[resident].p if resident>=0 and a.get("context")=="resident" else point)

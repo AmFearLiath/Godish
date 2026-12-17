@@ -28,7 +28,7 @@ func setup(land):
 
 func prepare(sim):
 	var land = sim.land
-	var homes = sim.s.houses.map(func(b):return [b.p,b.has("kitchen")])
+	var homes = sim.sites().map(func(b):return [b.p,b.has("kitchen")])
 	var plots = sim.s.orchard.values().map(func(tree):return tree.p)
 	var same:bool = homes==buildings and plots==trees
 	if stamp==land.revision and same:
@@ -160,7 +160,7 @@ func commit(sim,actor:String,plan:String,id:int,options:Dictionary)->String:
 func grade_path(sim,line:PackedVector2Array)->bool:
 	var land = sim.land
 	var changes := {}
-	var protected_sites = sim.s.houses+sim.s.orchard.values()
+	var protected_sites = sim.sites()+sim.s.orchard.values()
 	for i in range(1,line.size()-1):
 		var c = land.cell(line[i])
 		var target:float = (land.height(line[i-1])+land.height(line[i+1]))*.5

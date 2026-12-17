@@ -1,5 +1,22 @@
 # GODISH · Spielstand und Prüfbericht
 
+## 17.12.2026 · Geweih und Krone · Speicherformat 13
+
+[Brack und Bildhauerei](../game-design/brack-und-monument.md) · [Testwege über F3](../technical/admin-and-testing.md) · [Editor](../screens/idol-editor.png) · [Baustelle](../screens/idol-work.png) · [Vollendetes Monument](../screens/idol-finished.png)
+
+**Spielstand.** O und der Baukatalog öffnen die Werkstatt. Die Vorschau und die Insel verwenden dieselben zwölf Bauteilformen. Auf der Insel wird von unten nach oben gebaut. Je nach Widmung unterscheiden sich Arbeitsgeschwindigkeit, Kraftaufwand, Respekt, Furcht und die tägliche Wirkung. N führt zu Brack. Ein Klick auf eine Person ermöglicht einen gezielten Auftrag. Die erste Erinnerung, zwei Lektionen pro Pfad, freiwillig aktivierbare selbstständige Aufträge und zwei Ausgänge eines Stollenangriffs sind spielbar.
+
+**Ergebnis unter Windows mit Godot 4.7.2.** `tools/check.ps1` endete mit `GODISH OK` und 1.155 PASS-Zeilen. Der zusätzliche Vulkan-Lauf auf der RTX 3060 Laptop GPU ergab 104 PASS-Zeilen einschließlich Bildschirmaufnahmen. Keine fehlgeschlagenen Prüfungen und keine Skript- oder Shaderfehler im Abschlusslauf. Die bekannte, vom Prüfskript ausgenommene Meldung zum Windows-Stammzertifikatspeicher erscheint weiterhin. 38 F3-Szenarien, 117 Ereignisse mit Testweg und 1.183 deutsch-englische Textpaare mit übereinstimmenden Platzhaltern wurden geprüft.
+
+| F3-Einstieg | Geprüfte Wirkung |
+| --- | --- |
+| Ein Denkmal für mich | Katalog, Pfeile, zusätzliche Etage, Drehung, Widmung, Abbruch, Platzierung per Mausklick. Im Bildtest standen nach dem zweiten Teil genau zwei von fünf Etagen. Beide Widmungen wurden gebaut, nach zwei Teilen gespeichert und wiederhergestellt. Ungeeigneter Platz, beschädigter Sockel, Gastzugriff, doppelte Tageswirkung und doppelte Erstattung sind abgesichert. |
+| Brack · Gut und Böse | Übernahme eines Spielstands aus Format 12, bezahlter Auftrag, Laden unterwegs, Rückruf und Erstattung, Wechsel beider Pfade, Wahl des Ziels und Abschalten der Automatik. |
+| Brack · Schutz im Stollen | Schutz über die Oberfläche gewählt. Kraft und Zuversicht steigen. Die Beute bleibt zurück. |
+| Brack · Vortrieb im Stollen | Vier Steine, Kraftverlust und negative Erfahrung. Nach dem Laden ist der Angriff erledigt. |
+
+**Grenzen.** Ein Monument pro Insel mit drei bis sechs Teilen. Der Entwurf wird erst mit dem platzierten Auftrag dauerhaft gespeichert. Die Werkstatt erlaubt keine freie Geometriebearbeitung. Brack lernt zwei vorgegebene Verhaltensweisen. Der Gastgeber erteilt Bau- und Ausbildungsaufträge. Die Netzwerkprüfung deckt den lokalen Besuch ab. Die Langzeitbalance beider Widmungen und eine komplette Kampagne mit neuen Spielern sind noch offen.
+
 ## 16.12.2026 · Die letzte Glocke · Speicherformat 12
 
 [Kampagne und Bedienung](../game-design/die-letzte-glocke.md) · [Testwege über F3](../technical/admin-and-testing.md) · [Stollen im Spiel](../screens/bell-alarm.png) · [Glocke in der Dorfmitte](../screens/bell-home.png)

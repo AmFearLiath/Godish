@@ -235,7 +235,7 @@ func voyage(sim):
 	if s.town.holm or s.watch.won<2 or not s.life.meals:
 		return
 	s.town.holm = true
-	sim.land.emerge(3,s.seed,s.houses+s.orchard.values())
+	sim.land.emerge(3,s.seed,sim.sites()+s.orchard.values())
 	sim.history.clear()
 	sim.future.clear()
 	sim.adapt("host",false)

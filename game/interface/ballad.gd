@@ -6,16 +6,17 @@ var sim
 var col
 var controls := {}
 var crew := -1
+var subject := -1
 var tab := "story"
 var confirm := ""
 var stamp := ""
 
-func setup(owner_ui,mine:bool):
+func setup(owner_ui,section:String):
 	ui = owner_ui
 	app = ui.app
 	sim = app.sim
 	add_theme_stylebox_override("panel",ui.wood("hall",17))
-	tab = "mine" if mine else "story"
+	tab = section
 	position = Vector2(18,26)
 	refresh()
 
@@ -45,10 +46,13 @@ func refresh():
 	ui.spacer(row)
 	ui.button(row,"×",ui.back,false,35,18).custom_minimum_size.y = 31
 	row = ui.stack(col,true,6)
-	for key in ["story","mine"]:
-		controls[key] = ui.button(row,t("toll."+key)+("  C" if key=="story" else "  X"),change.bind(key),tab==key,192,15)
+	for key in ["story","mine","brack"]:
+		var title = t("brack.tab."+key)+"  "+{"story":"C","mine":"X","brack":"N"}[key]
+		controls[key] = ui.button(row,title,change.bind(key),tab==key,126,14)
 		controls[key].custom_minimum_size.y = 34
-	if tab=="mine":
+	if tab=="brack":
+		companion()
+	elif tab=="mine":
 		mine()
 	else:
 		story()
@@ -171,6 +175,13 @@ func mine():
 		controls.offer.disabled = app.net.guest or s.players.host.e<4
 		controls.retreat = ui.button(actions,t("toll.flee"),act.bind("toll.retreat"),false,192,14)
 		controls.retreat.disabled = app.net.guest
+		var b = s.brack
+		if b.awake and rules_available(b.habit):
+			var id := "brack.shelter" if b.habit=="mercy" else "brack.drive"
+			controls.stag = ui.button(col,t(id+".call"),act.bind(id),false,0,14)
+			controls.stag.disabled = app.net.guest or b.order!="" or b.next>s.time or (id=="brack.drive" and m.energy<20)
+			if controls.stag.disabled and not app.net.guest:
+				note(t("brack.busy" if b.order!="" or b.next>s.time else "brack.weak"))
 	else:
 		note(t("toll.directions" if ready else "toll.rest"))
 		controls.auto = ui.button(col,t("toll.pick"),recommend,false,0,15)
@@ -179,3 +190,74 @@ func mine():
 func recommend():
 	crew = sim.toll.suggest(sim)
 	refresh()
+
+func rules_available(way:String)->bool:
+	return sim.brack.trained(sim.s,way)
+
+func choose_person(delta:int):
+	subject = wrapi(subject+delta,0,sim.s.folk.size())
+	refresh()
+
+func instruct(id:String):
+	var result = sim.act(app.actor,id,Vector2.ZERO,subject)
+	if result!="":
+		ui.flash(t(result))
+		return
+	if id in sim.brack.LESSONS:
+		app.stage.aim = sim.s.brack.p.lerp(sim.s.folk[subject].p,.5)
+		app.stage.focus_id = -1
+		app.stage.distance = clampf(sim.s.brack.p.distance_to(sim.s.folk[subject].p)*1.5+12.,16.,35.)
+		ui.back()
+	else:
+		refresh()
+
+func companion():
+	var s = sim.s
+	var b = s.brack
+	var way:String = b.habit
+	var ink = ui.MINT if way=="mercy" else (ui.DANGER if way=="tithe" else ui.HONEY)
+	ui.rule(col)
+	ui.left(ui.heading(col,t("brack.title"),20,ink))
+	if not b.awake:
+		note(t("brack.lock"))
+		return
+	if subject<0:
+		subject = sim.brack.pick(sim,"tithe" if way=="tithe" else "mercy")
+		if subject<0:
+			subject = maxi(0,s.toll.witness)
+	var m = s.folk[subject]
+	if way!="":
+		note(t("brack.path."+way),ink)
+	else:
+		note(t("brack.tip"))
+	if b.last>=0:
+		note(t(b.report,{name=app.book.names[b.last]}))
+	if b.order!="":
+		note(t("brack.seek",{name=app.book.names[b.target]}),ui.HONEY)
+	else:
+		var wait := maxi(0,ceili(b.next-s.time))
+		note(t("brack.wait",{n=wait}) if wait else t("brack.price",{n=int(s.players.host.e)}),ui.HONEY)
+	var row = ui.stack(col,true,6)
+	controls.prev = ui.button(row,"‹",choose_person.bind(-1),false,35,18)
+	var label = ui.label(row,app.book.names[m.id]+"   ·   "+t("hunger")+" "+str(int(m.hunger))+"   ·   "+t("ui.energy")+" "+str(int(m.energy)),15,ui.CREAM)
+	label.size_flags_horizontal = SIZE_EXPAND_FILL
+	controls.next = ui.button(row,"›",choose_person.bind(1),false,35,18)
+	for key in ["mercy","tithe"]:
+		var id = "brack."+key
+		var reason = sim.brack.reason(sim,key,subject)
+		var title = t(id+".lesson")+"    "+str(b[key])+"/2"
+		controls[key] = ui.button(col,title,instruct.bind(id),false,0,15)
+		controls[key].disabled = app.net.guest or reason!=""
+		controls[key].tooltip_text = t(reason) if reason!="" else t(id+".effect")
+		note(t(id+".effect"),ui.MINT if key=="mercy" else ui.DANGER)
+	ui.rule(col)
+	if not rules_available(way):
+		note(t("brack.school"))
+	else:
+		note(t("brack.learned."+way),ink)
+	if b.trusted or b.order!="":
+		controls.stop = ui.button(col,t("brack.stop"),instruct.bind("brack.stop"),false,0,15)
+		controls.stop.disabled = app.net.guest
+	elif rules_available(way):
+		controls.trust = ui.button(col,t("brack.allow"),instruct.bind("brack.trust"),true,0,15)
+		controls.trust.disabled = app.net.guest

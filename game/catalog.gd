@@ -160,4 +160,4 @@ func valid(id:String,d,tree:Dictionary=groups)->bool:
 	return d.type=="hand" or not d.effects.is_empty()
 
 func profile()->String:
-	return JSON.stringify([12,names,versions,groups,actions,plants,tuning,watch_rules,voyages,council.data]).sha256_text()
+	return JSON.stringify([13,names,versions,groups,actions,plants,tuning,watch_rules,voyages,council.data]).sha256_text()

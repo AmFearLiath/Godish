@@ -59,6 +59,11 @@ func refresh():
 	reset_size()
 	scale = Vector2.ONE*minf(1.,(ui.overlay.size.y-50.)/maxf(size.y,1.))
 
+func teach_brack(who:int):
+	ui.show_page("brack")
+	ui.ballad.subject = who
+	ui.ballad.refresh()
+
 func resident(m):
 	var row = ui.stack(col,true,15)
 	ui.meter(row,"hunger",m.hunger,ui.HONEY)
@@ -66,6 +71,9 @@ func resident(m):
 	ui.paragraph(col,t("toll."+sim.toll.disposition(m))+"   ·   "+t("life.trait"+str(m.id)),350,14)
 	if sim.s.toll.witness==m.id:
 		ui.paragraph(col,t("toll."+sim.s.toll.deed,{name=app.book.names[m.id]}),350,14,ui.HONEY)
+	if sim.s.brack.awake:
+		controls.brack = ui.button(col,t("brack.send",{name=app.book.names[m.id]}),teach_brack.bind(m.id),false,0,14)
+		controls.brack.custom_minimum_size.y = 31
 	if m.nature.practice>0:
 		ui.label(col,t("toll.skill",{n=m.nature.practice,cost=sim.toll.effort(m)}),14,ui.MINT)
 	var cooldown := ceili(m.get("care",0.)-sim.s.time)

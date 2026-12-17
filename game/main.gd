@@ -126,6 +126,7 @@ func menu():
 
 func activate(world,who:="host"):
 	sim = world
+	ui.design = sim.Monument.blueprint()
 	ui.person = 0
 	stage.resident = -1
 	accumulator = 0.
@@ -551,6 +552,8 @@ func assign_site(mouse:Vector2):
 		ui.flash(book.t(code))
 
 func cancel():
+	if stage:
+		stage.draft = {}
 	assign_role = ""
 	candidate = -1
 	if sim:
@@ -606,6 +609,28 @@ func outcome(e:Dictionary):
 		workshop.log_entry(e)
 		if workshop.quiet:
 			return
+	if e.kind.begins_with("mon."):
+		if e.kind=="mon.complete":
+			ui.celebrate(book.t("mon.complete",{name=book.t("mon."+e.detail+".title")}))
+		elif e.kind=="mon.remove":
+			ui.flash(book.t("mon.reset"))
+		elif e.kind=="mon.piece":
+			var b = sim.s.monument
+			if b and b.done>0:
+				ui.flash(book.t(e.kind,{name=book.names[e.detail],part=book.t("mon."+b.parts[b.done-1]),n=b.done,v=b.parts.size()}))
+		else:
+			ui.flash(book.t(e.kind))
+		stage.burst(e.p,Color("ff8751") if sim.s.monument.get("vow")=="rule" else Color("94eaca"),1.8)
+		sound("bell" if e.kind=="mon.complete" else "build")
+		return
+	if e.kind.begins_with("brack."):
+		var name_tag = book.names[e.detail] if e.detail is int else ""
+		if e.kind!="brack.seek":
+			ui.flash(book.t(e.kind,{name=name_tag}))
+			var cold = e.kind in ["brack.drive","brack.tithe"]
+			stage.burst(e.p,Color("ff6435") if cold else Color("81edca"),1.4)
+			sound("horn" if cold else "bell")
+		return
 	if e.kind.begins_with("toll."):
 		if e.kind=="toll.witness":
 			ui.flash(book.t("toll."+sim.s.toll.deed,{name=book.names[e.detail]}))
@@ -800,7 +825,7 @@ func _input(event):
 		if event.alt_pressed:
 			return
 		if event.keycode==KEY_ESCAPE:
-			if candidate>=0 or assign_role!="":
+			if candidate>=0 or assign_role!="" or stage.draft:
 				cancel()
 				return
 			ui.back()
@@ -812,12 +837,20 @@ func _input(event):
 			else:
 				start_lab()
 			return
-		if event.keycode in [KEY_C,KEY_X] and ui.page in ["game","inspect","story","mine"]:
-			var dest := "story" if event.keycode==KEY_C else "mine"
-			ui.show_page("game" if ui.page in ["story","mine"] and ui.ballad.tab==dest else dest)
+		if event.keycode==KEY_O and ui.page in ["game","build","monument","inspect"]:
+			ui.show_page("game" if ui.page=="monument" else "monument")
 			get_viewport().set_input_as_handled()
 			return
-		if event.keycode in [KEY_J,KEY_I,KEY_TAB,KEY_R,KEY_L,KEY_M] and (ui.page in ["game","inspect","story","mine"] or ui.page in ui.SECTIONS):
+		if ui.page=="monument" and event.keycode in [KEY_Q,KEY_E]:
+			ui.architect.rotate_view(-1 if event.keycode==KEY_Q else 1)
+			get_viewport().set_input_as_handled()
+			return
+		if event.keycode in [KEY_C,KEY_X,KEY_N] and ui.page in ["game","inspect","story","mine","brack"]:
+			var dest:String = {KEY_C:"story",KEY_X:"mine",KEY_N:"brack"}[event.keycode]
+			ui.show_page("game" if ui.page in ["story","mine","brack"] and ui.ballad.tab==dest else dest)
+			get_viewport().set_input_as_handled()
+			return
+		if event.keycode in [KEY_J,KEY_I,KEY_TAB,KEY_R,KEY_L,KEY_M] and (ui.page in ["game","inspect","story","mine","brack"] or ui.page in ui.SECTIONS):
 			var section = {KEY_M:"atlas",KEY_L:"life",KEY_J:"watch",KEY_I:"island",KEY_TAB:"powers",KEY_R:"council"}[event.keycode]
 			if section=="powers" and ui.page=="game":
 				ui.power = tool
@@ -846,7 +879,7 @@ func _input(event):
 		if event.keycode==KEY_P:
 			ui.use("core:trail")
 			return
-		if works.mode=="build" and event.keycode in [KEY_Q,KEY_E]:
+		if (works.mode=="build" or stage.draft) and event.keycode in [KEY_Q,KEY_E]:
 			rotate_site(-1 if event.keycode==KEY_Q else 1)
 			return
 		if works.mode=="road" and event.keycode in [KEY_ENTER,KEY_KP_ENTER,KEY_DELETE]:
@@ -983,6 +1016,13 @@ func _unhandled_input(event):
 	elif event.button_index==(MOUSE_BUTTON_RIGHT if ui.prefs.swap else MOUSE_BUTTON_LEFT):
 		stage.pick(event.position)
 		stage.update_hover(sim,event.position)
+		if stage.draft:
+			var code = sim.act(actor,"mon.plan",stage.point,-1,{plan=stage.draft,turn=stage.turn}) if stage.valid else "uneven"
+			if code=="":
+				cancel()
+			else:
+				ui.flash(book.t(code))
+			return
 		if assign_role!="":
 			assign_site(event.position)
 			return
@@ -1044,12 +1084,16 @@ func _unhandled_input(event):
 		elif tool=="core:hand" and stage.hover>=0:
 			if action(sim.item(stage.hover).p,stage.hover):
 				held = stage.hover
+		elif tool=="core:hand" and stage.on_stag(sim,event.position) and stage.resident<0:
+			ui.show_page("brack")
 		elif tool=="core:hand" and stage.belfry.visible and stage.near_screen(stage.belfry.to_global(Vector3.UP*1.35),event.position,.54)<INF:
 			ui.show_page("story")
 		elif tool=="core:hand" and stage.resident>=0:
 			candidate = stage.resident
 			grip = event.position
 			motion_samples = [[Time.get_ticks_msec(),stage.point]]
+		elif tool=="core:hand" and stage.on_monument(sim,event.position):
+			ui.show_page("monument")
 		elif tool=="core:hand" and inspect_house(event.position):
 			return
 		elif tool=="core:hand" and not net.guest and handle_wild(event.position,false):
@@ -1130,7 +1174,7 @@ func _process(dt:float):
 	if active:
 		var keys = [[KEY_W,KEY_A,KEY_S,KEY_D],[KEY_Z,KEY_Q,KEY_S,KEY_D],[KEY_UP,KEY_LEFT,KEY_DOWN,KEY_RIGHT]][ui.prefs.layout]
 		var motion = Vector2(int(Input.is_key_pressed(keys[3]))-int(Input.is_key_pressed(keys[1])),int(Input.is_key_pressed(keys[2]))-int(Input.is_key_pressed(keys[0])))
-		if ui.hud.works.mode=="build" and ui.prefs.layout==1 and Input.is_key_pressed(KEY_Q):
+		if (ui.hud.works.mode=="build" or stage.draft) and ui.prefs.layout==1 and Input.is_key_pressed(KEY_Q):
 			motion.x = 0
 		if tracking:
 			stage.aim = stage.weather.motion.point

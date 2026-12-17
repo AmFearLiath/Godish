@@ -1,5 +1,7 @@
 # Roadmap – vertikale, testbare Meilensteine
 
+**Stand 17.12.2026** · [Geweih und Krone](../game-design/brack-und-monument.md) führt Brack und den frei platzierbaren Monumentbau ein. Für weitere Entscheidungen gehören Handlung, Kosten, sichtbare Folgen und ein eigener Testweg für beide Richtungen zum Entwurf. Die nächste Verbindung zwischen Bewohnern und Unterwelt soll aus Lehrlingen und Vorarbeitern entstehen.
+
 **Stand 16.12.2026** · [Die letzte Glocke](../game-design/die-letzte-glocke.md) verbindet die ersten Begegnungen, das Dorf, die Rettung, den Stollen und die Schneckenpost mit einem bleibenden Urteil. [Hühnerholm](../game-design/huehnerholm.md) bleibt freiwillig. Die [Götterwerkstatt](../technical/admin-and-testing.md) begleitet jeden Schritt mit einem eigenen Testweg.
 
 **Nächster Versuch** · Zwei Spieler sollen unabhängig voneinander vom ersten Zeichen bis zum Urteil kommen. Einer sucht die Glocke unter Tage, der andere folgt der Post. Beobachte, wo sie zum ersten Mal Hilfe brauchen und ob sie ohne Erklärung sagen können, wer ihre erste Tat gesehen hat. Danach soll die erste erfahrene Bergarbeiterin eine zweite Person einlernen können. Das schafft einen Anlass, eine Beziehung zu pflegen, bevor weitere Berufe hinzukommen.

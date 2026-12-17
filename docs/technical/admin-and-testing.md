@@ -17,6 +17,21 @@ Wähle **F3 → Szenarien → Yrsa zu Tisch → Szenario starten**. Öffne vor d
 
 [Reihenfolge der Freischaltungen und geplante Geschichten](../game-design/fortschritt.md)
 
+## Brack und Monumentbau testen
+
+Alle vier Einstiege liegen unter **F3 → Szenarien**. Sie verwenden eine eigene Testkopie. [Geweih und Krone](../game-design/brack-und-monument.md) erklärt Kosten, Freischaltungen und die beiden Wege.
+
+| Einstieg | Versuch | Erwartete Wirkung |
+| --- | --- | --- |
+| Ein Denkmal für mich | Im Editor die Etagenzahl mit **+** ändern. Sockel und Krone durchschalten, Widmung wählen, Vorschau drehen. **Bauplatz auf der Insel wählen**, mit **Esc** abbrechen und mit **O** zurückkehren. Dann südlich vom Opferkreis platzieren. | Beim Abbruch bleibt das Holz erhalten. Erst der Bauauftrag bucht zwei Holz je Teil. Die Siedler bauen von unten nach oben. **O** zeigt Häkchen, Erbauer und Tageswirkung. |
+| Brack · Gut und Böse | Über **N** jemanden auswählen, den Hunger stillen oder Holz eintreiben. Nach der Pause erneut unterrichten. Den Hirsch selbst handeln lassen und später zurückrufen. | Die erste erfolgreiche Lektion ändert seine Geweihfarbe. Zwei Lektionen auf demselben Pfad ermöglichen hier selbstständige Einsätze. Das vorbereitete Dorf hat bereits gegessen. |
+| Brack · Schutz im Stollen | Im Alarmfenster Bracks Schutz aktivieren. | Die Schicht gewinnt bis zu zwölf Kraft, zwei Respekt und Zuversicht. Es gibt keine Steine. |
+| Brack · Vortrieb im Stollen | Bei demselben Angriff Brack antreiben lassen. | Vier Steine, zehn Kraft weniger und vier Furcht mehr. Kein zweiter Zugriff auf die Beute. |
+
+Setze nach der zweiten Bauetage einen Prüfpunkt. Prüfe, dass nach dessen Wiederherstellung nur die unteren beiden Teile stehen. Für den Vergleich beider Widmungen das Szenario neu starten. Nach Abschluss einen Spieltag verstreichen lassen. Die Zuflucht senkt Hunger und Furcht, die Herrschaft liefert zwei Steine und erhöht die Furcht. Abtragen erfordert eine Bestätigung und gibt einmalig die Hälfte der Baukosten zurück.
+
+Die beiden Stolleneinstiege führen die Lektionen über die Spielregeln aus. Die Testkopie verkürzt Anlaufweg und Erholung. Der normale Spielstand bleibt beim Verwerfen der Testinsel unverändert.
+
 ## Die letzte Glocke testen
 
 Öffne **F3 → Szenarien** im lokalen Solospiel. Die Testkopie hat eigene Fortschritte. **C** öffnet die Chronik, **X** den Stollen. Zum Vergleichen vor der Entscheidung einen Prüfpunkt setzen oder das Szenario neu starten. Die [Kampagnenanleitung](../game-design/die-letzte-glocke.md) enthält die regulären Voraussetzungen.
@@ -68,7 +83,7 @@ Teste **Wald säen**, **Felsruf**, **Verpflanzen**, **Verwerten** und **Entferne
 | Welt & Zeit | Tageszeit in Prozent des Tages einstellen, Holz, Stein und Essenz auffüllen, alle Werkzeuge freischalten, eine Ratsrunde mit drei Siegeln abrechnen, Gelände zurücknehmen oder wiederholen. Respekt, Angst, Glaube und Hunger wirken hier auf alle Bewohner. Bei laufender Fahrt kannst du die Glut ändern. |
 | Inhalte | Werkzeuge nach Name, Gruppe oder ID suchen, einzeln freischalten und benutzen oder mit passender Ausgangslage starten. Die Auswahl zeigt je nach Werkzeug Kosten, Stärke, Radius und Voraussetzungen. |
 | Bewohner | Eine Person auswählen, ihr folgen, Hunger, Kraft, Respekt, Angst und Glauben verändern, Zuneigung zu einer zweiten Person einstellen, Gegenstände ablegen und Reaktionen auslösen. Zuneigung wirkt nur in der gewählten Richtung. |
-| Szenarien | 34 vorbereitete Starts nach Name oder Ereignis-ID durchsuchen. Die rechte Seite nennt den Versuch und die zugehörigen Ereignisse. Eine neue Testinsel akzeptiert eine eigene Inselzahl. |
+| Szenarien | 38 vorbereitete Starts nach Name oder Ereignis-ID durchsuchen. Die rechte Seite nennt den Versuch und die zugehörigen Ereignisse. Eine neue Testinsel akzeptiert eine eigene Inselzahl. |
 | Natur | Einzelne Tierarten beobachten, den Steinvorrat für einen Ausbau setzen und Wald und Weide starten. |
 | Klang | Menü, Seitenwechsel, Greifen, Ablegen, Gelände, Bau, Feedback und Signalhorn einzeln anhören. |
 | Protokoll | Die letzten 300 Einträge dieser Testumgebung filtern. Wähle eine Zeile für Nummer, Position und Details. Die Welt speichert weiterhin höchstens 48 letzte Ereignisse. |

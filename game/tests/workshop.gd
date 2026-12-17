@@ -36,6 +36,12 @@ func _initialize():
 			sim.toll.remember(sim,sim.s.folk[1],"gift")
 			var saved = Archive.restore(Archive.snapshot(sim),book)
 			check(saved and saved.s.toll.witness==0 and saved.s.toll.deed=="fear","later gifts never overwrite the first witness")
+		if sim and key=="monument":
+			monuments(sim)
+		if sim and key=="brack":
+			teaching(sim)
+		if sim and key in ["guard","drive"]:
+			mine_lesson(sim,key)
 		if sim and key=="shaft":
 			mine(sim,lab)
 		if sim and key=="ring":
@@ -471,7 +477,7 @@ func coverage(lab):
 				var id = hit.get_string(1)
 				if id!="orch." and not routes.has(id):
 					missing.append(file+" "+id)
-	for event in sim.hearth.ORDERS+sim.settlers.SHIFTS+["town.home","town.job"]+["watch.logs","watch.spark","orch.fruit","orch.wood","orch.plum","craft.gift","craft.teach","craft.heal","craft.improve","craft.move","craft.reserve","wild.stone","wild.wood","wild.erase"]:
+	for event in sim.brack.LESSONS+sim.brack.RESPONSES+["brack.trust"]+sim.hearth.ORDERS+sim.settlers.SHIFTS+["town.home","town.job"]+["watch.logs","watch.spark","orch.fruit","orch.wood","orch.plum","craft.gift","craft.teach","craft.heal","craft.improve","craft.move","craft.reserve","wild.stone","wild.wood","wild.erase"]:
 		if not routes.has(event):
 			missing.append(event)
 	check(missing.is_empty(),"workshop event routes "+str(routes.size())+" missing "+str(missing))
@@ -540,3 +546,123 @@ func dinner(sim,rule:String):
 	check(sim.s.life.people[6].ate>0 and sim.s.seat.phase==("guest" if refused else "ready"),"actual seventh supper "+rule)
 	check(sim.s.events.any(func(e):return e.kind==("seat.refuse" if refused else "seat.learn")),"supper outcome "+rule)
 	check(Archive.valid(Archive.snapshot(sim),book),"save after dinner "+rule)
+
+func teaching(sim):
+	var s = sim.s
+	var b = s.brack
+	var p := Vector2.ZERO
+	var m = s.folk[0]
+	check(b.awake and b.habit=="mercy" and not b.trusted,"first witness influences Brack without forcing a contract")
+	sim.belief.join("guest")
+	check(sim.act("guest","brack.tithe",p,0)=="denied","visitor cannot teach Brack")
+	check(sim.act("host","brack.trust",p)=="locked","no unsupervised work before two lessons")
+	var old = Archive.snapshot(sim)
+	old.state.schema = 12
+	old.state.erase("brack")
+	var migrated = Archive.restore(old,book)
+	if migrated:
+		migrated.tick(.1)
+	check(migrated and migrated.s.brack.awake and not old.state.has("brack"),"migrate format 12 and find stag at existing hut")
+	var energy = s.players.host.e
+	check(sim.act("host","brack.mercy",p,0)=="" and s.players.host.e==energy-3,"order paid once")
+	var pending = Archive.snapshot(sim)
+	var saved = Archive.restore(pending.duplicate(true),book)
+	check(saved and saved.s.brack.order=="mercy","save while Brack is running")
+	pending.state.brack.target = 900
+	check(not Archive.valid(pending,book),"corrupt stag destination rejected")
+	check(sim.act("host","brack.stop",p)=="" and s.players.host.e==energy and b.order=="","recall refunds one pending lesson")
+	check(sim.act("host","brack.stop",p)=="" and s.players.host.e==energy,"cannot repeat refund")
+	if not saved:
+		return
+	s = saved.s
+	b = s.brack
+	m = s.folk[0]
+	var before = m.hunger
+	for j in 35:
+		saved.brack.tick(saved,.1)
+	check(b.mercy==1 and m.hunger==before-25 and saved.act("host","brack.tithe",p,0)=="brack.busy","saved lesson completes once and shares cooldown")
+	for way in ["mercy","tithe","tithe"]:
+		s.time = b.next
+		m.energy = 84.
+		m.hunger = 60.
+		var wood = s.wood
+		saved.react(m,"idle",0.)
+		check(saved.act("host","brack."+way,p,0)=="","teach "+way)
+		saved.brack.tick(saved,.1)
+		if way=="tithe":
+			check(m.energy==70 and s.wood==wood+3 and b.habit=="tithe","tribute costs labour and switches path")
+		if b[way]==2:
+			check(saved.act("host","brack.trust",p)=="" and b.trusted,"opt into "+way)
+			s.time = b.next
+			var who = saved.brack.pick(saved,way)
+			if who>=0:
+				b.p = s.folk[who].p
+			var balance = s.players.host.e
+			saved.brack.tick(saved,.1)
+			check(who>=0 and b.last==who and b.next==s.time+90 and s.players.host.e==balance,"independent choice "+way)
+			b.p = m.p
+			check(saved.act("host","brack.stop",p)=="" and not b.trusted,"disable "+way)
+	check(Archive.restore(Archive.snapshot(saved),book)!=null,"both lessons and final path survive a save")
+
+func mine_lesson(sim,key):
+	var s = sim.s
+	var m = s.folk[s.toll.crew]
+	var stone = s.wild.stone
+	var strength = m.energy
+	var action = "brack.shelter" if key=="guard" else "brack.drive"
+	var other = "brack.drive" if key=="guard" else "brack.shelter"
+	var p := Vector2.ZERO
+	check(s.toll.alarm==9 and sim.act("host",other,p)=="locked","opposite response unavailable "+key)
+	check(sim.act("host",action,p)=="" and s.toll.alarm==-1 and sim.act("host",action,p)=="locked","one intervention per attack "+key)
+	if key=="guard":
+		check(s.wild.stone==stone and m.energy==minf(100.,strength+12.) and m.nature.impression>0,"Brack saves the crew")
+	else:
+		check(s.wild.stone==stone+4 and m.energy==strength-10 and m.nature.impression<0,"Brack forces the haul")
+	check(Archive.restore(Archive.snapshot(sim),book)!=null,"mine response saved "+key)
+
+func monuments(source):
+	for vow in source.Monument.VOWS:
+		var sim = Archive.restore(Archive.snapshot(source),book)
+		var s = sim.s
+		var plan = {vow=vow,parts=["roots","lantern","wings","drum","eye"]}
+		var where := Vector2(0,5)
+		var options = {plan=plan,turn=4}
+		var wood = s.wood
+		check(sim.act("host","mon.plan",Vector2.ZERO,-1,options)=="uneven" and s.wood==wood,"protect offering circle "+vow)
+		check(sim.act("host","mon.plan",where,-1,{plan={vow=vow,parts=["sun","eye","spire"]}})=="invalid","reject malformed layers "+vow)
+		sim.belief.join("guest")
+		check(sim.act("guest","mon.plan",where,-1,options)=="denied","guest cannot commission "+vow)
+		var code = sim.act("host","mon.plan",where,-1,options)
+		check(code=="" and s.wood==wood-10 and not sim.foundation(where),"pay and reserve monument footprint "+vow+" "+code)
+		if code!="":
+			continue
+		plan.parts[0] = "steps"
+		check(s.monument.parts[0]=="roots" and sim.act("host","mon.plan",Vector2(7,2),-1,options)=="mon.only","single independent blueprint "+vow)
+		var seen := []
+		for step in 1600:
+			sim.tick(.1)
+			if s.monument.done>seen.size():
+				seen.append(s.monument.done)
+				if seen.size()==2:
+					var snap = Archive.snapshot(sim)
+					var copy = Archive.restore(snap,book)
+					check(copy and copy.s.monument==s.monument and not copy.land.walk(where),"restore partial monument "+vow)
+					snap.state.monument.parts[0] = "eye"
+					check(not Archive.valid(snap,book),"reject broken saved foundation "+vow)
+					if not copy:
+						return
+					sim = copy
+					s = sim.s
+			if seen.size()==5:
+				break
+		check(seen==[1,2,3,4,5] and s.monument.builder>=0 and s.monument.turn==4,"workers install all five pieces "+vow)
+		if seen.size()!=5:
+			continue
+		s.folk[0].hunger = 60.
+		var stone = s.wild.stone
+		s.time = s.monument.next
+		sim.Monument.tick(sim)
+		sim.Monument.tick(sim)
+		check((s.folk[0].hunger==52. and s.wild.stone==stone) if vow=="haven" else (s.wild.stone==stone+2 and s.folk[0].hunger==60.),"one daily blessing "+vow)
+		wood = s.wood
+		check(sim.act("host","mon.remove",where)=="" and s.wood==wood+5 and sim.foundation(where) and sim.act("host","mon.remove",where)=="invalid","clear monument and refund once "+vow)

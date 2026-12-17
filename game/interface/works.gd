@@ -47,7 +47,10 @@ func explain():
 	var lines := PackedStringArray()
 	match mode:
 		"hand":
-			if not app.net.guest and not app.wood_guide:
+			if app.stage.draft:
+				lines.append(ui.t("mon.place"))
+				lines.append(ui.t("site.turn"))
+			elif not app.net.guest and not app.wood_guide:
 				if app.assign_role!="":
 					lines.append(ui.t("town.map."+app.assign_role,{name=app.book.names[ui.person]}))
 				elif app.sim.settlers.held>=0:
@@ -364,7 +367,7 @@ func draw_relief():
 		samples_at = parameters
 		var a = app.book.actions[live]
 		var power:float = a.power*strength*(-1. if "sink" in a.effects else 1.)
-		relief = land.plan(p,radius,power,"level" in a.effects,app.sim.s.houses,plane if "grade" in a.effects else INF,"terrace" in a.effects,"bank" in a.effects)
+		relief = land.plan(p,radius,power,"level" in a.effects,app.sim.sites(),plane if "grade" in a.effects else INF,"terrace" in a.effects,"bank" in a.effects)
 	var visible_points := {}
 	var transform_back := get_global_transform().affine_inverse()
 	var camera = app.stage.camera
